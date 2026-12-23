@@ -8,6 +8,10 @@ pub mod widget;
 
 pub use animation_kind::AnimationKind;
 pub use rotation::SmearorRotation;
+pub use smearor_rotation_popover::SmearorPopover;
+pub use smearor_rotation_popover::SmearorPopoverExt;
+pub use smearor_rotation_popover::SmearorPopoverImpl;
+pub use smearor_rotation_popover::SmearorPopoverLayer;
 pub use widget::fill_strategy::FillStrategy;
 pub use widget::rotation::RotationControlHandler;
 pub use widget::widget::RotationWidget;

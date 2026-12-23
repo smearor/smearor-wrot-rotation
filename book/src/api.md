@@ -119,21 +119,29 @@ Enables or disables touch gesture rotation at runtime. When disabled, the gestur
 rotation_widget.set_gesture_rotation_enabled(false);
 ```
 
-## Layer Shell (Optional Feature)
+## Cargo Features
 
-The `layer-shell` feature (enabled by default) provides:
-
-- [`SmearorLayer`](layer.md) enum with `gtk4_layer_shell::Layer` conversion
-- `SmearorRotation::anchor() -> Option<gtk4_layer_shell::Edge>`
-
-To disable layer shell support and remove the `gtk4-layer-shell` dependency:
+| Feature | Default | Provides |
+|---------|---------|----------|
+| `layer-shell` | yes | [`SmearorLayer`](layer.md) enum + `SmearorRotation::anchor()`; pulls `gtk4-layer-shell` |
+| `adwaita` | no | Adwaita-compatible CSS node names on [`SmearorPopover`](popover.md) (forwarded to `smearor-rotation-popover`) |
 
 ```toml
 [dependencies]
-smearor-wrot-rotation = { version = "0.1", default-features = false }
+smearor-wrot-rotation = { version = "0.3", features = ["adwaita"] }
 ```
 
-When the feature is disabled, `SmearorLayer` and `anchor()` are not available. All other functionality (`RotationWidget`, `SmearorRotation`, animations, input transform) works without the `layer-shell` feature.
+With `default-features = false`, `SmearorLayer` and `anchor()` are not available. All other functionality (`RotationWidget`, `SmearorRotation`, animations, input transform) works without the `layer-shell` feature.
+
+## Companion Crates
+
+The repository is a Cargo workspace; two sibling crates ship alongside
+`smearor-wrot-rotation`:
+
+| Crate | Provides |
+|-------|----------|
+| `smearor-rotation-popover` | [`SmearorPopover`/`SmearorPopoverLayer`](popover.md) — also re-exported from `smearor-wrot-rotation` |
+| `smearor-rotation-dbus` | [`RotationService`](dbus.md) serving `io.smearor.Rotation1` |
 
 ## Input Transform
 

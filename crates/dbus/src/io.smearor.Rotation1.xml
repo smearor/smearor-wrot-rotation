@@ -1,0 +1,17 @@
+<node>
+  <interface name="io.smearor.Rotation1">
+    <method name="SetRotation">
+      <arg name="degrees" type="d" direction="in"/>
+    </method>
+    <method name="RotateBy">
+      <arg name="delta_degrees" type="d" direction="in"/>
+    </method>
+    <method name="GetRotation">
+      <arg name="degrees" type="d" direction="out"/>
+    </method>
+    <property name="Rotation" type="d" access="read"/>
+    <signal name="RotationChanged">
+      <arg name="degrees" type="d"/>
+    </signal>
+  </interface>
+</node>

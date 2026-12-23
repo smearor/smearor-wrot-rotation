@@ -1,0 +1,33 @@
+//! smearor-rotation-dbus: D-Bus integration for `RotationWidget`
+//!
+//! Serves the `io.smearor.Rotation1` interface at `/io/smearor/Rotation` on
+//! the host application's own D-Bus connection so external tools - the
+//! smearor process manager in particular - can rotate the wrapped content
+//! at runtime the same way MPRIS controls media players.
+//!
+//! ```no_run
+//! # use gtk4::gio::prelude::ApplicationExt;
+//! # use gtk4::prelude::*;
+//! # use smearor_rotation_dbus::RotationService;
+//! # use smearor_wrot_rotation::RotationWidget;
+//! # fn activate(window: &gtk4::ApplicationWindow, content: &gtk4::Widget) {
+//! let widget = RotationWidget::new(RotationService::initial_rotation());
+//! widget.set_child(Some(content));
+//! window.set_child(Some(&widget));
+//! if let Some(application) = window.application() {
+//!     // Dropping the service unregisters the object again.
+//!     let _service = RotationService::register_for_application(&application, &widget);
+//! }
+//! # }
+//! ```
+
+mod forwarding;
+mod method;
+mod names;
+mod service;
+mod unknown_method;
+
+pub use names::ENV_ROTATION;
+pub use names::INTERFACE_NAME;
+pub use names::OBJECT_PATH;
+pub use service::RotationService;

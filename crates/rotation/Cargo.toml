@@ -1,0 +1,33 @@
+[package]
+name = "smearor-wrot-rotation"
+description = "GTK4 widget for smoothly rotating any child widget with pixel-perfect input coordinate transformation and dynamic input region masking"
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[features]
+default = ["layer-shell"]
+layer-shell = ["dep:gtk4-layer-shell", "smearor-commons-layer/gtk4-layer-shell"]
+adwaita = ["smearor-rotation-popover/adwaita"]
+
+[dependencies]
+glib.workspace = true
+gtk4.workspace = true
+gtk4-layer-shell = { workspace = true, optional = true }
+serde.workspace = true
+smearor-commons-animation.workspace = true
+smearor-commons-geometry.workspace = true
+smearor-commons-layer.workspace = true
+smearor-rotation-popover.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

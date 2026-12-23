@@ -657,6 +657,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "smearor-rotation-dbus"
+version = "0.3.0"
+dependencies = [
+ "glib",
+ "gtk4",
+ "smearor-commons-geometry",
+ "smearor-wrot-rotation",
+ "tracing",
+]
+
+[[package]]
+name = "smearor-rotation-popover"
+version = "0.3.0"
+dependencies = [
+ "glib",
+ "gtk4",
+ "tracing",
+]
+
+[[package]]
 name = "smearor-wrot-rotation"
 version = "0.3.0"
 dependencies = [
@@ -668,6 +688,7 @@ dependencies = [
  "smearor-commons-animation",
  "smearor-commons-geometry",
  "smearor-commons-layer",
+ "smearor-rotation-popover",
  "tracing",
 ]
 

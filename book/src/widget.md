@@ -79,3 +79,8 @@ pub enum SmearorRotation {
 For the complete API including `new()`, `to_degrees()`, `is_horizontal()`, `is_vertical()`, `anchor()`, string parsing, and serde support, see the [SmearorRotation Enum](rotation.md) detail page.
 
 For all builder methods, setter methods, and the `RotationControlHandler` trait, see the [API Reference](api.md) page.
+
+## Related Widgets
+
+- **Popovers**: `Gtk.Popover` renders on a separate popup surface and would not rotate with the window. Use [`SmearorPopover`/`SmearorPopoverLayer`](popover.md) inside the rotated tree instead.
+- **Remote control**: the `smearor-rotation-dbus` crate exposes the rotation as [`io.smearor.Rotation1`](dbus.md) on the application's D-Bus connection.

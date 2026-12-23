@@ -1,0 +1,20 @@
+[package]
+name = "smearor-rotation-dbus"
+description = "D-Bus interface io.smearor.Rotation1 for the smearor-wrot-rotation RotationWidget"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[dependencies]
+glib.workspace = true
+gtk4.workspace = true
+smearor-commons-geometry.workspace = true
+smearor-wrot-rotation.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true
