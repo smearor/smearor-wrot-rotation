@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 300" font-family="'Source Code Pro',ui-monospace,monospace">
+  <rect width="660" height="300" rx="14" fill="#0a0e16" stroke="#1c2433"/>
+
+  <text x="330" y="36" fill="#8b98ad" font-size="11" letter-spacing="2" text-anchor="middle">SIGNALFORWARDING — notify storm collapses into one PropertiesChanged</text>
+
+  <!-- timeline -->
+  <line x1="60" y1="150" x2="610" y2="150" stroke="#3a4560"/>
+  <text x="610" y="170" fill="#8b98ad" font-size="9" text-anchor="end">t →</text>
+
+  <!-- notify ticks during a gesture / animation (dense) -->
+  <g stroke="#00a1e4" stroke-width="2">
+    <line x1="80" y1="142" x2="80" y2="158"/>
+    <line x1="95" y1="142" x2="95" y2="158"/>
+    <line x1="110" y1="142" x2="110" y2="158"/>
+    <line x1="125" y1="142" x2="125" y2="158"/>
+    <line x1="140" y1="142" x2="140" y2="158"/>
+    <line x1="155" y1="142" x2="155" y2="158"/>
+    <line x1="172" y1="142" x2="172" y2="158"/>
+    <line x1="190" y1="142" x2="190" y2="158"/>
+    <line x1="212" y1="142" x2="212" y2="158"/>
+    <line x1="238" y1="142" x2="238" y2="158"/>
+    <line x1="270" y1="142" x2="270" y2="158"/>
+  </g>
+  <text x="80" y="130" fill="#00a1e4" font-size="9.5">notify::rotation (per frame)</text>
+
+  <!-- settle window -->
+  <rect x="270" y="176" width="200" height="42" rx="6" fill="#161c28" stroke="#f5b700" stroke-dasharray="4 3"/>
+  <text x="370" y="192" fill="#f5b700" font-size="9.5" text-anchor="middle">200 ms settle window</text>
+  <text x="370" y="207" fill="#f5b700" font-size="9.5" text-anchor="middle">rearmed on each change</text>
+  <line x1="270" y1="150" x2="270" y2="176" stroke="#f5b700" stroke-dasharray="3 3"/>
+  <line x1="470" y1="150" x2="470" y2="176" stroke="#f5b700" stroke-dasharray="3 3"/>
+
+  <!-- emitted signals -->
+  <g>
+    <line x1="470" y1="150" x2="470" y2="104" stroke="#04e762" stroke-width="2" marker-end="url(#dbArrow)"/>
+    <circle cx="470" cy="150" r="4" fill="#04e762"/>
+    <text x="462" y="100" fill="#04e762" font-size="9.5" text-anchor="end">PropertiesChanged {Rotation: 90.0, ...}</text>
+    <line x1="470" y1="104" x2="470" y2="78" stroke="#89fc00" stroke-width="2" marker-end="url(#dbArrow2)"/>
+    <text x="462" y="74" fill="#89fc00" font-size="9.5" text-anchor="end">RotationChanged 90.0</text>
+  </g>
+  <defs>
+    <marker id="dbArrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M 0 0 L 8 4 L 0 8 z" fill="#04e762"/>
+    </marker>
+    <marker id="dbArrow2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M 0 0 L 8 4 L 0 8 z" fill="#89fc00"/>
+    </marker>
+  </defs>
+
+  <!-- sources -->
+  <g font-size="9.5" fill="#8b98ad">
+    <text x="60" y="230">change sources: D-Bus Set · Rust API ·</text>
+    <text x="60" y="244">gesture drag · animation frames</text>
+    <text x="60" y="262" fill="#dc0073">all indistinguishable on the bus</text>
+  </g>
+
+  <text x="330" y="286" fill="#8b98ad" font-size="10.5" text-anchor="middle">subscribers see one settled value per 200 ms window instead of every intermediate frame</text>
+</svg>
