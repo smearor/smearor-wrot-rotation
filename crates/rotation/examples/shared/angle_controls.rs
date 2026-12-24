@@ -1,3 +1,5 @@
+use glib::signal_handler_block;
+use glib::signal_handler_unblock;
 use gtk4::Label;
 use gtk4::Orientation;
 use gtk4::Scale;
@@ -5,6 +7,7 @@ use gtk4::prelude::*;
 use smearor_wrot_rotation::RotationControlHandler;
 use smearor_wrot_rotation::RotationWidget;
 use smearor_wrot_rotation::SmearorRotation;
+use smearor_wrot_rotation::property_name;
 
 /// Angle readout and manual-rotation slider driving a `RotationWidget`.
 /// `connect` wires both directions: the slider applies arbitrary rotations,
@@ -74,14 +77,14 @@ impl AngleControls {
         let angle_label = self.angle_label.downgrade();
         let rotation_widget = rotation_widget.downgrade();
         let readout_prefix = self.readout_prefix.clone();
-        layout.connect_notify_local(Some("rotation"), move |_, _| {
+        layout.connect_notify_local(Some(property_name::ROTATION), move |_, _| {
             let (Some(rotation_widget), Some(angle_label)) = (rotation_widget.upgrade(), angle_label.upgrade()) else {
                 return;
             };
             let degrees: f64 = rotation_widget.rotation().degrees().into();
-            glib::signal::signal_handler_block(&scale, &scale_handler);
+            signal_handler_block(&scale, &scale_handler);
             scale.set_value(degrees);
-            glib::signal::signal_handler_unblock(&scale, &scale_handler);
+            signal_handler_unblock(&scale, &scale_handler);
             angle_label.set_label(&format!("{readout_prefix}: {degrees:.2}°"));
         });
     }

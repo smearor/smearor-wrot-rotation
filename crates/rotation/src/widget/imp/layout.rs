@@ -1,10 +1,17 @@
 use crate::widget::fill_strategy::FillStrategy;
 use crate::widget::layout::RotatedLayout;
+use crate::widget::property_name as prop;
+use glib::ParamSpec;
+use glib::ParamSpecBoolean;
+use glib::ParamSpecDouble;
+use glib::ParamSpecEnum;
+use glib::Value;
 use glib::subclass::object::ObjectImpl;
 use glib::subclass::prelude::ObjectSubclass;
 use glib::value::ToValue;
 use gtk4::LayoutManager;
 use gtk4::Orientation;
+use gtk4::Widget;
 use gtk4::gsk::Transform;
 use gtk4::prelude::WidgetExt;
 use gtk4::subclass::layout_manager::LayoutManagerImpl;
@@ -21,7 +28,15 @@ use tracing::trace;
 use tracing::warn;
 
 pub struct RotatedLayoutImpl {
+    /// The rotation currently applied to the child, around the widget's
+    /// center. Backs the `rotation` property; `set_rotation` writes it
+    /// directly, `set_rotation_with_animation` drives it frame by frame,
+    /// so it tracks the animated value rather than the snap target.
     pub rotation: Cell<RotationRad>,
+    /// The scale factor currently applied to the child. `1.0` in steady
+    /// state; the rotation-zoom animation dips it mid-transition so the
+    /// child's rotated bounds stay inside the viewport. Backs the
+    /// `scale` property.
     pub scale: Cell<ScaleFactor>,
     /// When `true`, the child is allocated its measured natural size.
     /// When `false`, it is resized to the largest rectangle with its
@@ -69,37 +84,27 @@ impl ObjectSubclass for RotatedLayoutImpl {
     type ParentType = LayoutManager;
 }
 
-/// Property names shared by `properties`, `property` and `set_property`.
-mod prop {
-    pub const ROTATION: &str = "rotation";
-    pub const SCALE: &str = "scale";
-    pub const NATURAL_CHILD_SIZE: &str = "natural-child-size";
-    pub const MEASURE_ROTATED_BOUNDS: &str = "measure-rotated-bounds";
-    pub const FILL: &str = "fill";
-    pub const FILL_STRATEGY: &str = "fill-strategy";
-}
-
 impl ObjectImpl for RotatedLayoutImpl {
     /// The layout's state is stored in `Cell` newtypes that do not
     /// implement `glib::property::Property`, so the properties are
     /// registered manually as plain `f64`/`bool` values mapped onto the
     /// cells. Registered properties are required for `notify::rotation`
     /// to reach consumers (e.g. the floating board's re-centering).
-    fn properties() -> &'static [glib::ParamSpec] {
-        static PROPERTIES: LazyLock<Vec<glib::ParamSpec>> = LazyLock::new(|| {
+    fn properties() -> &'static [ParamSpec] {
+        static PROPERTIES: LazyLock<Vec<ParamSpec>> = LazyLock::new(|| {
             vec![
-                glib::ParamSpecDouble::builder(prop::ROTATION).build(),
-                glib::ParamSpecDouble::builder(prop::SCALE).build(),
-                glib::ParamSpecBoolean::builder(prop::NATURAL_CHILD_SIZE).build(),
-                glib::ParamSpecBoolean::builder(prop::MEASURE_ROTATED_BOUNDS).build(),
-                glib::ParamSpecBoolean::builder(prop::FILL).build(),
-                glib::ParamSpecEnum::builder::<FillStrategy>(prop::FILL_STRATEGY).build(),
+                ParamSpecDouble::builder(prop::ROTATION).build(),
+                ParamSpecDouble::builder(prop::SCALE).build(),
+                ParamSpecBoolean::builder(prop::NATURAL_CHILD_SIZE).build(),
+                ParamSpecBoolean::builder(prop::MEASURE_ROTATED_BOUNDS).build(),
+                ParamSpecBoolean::builder(prop::FILL).build(),
+                ParamSpecEnum::builder::<FillStrategy>(prop::FILL_STRATEGY).build(),
             ]
         });
         PROPERTIES.as_slice()
     }
 
-    fn property(&self, _id: usize, pspec: &glib::ParamSpec) -> glib::Value {
+    fn property(&self, _id: usize, pspec: &ParamSpec) -> Value {
         match pspec.name() {
             prop::ROTATION => self.rotation.get().as_f64().to_value(),
             prop::SCALE => self.scale.get().as_f64().to_value(),
@@ -114,7 +119,7 @@ impl ObjectImpl for RotatedLayoutImpl {
         }
     }
 
-    fn set_property(&self, _id: usize, value: &glib::Value, pspec: &glib::ParamSpec) {
+    fn set_property(&self, _id: usize, value: &Value, pspec: &ParamSpec) {
         match pspec.name() {
             prop::ROTATION => {
                 if let Ok(rotation) = value.get::<f64>() {
@@ -152,7 +157,7 @@ impl ObjectImpl for RotatedLayoutImpl {
 }
 
 impl LayoutManagerImpl for RotatedLayoutImpl {
-    fn allocate(&self, widget: &gtk4::Widget, width: i32, height: i32, baseline: i32) {
+    fn allocate(&self, widget: &Widget, width: i32, height: i32, baseline: i32) {
         let Some(c) = widget.first_child().filter(|c| c.should_layout()) else {
             return;
         };
@@ -210,7 +215,7 @@ impl LayoutManagerImpl for RotatedLayoutImpl {
         c.allocate(target_size.x, target_size.y, baseline, Some(transform));
     }
 
-    fn measure(&self, widget: &gtk4::Widget, orientation: Orientation, _for_size: i32) -> (i32, i32, i32, i32) {
+    fn measure(&self, widget: &Widget, orientation: Orientation, _for_size: i32) -> (i32, i32, i32, i32) {
         let rotation = self.rotation.get();
 
         let Some(child) = widget.first_child() else {

@@ -16,6 +16,8 @@
 #[path = "../shared/angle_controls.rs"]
 mod angle_controls;
 mod controls_panel;
+#[path = "../shared/layout_notify.rs"]
+mod layout_notify;
 #[allow(dead_code)]
 #[path = "../shared/rotated_content.rs"]
 mod rotated_content;
@@ -30,7 +32,10 @@ use gtk4::Align;
 use gtk4::CssProvider;
 use gtk4::Frame;
 use gtk4::Orientation;
+use gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION;
+use gtk4::gdk::Display;
 use gtk4::prelude::*;
+use gtk4::style_context_add_provider_for_display;
 use libadwaita as adw;
 use libadwaita::Application;
 use libadwaita::ApplicationWindow;
@@ -99,8 +104,8 @@ fn build_ui(application: &Application) {
     // viewport at 0° and keeps covering it while rotating.
     let css_provider = CssProvider::new();
     css_provider.load_from_string(".demo-child-extent { background-color: rgba(61, 174, 233, 0.3); }");
-    if let Some(display) = gtk4::gdk::Display::default() {
-        gtk4::style_context_add_provider_for_display(&display, &css_provider, gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION);
+    if let Some(display) = Display::default() {
+        style_context_add_provider_for_display(&display, &css_provider, STYLE_PROVIDER_PRIORITY_APPLICATION);
     }
 
     // Interactive card inside the RotationWidget to test input transform

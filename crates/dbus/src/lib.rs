@@ -21,11 +21,14 @@
 //! # }
 //! ```
 
+mod forward_state;
 mod forwarding;
 mod method;
 mod names;
+mod property;
 mod service;
 mod unknown_method;
+mod unknown_property;
 
 pub use names::ENV_ROTATION;
 pub use names::INTERFACE_NAME;

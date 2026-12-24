@@ -158,13 +158,23 @@ let (child_x, child_y) = rotation_widget.input_transform(screen_x, screen_y);
 | Method | Parameters | Default | Description |
 |--------|-----------|---------|-------------|
 | `set_rotation` | `SmearorRotation` | `Deg0` | Instant rotation |
-| `rotation` | — | — | Current angle in degrees |
-| `set_rotation_with_animation` | `f64` (degrees) | — | Animated rotation with zoom |
+| `rotation` | — | — | Current angle |
+| `set_rotation_with_animation` | `RotationRad` | — | Animated rotation with zoom |
 | `set_child` | `Option<&Widget>` | `None` | Set or remove child widget |
-| `set_animations_enabled` | `bool` | `true` | Toggle animations |
-| `set_animation_speed` | `u64` (ms) | `500` | Animation duration |
-| `set_animation_overshoot` | `f64` | `1.7` | Spring overshoot intensity |
-| `set_gesture_rotation_enabled` | `bool` | `true` | Toggle gesture rotation |
-| `with_gesture_rotation_enabled` | `bool` | `true` | Builder: gesture rotation |
-| `with_animations_enabled` | `bool` | `true` | Builder: animations |
-| `input_transform` | `f64, f64` | — | Screen to child coordinates |
+| `set_animations_enabled` / `animations_enabled` | `bool` | `false` | Toggle animations |
+| `set_animation_speed` / `animation_speed` | `u64` (ms) | `0` | Animation duration |
+| `set_animation_overshoot` / `animation_overshoot` | `f64` | `1.70158` | Spring overshoot intensity |
+| `set_animation_zoom` / `animation_zoom` | `ScaleFactor` | `0.8` | Zoom dip scale |
+| `set_animation_kind` / `animation_kind` | `AnimationKind` | `RotationZoom` | Animation style |
+| `set_gesture_rotation_enabled` / `gesture_rotation_enabled` | `bool` | `true` | Toggle gesture rotation |
+| `set_input_region_enabled` / `input_region_enabled` | `bool` | `true` | Clamp input region to rotated rect |
+| `set_fill_enabled` / `fill_enabled` | `bool` | `false` | Stretch child to fill allocation |
+| `set_fill_strategy` / `fill_strategy` | `FillStrategy` | `Fit` | Fit, cover or clamp |
+| `set_natural_child_size_enabled` / `natural_child_size_enabled` | `bool` | `false` | Allocate measured natural size |
+| `set_measure_rotated_bounds_enabled` / `measure_rotated_bounds_enabled` | `bool` | `false` | Request rotated bounding box |
+| `with_*` variants | matching setter | — | Builder-style construction |
+| `input_transform` | `Vec2<Pixels>` | — | Screen to child coordinates |
+
+Every setter/getter pair above is backed by a real GObject property
+(`notify`-emitting), which is what the
+[`io.smearor.Rotation1` properties](dbus.md) build on.

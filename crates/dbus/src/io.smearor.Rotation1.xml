@@ -9,7 +9,84 @@
     <method name="GetRotation">
       <arg name="degrees" type="d" direction="out"/>
     </method>
-    <property name="Rotation" type="d" access="read"/>
+    <method name="SetFill">
+      <arg name="value" type="b" direction="in"/>
+    </method>
+    <method name="GetFill">
+      <arg name="value" type="b" direction="out"/>
+    </method>
+    <method name="SetFillStrategy">
+      <arg name="value" type="s" direction="in"/>
+    </method>
+    <method name="GetFillStrategy">
+      <arg name="value" type="s" direction="out"/>
+    </method>
+    <method name="SetNaturalChildSize">
+      <arg name="value" type="b" direction="in"/>
+    </method>
+    <method name="GetNaturalChildSize">
+      <arg name="value" type="b" direction="out"/>
+    </method>
+    <method name="SetMeasureRotatedBounds">
+      <arg name="value" type="b" direction="in"/>
+    </method>
+    <method name="GetMeasureRotatedBounds">
+      <arg name="value" type="b" direction="out"/>
+    </method>
+    <method name="SetGestureRotation">
+      <arg name="value" type="b" direction="in"/>
+    </method>
+    <method name="GetGestureRotation">
+      <arg name="value" type="b" direction="out"/>
+    </method>
+    <method name="SetAnimations">
+      <arg name="value" type="b" direction="in"/>
+    </method>
+    <method name="GetAnimations">
+      <arg name="value" type="b" direction="out"/>
+    </method>
+    <method name="SetAnimationSpeedMs">
+      <arg name="value" type="t" direction="in"/>
+    </method>
+    <method name="GetAnimationSpeedMs">
+      <arg name="value" type="t" direction="out"/>
+    </method>
+    <method name="SetAnimationOvershoot">
+      <arg name="value" type="d" direction="in"/>
+    </method>
+    <method name="GetAnimationOvershoot">
+      <arg name="value" type="d" direction="out"/>
+    </method>
+    <method name="SetAnimationZoom">
+      <arg name="value" type="d" direction="in"/>
+    </method>
+    <method name="GetAnimationZoom">
+      <arg name="value" type="d" direction="out"/>
+    </method>
+    <method name="SetAnimationKind">
+      <arg name="value" type="s" direction="in"/>
+    </method>
+    <method name="GetAnimationKind">
+      <arg name="value" type="s" direction="out"/>
+    </method>
+    <method name="SetInputRegion">
+      <arg name="value" type="b" direction="in"/>
+    </method>
+    <method name="GetInputRegion">
+      <arg name="value" type="b" direction="out"/>
+    </method>
+    <property name="Rotation" type="d" access="readwrite"/>
+    <property name="Fill" type="b" access="readwrite"/>
+    <property name="FillStrategy" type="s" access="readwrite"/>
+    <property name="NaturalChildSize" type="b" access="readwrite"/>
+    <property name="MeasureRotatedBounds" type="b" access="readwrite"/>
+    <property name="GestureRotation" type="b" access="readwrite"/>
+    <property name="Animations" type="b" access="readwrite"/>
+    <property name="AnimationSpeedMs" type="t" access="readwrite"/>
+    <property name="AnimationOvershoot" type="d" access="readwrite"/>
+    <property name="AnimationZoom" type="d" access="readwrite"/>
+    <property name="AnimationKind" type="s" access="readwrite"/>
+    <property name="InputRegion" type="b" access="readwrite"/>
     <signal name="RotationChanged">
       <arg name="degrees" type="d"/>
     </signal>

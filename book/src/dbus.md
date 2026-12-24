@@ -20,17 +20,63 @@ smearor-rotation-dbus = "0.3"
 
 ### Methods
 
-| Method        | Signature                | Description                                                              |
-|---------------|--------------------------|--------------------------------------------------------------------------|
-| `SetRotation` | `(d degrees) → ()`       | Absolute rotation in degrees; normalized into `0..360`, animated.        |
-| `RotateBy`    | `(d delta_degrees) → ()` | Adds `delta_degrees` to the current rotation, animated.                  |
-| `GetRotation` | `() → (d degrees)`       | Current rotation in degrees.                                             |
+| Method                      | Signature                    | Description                                                          |
+|-----------------------------|------------------------------|----------------------------------------------------------------------|
+| `SetRotation`               | `(d degrees) → ()`           | Absolute rotation in degrees; normalized into `0..360`, animated.    |
+| `RotateBy`                  | `(d delta_degrees) → ()`     | Adds `delta_degrees` to the current rotation, animated.              |
+| `GetRotation`               | `() → (d degrees)`           | Current rotation in degrees.                                         |
+| `SetFill`                   | `(b value) → ()`             | Stretch the child to fill the allocation.                            |
+| `GetFill`                   | `() → (b value)`             | Whether `Fill` is enabled.                                           |
+| `SetFillStrategy`           | `(s value) → ()`             | `"fit"`, `"cover"` or `"clamp"`.                                     |
+| `GetFillStrategy`           | `() → (s value)`             | Current fill strategy.                                               |
+| `SetNaturalChildSize`       | `(b value) → ()`             | Allocate the measured natural size.                                  |
+| `GetNaturalChildSize`       | `() → (b value)`             | Whether `NaturalChildSize` is enabled.                               |
+| `SetMeasureRotatedBounds`   | `(b value) → ()`             | Request the rotated bounding box as the widget's size.               |
+| `GetMeasureRotatedBounds`   | `() → (b value)`             | Whether `MeasureRotatedBounds` is enabled.                           |
+| `SetGestureRotation`        | `(b value) → ()`             | Two-finger rotate gesture.                                           |
+| `GetGestureRotation`        | `() → (b value)`             | Whether `GestureRotation` is enabled.                                |
+| `SetAnimations`             | `(b value) → ()`             | Animate rotation transitions.                                        |
+| `GetAnimations`             | `() → (b value)`             | Whether `Animations` is enabled.                                     |
+| `SetAnimationSpeedMs`       | `(t value) → ()`             | Transition duration in milliseconds.                                 |
+| `GetAnimationSpeedMs`       | `() → (t value)`             | Current transition duration.                                         |
+| `SetAnimationOvershoot`     | `(d value) → ()`             | Spring overshoot amount.                                             |
+| `GetAnimationOvershoot`     | `() → (d value)`             | Current overshoot amount.                                            |
+| `SetAnimationZoom`          | `(d value) → ()`             | Scale at the dip of the rotation-zoom animation.                     |
+| `GetAnimationZoom`          | `() → (d value)`             | Current zoom-dip scale.                                              |
+| `SetAnimationKind`          | `(s value) → ()`             | `"rotation-zoom"` or `"rotation"`.                                   |
+| `GetAnimationKind`          | `() → (s value)`             | Current animation kind.                                              |
+| `SetInputRegion`            | `(b value) → ()`             | Clamp the surface input region to the rotated rect.                  |
+| `GetInputRegion`            | `() → (b value)`             | Whether `InputRegion` is enabled.                                    |
+
+Every `Set<Name>`/`Get<Name>` pair mirrors
+`org.freedesktop.DBus.Properties.Set`/`Get` on the equally-named
+property — `SetRotation`/`GetRotation` are simply the `Rotation`
+instances of that scheme.
 
 ### Properties
 
-| Property   | Type | Access | Description                             |
-|------------|------|--------|-----------------------------------------|
-| `Rotation` | `d`  | read   | Current rotation in degrees (`0..360`). |
+All properties are read-write and cover the widget's complete
+configuration — the same surface `RotationWidget`'s Rust API exposes.
+Enum-typed values travel as strings.
+
+| Property               | Type | Access    | Description                                                        |
+|------------------------|------|-----------|--------------------------------------------------------------------|
+| `Rotation`             | `d`  | readwrite | Current rotation in degrees; writes animate, like `SetRotation`.   |
+| `Fill`                 | `b`  | readwrite | Stretch the child to fill the allocation.                          |
+| `FillStrategy`         | `s`  | readwrite | `"fit"`, `"cover"` or `"clamp"`.                                   |
+| `NaturalChildSize`     | `b`  | readwrite | Allocate the measured natural size instead of the fit.             |
+| `MeasureRotatedBounds` | `b`  | readwrite | Request the rotated bounding box as the widget's size.             |
+| `GestureRotation`      | `b`  | readwrite | Two-finger rotate gesture.                                         |
+| `Animations`           | `b`  | readwrite | Animate rotation transitions.                                      |
+| `AnimationSpeedMs`     | `t`  | readwrite | Transition duration in milliseconds.                               |
+| `AnimationOvershoot`   | `d`  | readwrite | Spring overshoot amount.                                           |
+| `AnimationZoom`        | `d`  | readwrite | Scale at the dip of the rotation-zoom animation.                   |
+| `AnimationKind`        | `s`  | readwrite | `"rotation-zoom"` or `"rotation"`.                                 |
+| `InputRegion`          | `b`  | readwrite | Clamp the surface input region to the rotated rect.                |
+
+Writes go through the same code path as the widget's setters — changes
+made via D-Bus, the Rust API, gestures or animations are
+indistinguishable and all emit `PropertiesChanged`.
 
 ### Signals
 
@@ -38,7 +84,8 @@ smearor-rotation-dbus = "0.3"
 |-------------------|---------------|---------------------------------------------------------------------|
 | `RotationChanged` | `(d degrees)` | Emitted when the rotation settles (see debounce below).             |
 
-`org.freedesktop.DBus.Properties.PropertiesChanged` is emitted together
+`org.freedesktop.DBus.Properties.PropertiesChanged` carries every
+changed property once per settle window — including `Rotation` together
 with `RotationChanged`.
 
 ## `RotationService`
@@ -62,11 +109,11 @@ if let Some(connection) = application.dbus_connection() {
 | `RotationService::register(&DBusConnection, &RotationWidget)` | Registers the object; `None` when registration fails (e.g. no session bus) |
 | `RotationService::register_for_application(&Application, &RotationWidget)` | Convenience pulling `application.dbus_connection()` |
 | `RotationService::initial_rotation()` | `SmearorRotation` from `PROCESS_MANAGER_ROTATION`, `0°` when unset/unparsable |
-| `Drop` | Unregisters the object, disconnects `notify::rotation`, cancels pending emissions |
+| `Drop` | Unregisters the object, disconnects the `notify` forwarding, cancels pending emissions |
 
 The registration closures keep the widget alive for the service's
-lifetime; the `notify::rotation` forwarding uses a weak reference so no
-reference cycle is created.
+lifetime; the `notify` forwarding uses weak references so no reference
+cycle is created.
 
 ## Process manager integration
 
@@ -83,10 +130,11 @@ PROCESS_MANAGER_ROTATION=90
 
 ## Signal debounce
 
-`notify::rotation` fires per frame during gestures and animations. The
-service debounces it by 200 ms of settle time before emitting
-`RotationChanged` + `PropertiesChanged`, so subscribers see the final
-value instead of every intermediate frame.
+`notify` fires per frame during gestures and animations. The service
+accumulates all changed properties over 200 ms of settle time and emits
+a single `PropertiesChanged` (plus `RotationChanged` when the rotation
+itself moved), so subscribers see final values instead of every
+intermediate frame.
 
 ## Examples
 
@@ -99,7 +147,14 @@ gdbus call --session --dest $DEST --object-path $OBJ --method $IF.SetRotation 90
 gdbus call --session --dest $DEST --object-path $OBJ --method $IF.RotateBy -45
 gdbus call --session --dest $DEST --object-path $OBJ --method $IF.GetRotation
 
-# All properties at once:
+# Setter/getter methods (same effect as Properties.Set/Get):
+gdbus call --session --dest $DEST --object-path $OBJ --method $IF.SetFillStrategy cover
+gdbus call --session --dest $DEST --object-path $OBJ --method $IF.GetAnimations
+
+# Properties: read, write, all at once:
+gdbus call --session --dest $DEST --object-path $OBJ --method org.freedesktop.DBus.Properties.Get $IF FillStrategy
+gdbus call --session --dest $DEST --object-path $OBJ --method org.freedesktop.DBus.Properties.Set $IF FillStrategy "<'cover'>"
+gdbus call --session --dest $DEST --object-path $OBJ --method org.freedesktop.DBus.Properties.Set $IF Animations "<false>"
 gdbus call --session --dest $DEST --object-path $OBJ --method org.freedesktop.DBus.Properties.GetAll $IF
 ```
 

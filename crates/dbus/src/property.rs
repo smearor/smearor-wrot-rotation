@@ -1,0 +1,246 @@
+use crate::unknown_property::UnknownProperty;
+use glib::Variant;
+use glib::prelude::*;
+use smearor_commons_geometry::Degrees;
+use smearor_commons_geometry::ScaleFactor;
+use smearor_wrot_rotation::AnimationKind;
+use smearor_wrot_rotation::FillStrategy;
+use smearor_wrot_rotation::RotationControlHandler;
+use smearor_wrot_rotation::RotationWidget;
+use smearor_wrot_rotation::SmearorRotation;
+use smearor_wrot_rotation::property_name;
+use std::str::FromStr;
+
+/// A property declared by `io.smearor.Rotation1` (see
+/// `io.smearor.Rotation1.xml`). Layout-level properties mirror GObject
+/// properties on the widget's `RotatedLayout`, the rest mirror properties
+/// on the `RotationWidget` itself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum RotationProperty {
+    /// `Rotation` (d, readwrite) - current rotation in degrees; writes
+    /// animate, like `SetRotation`.
+    Rotation,
+    /// `Fill` (b, readwrite) - stretch the child to fill the allocation.
+    Fill,
+    /// `FillStrategy` (s, readwrite) - `"fit"`, `"cover"` or `"clamp"`.
+    FillStrategy,
+    /// `NaturalChildSize` (b, readwrite) - allocate the measured natural
+    /// size instead of the inverse-solve fit.
+    NaturalChildSize,
+    /// `MeasureRotatedBounds` (b, readwrite) - request the rotated bounding
+    /// box as the widget's size.
+    MeasureRotatedBounds,
+    /// `GestureRotation` (b, readwrite) - rotate via two-finger gesture.
+    GestureRotation,
+    /// `Animations` (b, readwrite) - animate rotation transitions.
+    Animations,
+    /// `AnimationSpeedMs` (t, readwrite) - transition duration.
+    AnimationSpeedMs,
+    /// `AnimationOvershoot` (d, readwrite) - spring overshoot amount.
+    AnimationOvershoot,
+    /// `AnimationZoom` (d, readwrite) - scale at the dip of the zoom.
+    AnimationZoom,
+    /// `AnimationKind` (s, readwrite) - `"rotation-zoom"` or `"rotation"`.
+    AnimationKind,
+    /// `InputRegion` (b, readwrite) - clamp the surface input region to the
+    /// rotated rect.
+    InputRegion,
+}
+
+impl RotationProperty {
+    /// Every declared property - the lookup table `FromStr`,
+    /// `from_pspec_name` and the XML-parity test share.
+    pub(crate) const ALL: &'static [Self] = &[
+        Self::Rotation,
+        Self::Fill,
+        Self::FillStrategy,
+        Self::NaturalChildSize,
+        Self::MeasureRotatedBounds,
+        Self::GestureRotation,
+        Self::Animations,
+        Self::AnimationSpeedMs,
+        Self::AnimationOvershoot,
+        Self::AnimationZoom,
+        Self::AnimationKind,
+        Self::InputRegion,
+    ];
+
+    /// The D-Bus property name declared in the interface XML.
+    pub(crate) fn dbus_name(&self) -> &'static str {
+        match self {
+            Self::Rotation => "Rotation",
+            Self::Fill => "Fill",
+            Self::FillStrategy => "FillStrategy",
+            Self::NaturalChildSize => "NaturalChildSize",
+            Self::MeasureRotatedBounds => "MeasureRotatedBounds",
+            Self::GestureRotation => "GestureRotation",
+            Self::Animations => "Animations",
+            Self::AnimationSpeedMs => "AnimationSpeedMs",
+            Self::AnimationOvershoot => "AnimationOvershoot",
+            Self::AnimationZoom => "AnimationZoom",
+            Self::AnimationKind => "AnimationKind",
+            Self::InputRegion => "InputRegion",
+        }
+    }
+
+    /// The GObject property name emitted by `notify` -
+    /// `smearor_wrot_rotation::property_name`, kebab-case on the
+    /// `RotatedLayout` resp. the `RotationWidget`.
+    fn pspec_name(&self) -> &'static str {
+        match self {
+            Self::Rotation => property_name::ROTATION,
+            Self::Fill => property_name::FILL,
+            Self::FillStrategy => property_name::FILL_STRATEGY,
+            Self::NaturalChildSize => property_name::NATURAL_CHILD_SIZE,
+            Self::MeasureRotatedBounds => property_name::MEASURE_ROTATED_BOUNDS,
+            Self::GestureRotation => property_name::GESTURE_ROTATION_ENABLED,
+            Self::Animations => property_name::ANIMATIONS_ENABLED,
+            Self::AnimationSpeedMs => property_name::ANIMATION_SPEED_MS,
+            Self::AnimationOvershoot => property_name::ANIMATION_OVERSHOOT,
+            Self::AnimationZoom => property_name::ANIMATION_ZOOM,
+            Self::AnimationKind => property_name::ANIMATION_KIND,
+            Self::InputRegion => property_name::INPUT_REGION_ENABLED,
+        }
+    }
+
+    /// Whether the mirrored GObject property lives on the widget itself
+    /// (`true`) or on its `RotatedLayout` (`false`) - selects the object
+    /// the `notify` handler is attached to.
+    pub(crate) fn is_widget_property(&self) -> bool {
+        matches!(
+            self,
+            Self::GestureRotation
+                | Self::Animations
+                | Self::AnimationSpeedMs
+                | Self::AnimationOvershoot
+                | Self::AnimationZoom
+                | Self::AnimationKind
+                | Self::InputRegion
+        )
+    }
+
+    /// Maps a `notify` pspec name to the D-Bus property, if the pspec is
+    /// covered by the interface.
+    pub(crate) fn from_pspec_name(name: &str) -> Option<Self> {
+        Self::ALL.iter().copied().find(|property| property.pspec_name() == name)
+    }
+
+    /// Current value as a D-Bus variant, read from `widget`.
+    pub(crate) fn variant(&self, widget: &RotationWidget) -> Variant {
+        match self {
+            Self::Rotation => widget.rotation().degrees().as_f64().to_variant(),
+            Self::Fill => widget.fill_enabled().to_variant(),
+            Self::FillStrategy => widget.fill_strategy().to_string().to_variant(),
+            Self::NaturalChildSize => widget.natural_child_size_enabled().to_variant(),
+            Self::MeasureRotatedBounds => widget.measure_rotated_bounds_enabled().to_variant(),
+            Self::GestureRotation => widget.gesture_rotation_enabled().to_variant(),
+            Self::Animations => widget.animations_enabled().to_variant(),
+            Self::AnimationSpeedMs => widget.animation_speed().to_variant(),
+            Self::AnimationOvershoot => widget.animation_overshoot().to_variant(),
+            Self::AnimationZoom => widget.animation_zoom().as_f64().to_variant(),
+            Self::AnimationKind => widget.animation_kind().to_string().to_variant(),
+            Self::InputRegion => widget.input_region_enabled().to_variant(),
+        }
+    }
+
+    /// Applies a `org.freedesktop.DBus.Properties.Set` call to `widget`;
+    /// `false` when the variant does not match the declared type or carries
+    /// an unknown enum name (gio reports `InvalidArgs` to the caller).
+    pub(crate) fn set(&self, widget: &RotationWidget, value: &Variant) -> bool {
+        match self {
+            Self::Rotation => value.get::<f64>().is_some_and(|degrees| {
+                widget.set_rotation_with_animation(SmearorRotation::new(Degrees::new(degrees)).into());
+                true
+            }),
+            Self::Fill => value.get::<bool>().is_some_and(|v| {
+                widget.set_fill_enabled(v);
+                true
+            }),
+            Self::FillStrategy => value.get::<String>().is_some_and(|v| {
+                let Ok(strategy) = v.parse::<FillStrategy>() else {
+                    return false;
+                };
+                widget.set_fill_strategy(strategy);
+                true
+            }),
+            Self::NaturalChildSize => value.get::<bool>().is_some_and(|v| {
+                widget.set_natural_child_size_enabled(v);
+                true
+            }),
+            Self::MeasureRotatedBounds => value.get::<bool>().is_some_and(|v| {
+                widget.set_measure_rotated_bounds_enabled(v);
+                true
+            }),
+            Self::GestureRotation => value.get::<bool>().is_some_and(|v| {
+                widget.set_gesture_rotation_enabled(v);
+                true
+            }),
+            Self::Animations => value.get::<bool>().is_some_and(|v| {
+                widget.set_animations_enabled(v);
+                true
+            }),
+            Self::AnimationSpeedMs => value.get::<u64>().is_some_and(|v| {
+                widget.set_animation_speed(v);
+                true
+            }),
+            Self::AnimationOvershoot => value.get::<f64>().is_some_and(|v| {
+                widget.set_animation_overshoot(v);
+                true
+            }),
+            Self::AnimationZoom => value.get::<f64>().is_some_and(|v| {
+                widget.set_animation_zoom(ScaleFactor::new(v));
+                true
+            }),
+            Self::AnimationKind => value.get::<String>().is_some_and(|v| {
+                let Ok(kind) = v.parse::<AnimationKind>() else {
+                    return false;
+                };
+                widget.set_animation_kind(kind);
+                true
+            }),
+            Self::InputRegion => value.get::<bool>().is_some_and(|v| {
+                widget.set_input_region_enabled(v);
+                true
+            }),
+        }
+    }
+}
+
+impl FromStr for RotationProperty {
+    type Err = UnknownProperty;
+
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        Self::ALL
+            .iter()
+            .copied()
+            .find(|property| property.dbus_name() == name)
+            .ok_or_else(|| UnknownProperty(name.to_string()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::RotationProperty;
+    use std::str::FromStr;
+
+    #[test]
+    fn parses_declared_property_names() {
+        assert_eq!(RotationProperty::from_str("Rotation"), Ok(RotationProperty::Rotation));
+        assert_eq!(RotationProperty::from_str("FillStrategy"), Ok(RotationProperty::FillStrategy));
+        assert_eq!(RotationProperty::from_str("InputRegion"), Ok(RotationProperty::InputRegion));
+    }
+
+    #[test]
+    fn rejects_unknown_property_names() {
+        assert!(RotationProperty::from_str("fill").is_err());
+        assert!(RotationProperty::from_str("").is_err());
+    }
+
+    #[test]
+    fn maps_notify_pspec_names() {
+        assert_eq!(RotationProperty::from_pspec_name("rotation"), Some(RotationProperty::Rotation));
+        assert_eq!(RotationProperty::from_pspec_name("fill-strategy"), Some(RotationProperty::FillStrategy));
+        assert_eq!(RotationProperty::from_pspec_name("gesture-rotation-enabled"), Some(RotationProperty::GestureRotation));
+        assert_eq!(RotationProperty::from_pspec_name("width-request"), None);
+    }
+}

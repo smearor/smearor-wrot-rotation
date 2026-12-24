@@ -18,6 +18,8 @@
 
 #[path = "../shared/angle_controls.rs"]
 mod angle_controls;
+#[path = "../shared/layout_notify.rs"]
+mod layout_notify;
 #[path = "../shared/rotated_content.rs"]
 mod rotated_content;
 #[path = "../shared/rotation_service_guard.rs"]

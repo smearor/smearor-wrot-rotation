@@ -5,6 +5,7 @@ use crate::names::ERROR_UNKNOWN_METHOD;
 use crate::names::INTERFACE_NAME;
 use crate::names::INTERFACE_XML;
 use crate::names::OBJECT_PATH;
+use crate::property::RotationProperty;
 use glib::prelude::*;
 use gtk4::Application;
 use gtk4::gio::DBusConnection;
@@ -12,7 +13,6 @@ use gtk4::gio::DBusNodeInfo;
 use gtk4::gio::RegistrationId;
 use gtk4::gio::prelude::ApplicationExt;
 use smearor_commons_geometry::Degrees;
-use smearor_wrot_rotation::RotationControlHandler;
 use smearor_wrot_rotation::RotationWidget;
 use smearor_wrot_rotation::SmearorRotation;
 use std::env;
@@ -52,6 +52,7 @@ impl RotationService {
 
         let method_widget = widget.clone();
         let property_widget = widget.clone();
+        let set_widget = widget.clone();
         let registration_id = connection
             .register_object(OBJECT_PATH, &interface)
             .method_call(
@@ -60,7 +61,16 @@ impl RotationService {
                     Err(_) => invocation.return_dbus_error(ERROR_UNKNOWN_METHOD, method),
                 },
             )
-            .property(move |_connection, _sender, _path, _interface, _property| property_widget.rotation().degrees().as_f64().to_variant())
+            .property(move |_connection, _sender, _path, _interface, property| match RotationProperty::from_str(property) {
+                Ok(property) => property.variant(&property_widget),
+                // gio only calls this for declared properties; a
+                // default-variant fallback cannot leave the handler.
+                Err(_) => ().to_variant(),
+            })
+            .set_property(move |_connection, _sender, _path, _interface, property, value| match RotationProperty::from_str(property) {
+                Ok(property) => property.set(&set_widget, &value),
+                Err(_) => false,
+            })
             .build();
 
         match registration_id {

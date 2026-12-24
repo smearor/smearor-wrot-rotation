@@ -1,3 +1,6 @@
+use crate::layout_notify::connect_layout_notify;
+use glib::signal_handler_block;
+use glib::signal_handler_unblock;
 use gtk4::Align;
 use gtk4::DropDown;
 use gtk4::Grid;
@@ -10,6 +13,7 @@ use smearor_commons_geometry::ScaleFactor;
 use smearor_wrot_rotation::AnimationKind;
 use smearor_wrot_rotation::FillStrategy;
 use smearor_wrot_rotation::RotationWidget;
+use smearor_wrot_rotation::property_name;
 
 /// Grid of property controls (switches, sliders, dropdowns) driving a
 /// `RotationWidget`'s animation, fill and measure behaviour.
@@ -91,49 +95,113 @@ impl ControlsPanel {
         &self.grid
     }
 
-    /// Wires every control to `rotation_widget`.
+    /// Wires every control to `rotation_widget` - bidirectionally, so
+    /// changes arriving via D-Bus or gestures are reflected in the UI.
+    /// The forward handlers are blocked while syncing back so the
+    /// observed value is not written into the widget again.
     pub fn connect(&self, rotation_widget: &RotationWidget) {
-        self.animations_switch.connect_active_notify(glib::clone!(
+        let animations_handler = self.animations_switch.connect_active_notify(glib::clone!(
             #[weak]
             rotation_widget,
             move |switch| {
                 rotation_widget.set_animations_enabled(switch.is_active());
             }
         ));
+        rotation_widget.connect_notify_local(
+            Some(property_name::ANIMATIONS_ENABLED),
+            glib::clone!(
+                #[weak(rename_to = animations_switch)]
+                self.animations_switch,
+                move |widget, _| {
+                    signal_handler_block(&animations_switch, &animations_handler);
+                    animations_switch.set_active(widget.animations_enabled());
+                    signal_handler_unblock(&animations_switch, &animations_handler);
+                }
+            ),
+        );
 
-        self.speed_scale.connect_value_changed(glib::clone!(
+        let speed_handler = self.speed_scale.connect_value_changed(glib::clone!(
             #[weak]
             rotation_widget,
             move |scale| {
                 rotation_widget.set_animation_speed(scale.value() as u64);
             }
         ));
+        rotation_widget.connect_notify_local(
+            Some(property_name::ANIMATION_SPEED_MS),
+            glib::clone!(
+                #[weak(rename_to = speed_scale)]
+                self.speed_scale,
+                move |widget, _| {
+                    signal_handler_block(&speed_scale, &speed_handler);
+                    speed_scale.set_value(widget.animation_speed() as f64);
+                    signal_handler_unblock(&speed_scale, &speed_handler);
+                }
+            ),
+        );
 
-        self.overshoot_scale.connect_value_changed(glib::clone!(
+        let overshoot_handler = self.overshoot_scale.connect_value_changed(glib::clone!(
             #[weak]
             rotation_widget,
             move |scale| {
                 rotation_widget.set_animation_overshoot(scale.value());
             }
         ));
+        rotation_widget.connect_notify_local(
+            Some(property_name::ANIMATION_OVERSHOOT),
+            glib::clone!(
+                #[weak(rename_to = overshoot_scale)]
+                self.overshoot_scale,
+                move |widget, _| {
+                    signal_handler_block(&overshoot_scale, &overshoot_handler);
+                    overshoot_scale.set_value(widget.animation_overshoot());
+                    signal_handler_unblock(&overshoot_scale, &overshoot_handler);
+                }
+            ),
+        );
 
-        self.gesture_switch.connect_active_notify(glib::clone!(
+        let gesture_handler = self.gesture_switch.connect_active_notify(glib::clone!(
             #[weak]
             rotation_widget,
             move |switch| {
                 rotation_widget.set_gesture_rotation_enabled(switch.is_active());
             }
         ));
+        rotation_widget.connect_notify_local(
+            Some(property_name::GESTURE_ROTATION_ENABLED),
+            glib::clone!(
+                #[weak(rename_to = gesture_switch)]
+                self.gesture_switch,
+                move |widget, _| {
+                    signal_handler_block(&gesture_switch, &gesture_handler);
+                    gesture_switch.set_active(widget.gesture_rotation_enabled());
+                    signal_handler_unblock(&gesture_switch, &gesture_handler);
+                }
+            ),
+        );
 
-        self.natural_child_switch.connect_active_notify(glib::clone!(
+        let natural_child_handler = self.natural_child_switch.connect_active_notify(glib::clone!(
             #[weak]
             rotation_widget,
             move |switch| {
                 rotation_widget.set_natural_child_size_enabled(switch.is_active());
             }
         ));
+        connect_layout_notify(
+            rotation_widget,
+            property_name::NATURAL_CHILD_SIZE,
+            glib::clone!(
+                #[weak(rename_to = natural_child_switch)]
+                self.natural_child_switch,
+                move |widget, _| {
+                    signal_handler_block(&natural_child_switch, &natural_child_handler);
+                    natural_child_switch.set_active(widget.natural_child_size_enabled());
+                    signal_handler_unblock(&natural_child_switch, &natural_child_handler);
+                }
+            ),
+        );
 
-        self.fill_switch.connect_active_notify(glib::clone!(
+        let fill_handler = self.fill_switch.connect_active_notify(glib::clone!(
             #[weak]
             rotation_widget,
             move |switch| {
@@ -149,8 +217,21 @@ impl ControlsPanel {
                 rotation_widget.set_valign(align);
             }
         ));
+        connect_layout_notify(
+            rotation_widget,
+            property_name::FILL,
+            glib::clone!(
+                #[weak(rename_to = fill_switch)]
+                self.fill_switch,
+                move |widget, _| {
+                    signal_handler_block(&fill_switch, &fill_handler);
+                    fill_switch.set_active(widget.fill_enabled());
+                    signal_handler_unblock(&fill_switch, &fill_handler);
+                }
+            ),
+        );
 
-        self.fill_strategy_dropdown.connect_selected_notify(glib::clone!(
+        let fill_strategy_handler = self.fill_strategy_dropdown.connect_selected_notify(glib::clone!(
             #[weak]
             rotation_widget,
             move |dropdown| {
@@ -162,16 +243,47 @@ impl ControlsPanel {
                 rotation_widget.set_fill_strategy(strategy);
             }
         ));
+        connect_layout_notify(
+            rotation_widget,
+            property_name::FILL_STRATEGY,
+            glib::clone!(
+                #[weak(rename_to = fill_strategy_dropdown)]
+                self.fill_strategy_dropdown,
+                move |widget, _| {
+                    signal_handler_block(&fill_strategy_dropdown, &fill_strategy_handler);
+                    let selected = match widget.fill_strategy() {
+                        FillStrategy::Cover => 1,
+                        FillStrategy::Clamp => 2,
+                        FillStrategy::Fit => 0,
+                    };
+                    fill_strategy_dropdown.set_selected(selected);
+                    signal_handler_unblock(&fill_strategy_dropdown, &fill_strategy_handler);
+                }
+            ),
+        );
 
-        self.measure_rotated_switch.connect_active_notify(glib::clone!(
+        let measure_rotated_handler = self.measure_rotated_switch.connect_active_notify(glib::clone!(
             #[weak]
             rotation_widget,
             move |switch| {
                 rotation_widget.set_measure_rotated_bounds_enabled(switch.is_active());
             }
         ));
+        connect_layout_notify(
+            rotation_widget,
+            property_name::MEASURE_ROTATED_BOUNDS,
+            glib::clone!(
+                #[weak(rename_to = measure_rotated_switch)]
+                self.measure_rotated_switch,
+                move |widget, _| {
+                    signal_handler_block(&measure_rotated_switch, &measure_rotated_handler);
+                    measure_rotated_switch.set_active(widget.measure_rotated_bounds_enabled());
+                    signal_handler_unblock(&measure_rotated_switch, &measure_rotated_handler);
+                }
+            ),
+        );
 
-        self.animation_kind_dropdown.connect_selected_notify(glib::clone!(
+        let animation_kind_handler = self.animation_kind_dropdown.connect_selected_notify(glib::clone!(
             #[weak]
             rotation_widget,
             move |dropdown| {
@@ -182,14 +294,42 @@ impl ControlsPanel {
                 rotation_widget.set_animation_kind(kind);
             }
         ));
+        rotation_widget.connect_notify_local(
+            Some(property_name::ANIMATION_KIND),
+            glib::clone!(
+                #[weak(rename_to = animation_kind_dropdown)]
+                self.animation_kind_dropdown,
+                move |widget, _| {
+                    signal_handler_block(&animation_kind_dropdown, &animation_kind_handler);
+                    let selected = match widget.animation_kind() {
+                        AnimationKind::Rotation => 1,
+                        AnimationKind::RotationZoom => 0,
+                    };
+                    animation_kind_dropdown.set_selected(selected);
+                    signal_handler_unblock(&animation_kind_dropdown, &animation_kind_handler);
+                }
+            ),
+        );
 
-        self.zoom_scale.connect_value_changed(glib::clone!(
+        let zoom_handler = self.zoom_scale.connect_value_changed(glib::clone!(
             #[weak]
             rotation_widget,
             move |scale| {
                 rotation_widget.set_animation_zoom(ScaleFactor::new(scale.value()));
             }
         ));
+        rotation_widget.connect_notify_local(
+            Some(property_name::ANIMATION_ZOOM),
+            glib::clone!(
+                #[weak(rename_to = zoom_scale)]
+                self.zoom_scale,
+                move |widget, _| {
+                    signal_handler_block(&zoom_scale, &zoom_handler);
+                    zoom_scale.set_value(widget.animation_zoom().as_f64());
+                    signal_handler_unblock(&zoom_scale, &zoom_handler);
+                }
+            ),
+        );
     }
 
     /// Attaches a labelled row (`label` in column 0, `control` in column 1).

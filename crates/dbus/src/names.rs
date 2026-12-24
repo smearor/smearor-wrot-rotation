@@ -23,6 +23,15 @@ pub(crate) const ERROR_UNKNOWN_METHOD: &str = "org.freedesktop.DBus.Error.Unknow
 /// `PropertiesChanged` signal emitted alongside `RotationChanged`.
 pub(crate) const PROPERTIES_INTERFACE: &str = "org.freedesktop.DBus.Properties";
 
+/// Signal declared by `io.smearor.Rotation1`, emitted when the rotation
+/// settles (see `SIGNAL_SETTLE_DELAY`).
+pub(crate) const SIGNAL_ROTATION_CHANGED: &str = "RotationChanged";
+
+/// `org.freedesktop.DBus.Properties.PropertiesChanged` - emitted on the
+/// [`PROPERTIES_INTERFACE`] carrying every property changed inside the
+/// settle window.
+pub(crate) const SIGNAL_PROPERTIES_CHANGED: &str = "PropertiesChanged";
+
 /// The introspection XML of `io.smearor.Rotation1`.
 pub(crate) const INTERFACE_XML: &str = include_str!("io.smearor.Rotation1.xml");
 
@@ -30,7 +39,10 @@ pub(crate) const INTERFACE_XML: &str = include_str!("io.smearor.Rotation1.xml");
 mod tests {
     use super::INTERFACE_NAME;
     use super::INTERFACE_XML;
+    use crate::method::RotationMethod;
+    use crate::property::RotationProperty;
     use gtk4::gio::DBusNodeInfo;
+    use std::str::FromStr;
 
     #[test]
     fn interface_xml_parses_and_contains_rotation1() {
@@ -42,5 +54,28 @@ mod tests {
         }
         assert!(interface.lookup_property("Rotation").is_some());
         assert!(interface.lookup_signal("RotationChanged").is_some());
+    }
+
+    /// Guards the XML <-> enum contract: every property must be declared
+    /// together with its `Set`/`Get` method pair (the `Set`/`Get` names
+    /// parse by construction once the property parses). gio exposes only
+    /// `lookup_*`, so the check walks the enum side.
+    #[test]
+    fn declared_names_match_the_dispatch_enums() {
+        let node = DBusNodeInfo::for_xml(INTERFACE_XML).expect("interface XML must parse");
+        let interface = node.lookup_interface(INTERFACE_NAME).expect("io.smearor.Rotation1 must exist");
+        assert!(interface.lookup_method("RotateBy").is_some());
+        for property in RotationProperty::ALL {
+            let name = property.dbus_name();
+            assert!(interface.lookup_property(name).is_some(), "missing property {name}");
+            for method in [format!("Set{name}"), format!("Get{name}")] {
+                assert!(interface.lookup_method(&method).is_some(), "missing method {method}");
+            }
+        }
+        // And the other direction: the declared names the service will
+        // actually see must parse.
+        for method in ["SetRotation", "GetRotation", "RotateBy", "SetFill", "GetFillStrategy"] {
+            assert!(RotationMethod::from_str(method).is_ok(), "declared method {method} does not parse");
+        }
     }
 }
