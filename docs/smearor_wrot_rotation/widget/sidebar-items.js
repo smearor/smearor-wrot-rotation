@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"mod":["fill_strategy","imp","layout","property_name","rotation","unknown_fill_strategy","widget"]};
+window.SIDEBAR_ITEMS = {"mod":["imp","layout","property_name","rotation","widget"]};
