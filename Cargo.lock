@@ -688,6 +688,7 @@ dependencies = [
  "smearor-commons-animation",
  "smearor-commons-geometry",
  "smearor-commons-layer",
+ "smearor-rotation-dbus",
  "smearor-rotation-popover",
  "tracing",
 ]

@@ -20,6 +20,7 @@ serde_json = "1.0"
 smearor-commons-animation = { git = "https://github.com/smearor/smearor-commons.git", features = ["gtk4"] }
 smearor-commons-geometry = { git = "https://github.com/smearor/smearor-commons.git", features = ["cairo", "gtk4"] }
 smearor-commons-layer = { git = "https://github.com/smearor/smearor-commons.git" }
+smearor-rotation-dbus = { path = "crates/dbus" }
 smearor-rotation-popover = { path = "crates/popover" }
 smearor-wrot-rotation = { path = "crates/rotation" }
 tracing = "0.1"

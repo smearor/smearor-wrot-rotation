@@ -1,6 +1,6 @@
 # Examples
 
-The library ships with two example applications demonstrating the `RotationWidget` in action.
+The library ships with example applications demonstrating the `RotationWidget` in action. All of them serve the [`io.smearor.Rotation1`](dbus.md) interface on their D-Bus connection, so they can be remote-controlled like smearor-managed applications.
 
 ## Interactive Demo
 
@@ -11,7 +11,7 @@ A single `RotationWidget` with live controls for all configurable properties.
 ### Launch
 
 ```sh
-cargo run --example interactive_demo
+cargo run -p smearor-wrot-rotation --example interactive_demo
 ```
 
 ### Description
@@ -36,7 +36,7 @@ Two nested `RotationWidget` instances demonstrating that coordinate translation,
 ### Launch
 
 ```sh
-cargo run --example nested_demo
+cargo run -p smearor-wrot-rotation --example nested_demo
 ```
 
 ### Description
@@ -53,3 +53,30 @@ The inner widget's controls are placed inside the outer rotation, so they rotate
 2. Input region masking correctly handles nested rotated bounds
 3. Gesture rotation can be selectively enabled/disabled per widget to prevent conflicts
 4. Interactive widgets (buttons, text entries) remain fully clickable at all nested rotation angles
+
+Only the outer widget serves `io.smearor.Rotation1` - the object path is a singleton per application, and the outer rotation is the window rotation the process manager controls.
+
+## Remote Control Demo
+
+A minimal application shipping with `smearor-rotation-dbus`: a window whose content rotates in response to `io.smearor.Rotation1` calls.
+
+### Launch
+
+```sh
+cargo run -p smearor-rotation-dbus --example remote_control
+
+# Spawn-time rotation injected by the process manager:
+PROCESS_MANAGER_ROTATION=180 cargo run -p smearor-rotation-dbus --example remote_control
+```
+
+### Remote control
+
+```sh
+gdbus call --session --dest io.smearor.wrot.rotation.dbus_demo \
+    --object-path /io/smearor/Rotation \
+    --method io.smearor.Rotation1.SetRotation 90
+
+gdbus call --session --dest io.smearor.wrot.rotation.dbus_demo \
+    --object-path /io/smearor/Rotation \
+    --method io.smearor.Rotation1.RotateBy -15
+```
