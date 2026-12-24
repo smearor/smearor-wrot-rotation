@@ -16,7 +16,7 @@ impl RotationServiceGuard {
     /// Registers `io.smearor.Rotation1` for `rotation_widget` on the
     /// application's D-Bus connection. Without a session bus the demo runs
     /// normally, just not remote-controllable.
-    pub fn new(application: &Application, rotation_widget: &RotationWidget) -> Self {
+    pub fn new(application: &impl IsA<Application>, rotation_widget: &RotationWidget) -> Self {
         let service = RotationService::register_for_application(application, rotation_widget);
         if service.is_none() {
             eprintln!("warning: no session bus, running without D-Bus control");
@@ -28,8 +28,8 @@ impl RotationServiceGuard {
 
     /// Drops the service when `window` closes, which unregisters the D-Bus
     /// object while the connection is still alive.
-    pub fn unregister_on_close(self, window: &ApplicationWindow) {
-        window.connect_close_request(move |_| {
+    pub fn unregister_on_close(self, window: &impl IsA<ApplicationWindow>) {
+        window.upcast_ref::<ApplicationWindow>().connect_close_request(move |_| {
             drop(self.service.borrow_mut().take());
             glib::Propagation::Proceed
         });

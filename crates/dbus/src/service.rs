@@ -82,10 +82,13 @@ impl RotationService {
 
     /// Registers the service on the application's D-Bus connection, when it
     /// has one. Convenience over [`RotationService::register`] for the
-    /// common `GtkApplication` case; `None` when the application is not
-    /// registered on a bus.
-    pub fn register_for_application(application: &Application, widget: &RotationWidget) -> Option<Self> {
-        application.dbus_connection().and_then(|connection| Self::register(&connection, widget))
+    /// common `GtkApplication`/`AdwApplication` case; `None` when the
+    /// application is not registered on a bus.
+    pub fn register_for_application(application: &impl IsA<Application>, widget: &RotationWidget) -> Option<Self> {
+        application
+            .upcast_ref::<Application>()
+            .dbus_connection()
+            .and_then(|connection| Self::register(&connection, widget))
     }
 
     /// Initial rotation requested by the process manager via

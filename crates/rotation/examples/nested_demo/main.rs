@@ -2,8 +2,9 @@
 //!
 //! This example showcases two nested `RotationWidget` instances, demonstrating
 //! that gesture rotation, coordinate translation, and animations work correctly
-//! in a nested layout. The outer widget has gesture rotation enabled, while the
-//! inner widget has gesture rotation disabled by default to avoid gesture conflicts.
+//! in a nested libadwaita application. The outer widget has gesture rotation
+//! enabled, while the inner widget has gesture rotation disabled by default to
+//! avoid gesture conflicts.
 //!
 //! The outer `RotationWidget` serves `io.smearor.Rotation1` on the demo's D-Bus
 //! connection - the object path is a singleton per application, and the outer
@@ -27,12 +28,15 @@ mod widget_controls;
 
 use angle_controls::AngleControls;
 use gtk4::Align;
-use gtk4::Application;
-use gtk4::ApplicationWindow;
 use gtk4::Frame;
-use gtk4::Label;
 use gtk4::Orientation;
 use gtk4::prelude::*;
+use libadwaita as adw;
+use libadwaita::Application;
+use libadwaita::ApplicationWindow;
+use libadwaita::HeaderBar;
+use libadwaita::ToolbarView;
+use libadwaita::prelude::*;
 use rotated_content::RotatedContent;
 use rotation_service_guard::RotationServiceGuard;
 use smearor_rotation_dbus::RotationService;
@@ -44,6 +48,11 @@ use widget_controls::WidgetControls;
 fn main() -> glib::ExitCode {
     let application = Application::builder().application_id("io.smearor.wrot.rotation.nested_demo").build();
 
+    application.connect_startup(|_| {
+        if let Err(error) = adw::init() {
+            eprintln!("warning: failed to initialize libadwaita: {error}");
+        }
+    });
     application.connect_activate(build_ui);
     application.run()
 }
@@ -65,13 +74,6 @@ fn build_ui(application: &Application) {
         .margin_start(12)
         .margin_end(12)
         .build();
-
-    let title_label = Label::builder()
-        .label("RotationWidget Nested Demo")
-        .css_classes(["title-1"])
-        .halign(Align::Center)
-        .build();
-    main_box.append(&title_label);
 
     // Controls for the outer widget (stay outside the rotation)
     let outer_controls = WidgetControls::new("Outer");
@@ -166,8 +168,8 @@ fn build_ui(application: &Application) {
 
     outer_controls.connect(&outer_rotation_widget);
     inner_controls.connect(&inner_rotation_widget);
-    outer_snap_buttons.connect(&outer_rotation_widget, &outer_angle_controls);
-    inner_snap_buttons.connect(&inner_rotation_widget, &inner_angle_controls);
+    outer_snap_buttons.connect(&outer_rotation_widget);
+    inner_snap_buttons.connect(&inner_rotation_widget);
     outer_angle_controls.connect(&outer_rotation_widget);
     inner_angle_controls.connect(&inner_rotation_widget);
 
@@ -176,6 +178,10 @@ fn build_ui(application: &Application) {
     // unregisters the D-Bus object.
     RotationServiceGuard::new(application, &outer_rotation_widget).unregister_on_close(&window);
 
-    window.set_child(Some(&main_box));
+    // Adwaita window layout: header bar on top, demo content below
+    let toolbar_view = ToolbarView::new();
+    toolbar_view.add_top_bar(&HeaderBar::new());
+    toolbar_view.set_content(Some(&main_box));
+    window.set_content(Some(&toolbar_view));
     window.present();
 }

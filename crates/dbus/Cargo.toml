@@ -16,5 +16,8 @@ smearor-commons-geometry.workspace = true
 smearor-wrot-rotation.workspace = true
 tracing.workspace = true
 
+[dev-dependencies]
+libadwaita.workspace = true
+
 [lints]
 workspace = true

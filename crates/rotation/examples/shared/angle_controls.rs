@@ -7,7 +7,10 @@ use smearor_wrot_rotation::RotationWidget;
 use smearor_wrot_rotation::SmearorRotation;
 
 /// Angle readout and manual-rotation slider driving a `RotationWidget`.
-#[derive(Clone)]
+/// `connect` wires both directions: the slider applies arbitrary rotations,
+/// and `notify::rotation` on the widget's layout syncs slider + readout back
+/// when the rotation is driven externally (snap buttons, gestures, D-Bus) -
+/// including the intermediate values during animations.
 pub struct AngleControls {
     /// Prefix of the readout text, e.g. "Outer Angle" becomes "Outer Angle: 90.00°".
     readout_prefix: String,
@@ -44,19 +47,15 @@ impl AngleControls {
         &self.manual_scale
     }
 
-    /// Sets the slider and refreshes the readout; the slider's
-    /// `value_changed` handler applies the rotation to the widget.
-    pub fn set_angle(&self, degrees: f64) {
-        self.manual_scale.set_value(degrees);
-        self.angle_label.set_label(&format!("{}: {degrees:.2}°", self.readout_prefix));
-    }
-
     /// Lets the slider apply arbitrary rotations to `rotation_widget` and
-    /// keeps the readout in sync.
+    /// syncs slider + readout back from the widget's `rotation` property.
+    /// The sync blocks the slider's `value_changed` handler so observed
+    /// values are not fed back into the widget - feeding them back would
+    /// fight the running animation on every frame.
     pub fn connect(&self, rotation_widget: &RotationWidget) {
         let angle_label = self.angle_label.clone();
         let readout_prefix = self.readout_prefix.clone();
-        self.manual_scale.connect_value_changed(glib::clone!(
+        let scale_handler = self.manual_scale.connect_value_changed(glib::clone!(
             #[weak]
             rotation_widget,
             #[weak]
@@ -67,5 +66,23 @@ impl AngleControls {
                 angle_label.set_label(&format!("{readout_prefix}: {angle:.2}°"));
             }
         ));
+
+        let Some(layout) = rotation_widget.layout_manager() else {
+            return;
+        };
+        let scale = self.manual_scale.clone();
+        let angle_label = self.angle_label.downgrade();
+        let rotation_widget = rotation_widget.downgrade();
+        let readout_prefix = self.readout_prefix.clone();
+        layout.connect_notify_local(Some("rotation"), move |_, _| {
+            let (Some(rotation_widget), Some(angle_label)) = (rotation_widget.upgrade(), angle_label.upgrade()) else {
+                return;
+            };
+            let degrees: f64 = rotation_widget.rotation().degrees().into();
+            glib::signal::signal_handler_block(&scale, &scale_handler);
+            scale.set_value(degrees);
+            glib::signal::signal_handler_unblock(&scale, &scale_handler);
+            angle_label.set_label(&format!("{readout_prefix}: {degrees:.2}°"));
+        });
     }
 }

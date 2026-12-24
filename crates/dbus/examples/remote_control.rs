@@ -1,6 +1,6 @@
 //! smearor-rotation-dbus remote control demo
 //!
-//! Minimal application serving `io.smearor.Rotation1` on its D-Bus
+//! Minimal libadwaita application serving `io.smearor.Rotation1` on its D-Bus
 //! connection, so the window content can be rotated externally the same way
 //! the smearor process manager does it:
 //!
@@ -17,16 +17,26 @@
 //! PROCESS_MANAGER_ROTATION=180 cargo run -p smearor-rotation-dbus --example remote_control
 //! ```
 
-use gtk4::Application;
-use gtk4::ApplicationWindow;
 use gtk4::Label;
 use gtk4::prelude::*;
+use libadwaita as adw;
+use libadwaita::Application;
+use libadwaita::ApplicationWindow;
+use libadwaita::HeaderBar;
+use libadwaita::ToolbarView;
+use libadwaita::prelude::*;
 use smearor_rotation_dbus::RotationService;
 use smearor_wrot_rotation::RotationWidget;
+use std::cell::RefCell;
 
 fn main() -> glib::ExitCode {
     let application = Application::builder().application_id("io.smearor.wrot.rotation.dbus_demo").build();
 
+    application.connect_startup(|_| {
+        if let Err(error) = adw::init() {
+            eprintln!("warning: failed to initialize libadwaita: {error}");
+        }
+    });
     application.connect_activate(build_ui);
     application.run()
 }
@@ -60,12 +70,16 @@ fn build_ui(application: &Application) {
     if service.is_none() {
         eprintln!("warning: no session bus, running without D-Bus control");
     }
-    let service = std::cell::RefCell::new(service);
+    let service = RefCell::new(service);
     window.connect_close_request(move |_| {
         drop(service.borrow_mut().take());
         glib::Propagation::Proceed
     });
 
-    window.set_child(Some(&rotation_widget));
+    // Adwaita window layout: header bar on top, demo content below
+    let toolbar_view = ToolbarView::new();
+    toolbar_view.add_top_bar(&HeaderBar::new());
+    toolbar_view.set_content(Some(&rotation_widget));
+    window.set_content(Some(&toolbar_view));
     window.present();
 }

@@ -1,7 +1,7 @@
 //! smearor-wrot-rotation interactive demo
 //!
 //! This example showcases the `RotationWidget` layout, coordinates translation,
-//! and snappy animations inside a modern GTK4 application.
+//! and snappy animations inside a modern libadwaita application.
 //!
 //! The demo also serves `io.smearor.Rotation1` on its D-Bus connection, so it
 //! can be remote-controlled like a smearor-managed application:
@@ -27,13 +27,16 @@ mod snap_buttons;
 use angle_controls::AngleControls;
 use controls_panel::ControlsPanel;
 use gtk4::Align;
-use gtk4::Application;
-use gtk4::ApplicationWindow;
 use gtk4::CssProvider;
 use gtk4::Frame;
-use gtk4::Label;
 use gtk4::Orientation;
 use gtk4::prelude::*;
+use libadwaita as adw;
+use libadwaita::Application;
+use libadwaita::ApplicationWindow;
+use libadwaita::HeaderBar;
+use libadwaita::ToolbarView;
+use libadwaita::prelude::*;
 use rotated_content::RotatedContent;
 use rotation_service_guard::RotationServiceGuard;
 use smearor_rotation_dbus::RotationService;
@@ -43,6 +46,11 @@ use snap_buttons::SnapButtons;
 fn main() -> glib::ExitCode {
     let application = Application::builder().application_id("io.smearor.wrot.rotation.demo").build();
 
+    application.connect_startup(|_| {
+        if let Err(error) = adw::init() {
+            eprintln!("warning: failed to initialize libadwaita: {error}");
+        }
+    });
     application.connect_activate(build_ui);
     application.run()
 }
@@ -64,13 +72,6 @@ fn build_ui(application: &Application) {
         .margin_start(12)
         .margin_end(12)
         .build();
-
-    let title_label = Label::builder()
-        .label("RotationWidget Interactive Demo")
-        .css_classes(["title-1"])
-        .halign(Align::Center)
-        .build();
-    main_box.append(&title_label);
 
     let controls_panel = ControlsPanel::new();
     main_box.append(controls_panel.widget());
@@ -125,13 +126,17 @@ fn build_ui(application: &Application) {
     angle_controls.append_to(&main_box);
 
     controls_panel.connect(&rotation_widget);
-    snap_buttons.connect(&rotation_widget, &angle_controls);
+    snap_buttons.connect(&rotation_widget);
     angle_controls.connect(&rotation_widget);
 
     // Serve io.smearor.Rotation1 at /io/smearor/Rotation; the close-request
     // handler drops the service, which unregisters the D-Bus object.
     RotationServiceGuard::new(application, &rotation_widget).unregister_on_close(&window);
 
-    window.set_child(Some(&main_box));
+    // Adwaita window layout: header bar on top, demo content below
+    let toolbar_view = ToolbarView::new();
+    toolbar_view.add_top_bar(&HeaderBar::new());
+    toolbar_view.set_content(Some(&main_box));
+    window.set_content(Some(&toolbar_view));
     window.present();
 }

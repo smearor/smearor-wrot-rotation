@@ -27,6 +27,7 @@ smearor-rotation-popover.workspace = true
 tracing.workspace = true
 
 [dev-dependencies]
+libadwaita.workspace = true
 serde_json.workspace = true
 smearor-rotation-dbus.workspace = true
 

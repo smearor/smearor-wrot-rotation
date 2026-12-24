@@ -1,4 +1,3 @@
-use crate::angle_controls::AngleControls;
 use gtk4::Align;
 use gtk4::Button;
 use gtk4::Orientation;
@@ -38,17 +37,16 @@ impl SnapButtons {
         &self.container
     }
 
-    /// Wires every button to animate `rotation_widget` to its quarter turn
-    /// and to sync `angle_controls`.
-    pub fn connect(&self, rotation_widget: &RotationWidget, angle_controls: &AngleControls) {
+    /// Wires every button to animate `rotation_widget` to its quarter turn.
+    /// Readout and slider are synced back through
+    /// [`crate::angle_controls::AngleControls::connect`].
+    pub fn connect(&self, rotation_widget: &RotationWidget) {
         for (button, angle) in self.buttons.iter().zip(SNAP_ANGLES) {
-            let angle_controls = angle_controls.clone();
             button.connect_clicked(glib::clone!(
                 #[weak]
                 rotation_widget,
                 move |_| {
                     rotation_widget.set_rotation_with_animation(RotationRad::from_degrees(angle));
-                    angle_controls.set_angle(angle);
                 }
             ));
         }
