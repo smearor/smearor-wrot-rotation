@@ -132,11 +132,15 @@ PROCESS_MANAGER_ROTATION=90
 
 ## Signal debounce
 
-`notify` fires per frame during gestures and animations. The service
-accumulates all changed properties over 200 ms of settle time and emits
-a single `PropertiesChanged` (plus `RotationChanged` when the rotation
-itself moved), so subscribers see final values instead of every
-intermediate frame.
+`notify` fires per frame during gestures and animations.
+
+
+<img src="img/dbus-debounce.svg" alt="SignalForwarding debounce: a dense stream of notify::rotation ticks is accumulated over a 200ms settle window and emitted as a single PropertiesChanged plus RotationChanged">
+
+The service accumulates all changed properties over 200 ms of settle
+time and emits a single `PropertiesChanged` (plus `RotationChanged`
+when the rotation itself moved), so subscribers see final values
+instead of every intermediate frame.
 
 ## Examples
 

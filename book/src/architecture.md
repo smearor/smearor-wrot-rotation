@@ -14,6 +14,9 @@
 
 **`measure`**: Computes the rotated bounding box using trigonometric bounds tracking. For a child with natural size $(W \times H)$ rotated by angle $\theta$, the bounding box dimensions are:
 
+
+<img src="img/bounding-box.svg" alt="RotatedLayout measure: a rotated W x H child inside its dashed rotated bounding box, with the bounding-box width and height formulas">
+
 $$\text{bbox\_width} = W \cdot |\cos\theta| + H \cdot |\sin\theta|$$
 
 $$\text{bbox\_height} = W \cdot |\sin\theta| + H \cdot |\cos\theta|$$

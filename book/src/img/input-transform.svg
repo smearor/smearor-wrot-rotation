@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 300" font-family="'Source Code Pro',ui-monospace,monospace">
+  <rect width="660" height="300" rx="14" fill="#0a0e16" stroke="#1c2433"/>
+
+  <text x="330" y="36" fill="#8b98ad" font-size="11" letter-spacing="2" text-anchor="middle">INPUT_TRANSFORM — screen coordinates rotated back to child space</text>
+
+  <!-- left panel: rotated view -->
+  <rect x="30" y="55" width="290" height="210" rx="10" fill="#10151f" stroke="#1c2433"/>
+  <text x="44" y="76" fill="#8b98ad" font-size="9.5">screen space (θ = 30°)</text>
+
+  <!-- rotated child -->
+  <rect x="105" y="100" width="150" height="105" rx="6" transform="rotate(30 180 160)" fill="#161c28" stroke="#00a1e4" stroke-width="2.5"/>
+  <circle cx="180" cy="160" r="4" fill="#e8ecf4"/>
+  <text x="180" y="164" fill="#5a6577" font-size="8.5" text-anchor="middle" transform="rotate(30 180 160)">child</text>
+
+  <!-- pointer in screen space -->
+  <circle cx="238" cy="118" r="6" fill="#dc0073"/>
+  <text x="252" y="112" fill="#dc0073" font-size="9.5">pointer</text>
+
+  <!-- inverse rotation arrow around center -->
+  <path d="M 246 128 A 66 66 0 0 1 214 95" fill="none" stroke="#04e762" stroke-width="2" marker-end="url(#invArrow)"/>
+  <defs>
+    <marker id="invArrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M 0 0 L 8 4 L 0 8 z" fill="#04e762"/>
+    </marker>
+  </defs>
+  <text x="270" y="86" fill="#04e762" font-size="9.5">−θ</text>
+
+  <!-- right panel: unrotated child space -->
+  <rect x="340" y="55" width="290" height="210" rx="10" fill="#10151f" stroke="#1c2433"/>
+  <text x="354" y="76" fill="#8b98ad" font-size="9.5">child space (unrotated)</text>
+  <rect x="415" y="105" width="150" height="105" rx="6" fill="#161c28" stroke="#00a1e4" stroke-width="2.5"/>
+  <circle cx="490" cy="157" r="4" fill="#e8ecf4"/>
+
+  <!-- mapped pointer -->
+  <circle cx="530" cy="180" r="6" fill="#dc0073"/>
+  <text x="542" y="184" fill="#dc0073" font-size="9.5">hit</text>
+  <text x="490" y="230" fill="#8b98ad" font-size="9.5" text-anchor="middle">lands inside the child</text>
+
+  <!-- formula -->
+  <g font-size="9.5" fill="#8b98ad">
+    <text x="52" y="242">p_child = R(−θ) ·</text>
+    <text x="52" y="256">  (p_screen − c) + c</text>
+  </g>
+
+  <text x="330" y="286" fill="#8b98ad" font-size="10.5" text-anchor="middle">the same inverse transform drives gesture deltas and the pixel-precise input region</text>
+</svg>

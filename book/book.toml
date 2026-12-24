@@ -8,4 +8,8 @@ title = "smearor-wrot-rotation Documentation"
 command = "mdbook-mermaid"
 
 [output.html]
-additional-js = ["mermaid.min.js", "mermaid-init.js"]
+git-repository-url = "https://github.com/smearor/smearor-wrot-rotation"
+additional-js = ["mermaid.min.js", "mermaid-init.js", "smearor.js"]
+default-theme = "coal"
+preferred-dark-theme = "coal"
+additional-css = ["smearor.css"]

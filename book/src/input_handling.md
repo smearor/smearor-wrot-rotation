@@ -13,6 +13,9 @@
 
 Because the child is physically rotated on the screen, GDK's native event location checks would normally deliver clicks to incorrect parts of the child widget.
 
+
+<img src="img/input-transform.svg" alt="input_transform maps a pointer position in rotated screen space back into unrotated child space by rotating around the widget center by minus theta">
+
 `RotationWidget` implements a reverse coordinate mapping function:
 
 ```rust

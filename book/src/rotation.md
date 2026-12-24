@@ -2,6 +2,8 @@
 
 The `SmearorRotation` enum represents standard and custom rotation angles. It supports serde serialization, string parsing, and provides helper methods for orientation detection and layer shell anchoring.
 
+<img src="img/rotation-variants.svg" alt="SmearorRotation variants: Deg0/Deg90/Deg180/Deg270 on the cardinal points, Deg(45.0) for arbitrary angles, with normalization examples">
+
 ## Variants
 
 ```rust

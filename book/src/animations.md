@@ -29,6 +29,9 @@ rotation_widget.set_rotation_with_animation(90.0);
 2. **Phase 2 (33–66%)**: Main rotation sweep to the target angle.
 3. **Phase 3 (66–100%)**: Snapping to the target angle and zooming back in (scaling from `0.8` to `1.0`).
 
+
+<img src="img/three-phase-zoom.svg" alt="RotationZoomAnimation timing: the scale curve dips to the animation_zoom value between 33% and 66% while the rotation curve sweeps from the start angle to the target with an overshoot settle">
+
 Available easing functions include:
 - `Linear`: Constant speed throughout. Best for mechanical, predictable transitions.
 - `EaseInOut`: Slow start and end, fast in the middle. Default for zoom animations. Best for natural-feeling transitions.
