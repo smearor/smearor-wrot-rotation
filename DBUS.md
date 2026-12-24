@@ -82,10 +82,14 @@ rely on the push notification instead of polling.
 
 - The rotation covers the whole subtree below `RotationWidget`; input is transformed accordingly by the widget.
 - Values outside `0..360` wrap around — `SetRotation 450` equals `90`.
-- The process manager passes the spawn-time rotation via the
-  `PROCESS_MANAGER_ROTATION` environment variable
-  (`smearor_rotation_dbus::ENV_ROTATION`, parsed by
-  `RotationService::initial_rotation()`).
+- The process manager passes the spawn-time configuration via
+  `IO_SMEAROR_ROTATION_*` environment variables - one per property, named
+  after the D-Bus property below the `IO_SMEAROR_ROTATION` prefix
+  (`smearor_rotation_dbus::ENV_PREFIX`). `EnvironmentOverrides::from_env()
+  .apply(&widget)` applies them all through the property setters;
+  `RotationService::initial_rotation()` parses just
+  `IO_SMEAROR_ROTATION_ROTATION` (`smearor_rotation_dbus::ENV_ROTATION`)
+  for the deferred-apply case.
 
 ## Examples
 

@@ -103,6 +103,43 @@ impl RotationProperty {
         }
     }
 
+    /// Environment variable the process manager injects for this
+    /// property at spawn - the D-Bus name in `SCREAMING_SNAKE_CASE`
+    /// below the `ENV_PREFIX` namespace (`IO_SMEAROR_ROTATION_FILL`,
+    /// `IO_SMEAROR_ROTATION_ANIMATION_SPEED_MS`, ...).
+    pub(crate) fn env_name(&self) -> &'static str {
+        match self {
+            Self::Rotation => "IO_SMEAROR_ROTATION_ROTATION",
+            Self::Fill => "IO_SMEAROR_ROTATION_FILL",
+            Self::FillStrategy => "IO_SMEAROR_ROTATION_FILL_STRATEGY",
+            Self::NaturalChildSize => "IO_SMEAROR_ROTATION_NATURAL_CHILD_SIZE",
+            Self::MeasureRotatedBounds => "IO_SMEAROR_ROTATION_MEASURE_ROTATED_BOUNDS",
+            Self::GestureRotation => "IO_SMEAROR_ROTATION_GESTURE_ROTATION",
+            Self::Animations => "IO_SMEAROR_ROTATION_ANIMATIONS",
+            Self::AnimationSpeedMs => "IO_SMEAROR_ROTATION_ANIMATION_SPEED_MS",
+            Self::AnimationOvershoot => "IO_SMEAROR_ROTATION_ANIMATION_OVERSHOOT",
+            Self::AnimationZoom => "IO_SMEAROR_ROTATION_ANIMATION_ZOOM",
+            Self::AnimationKind => "IO_SMEAROR_ROTATION_ANIMATION_KIND",
+            Self::InputRegion => "IO_SMEAROR_ROTATION_INPUT_REGION",
+        }
+    }
+
+    /// Parses a `IO_SMEAROR_ROTATION_*` environment value into the
+    /// variant `Self::set` consumes; `None` for unparsable input.
+    /// Booleans accept `true`/`false`, `1`/`0` and `on`/`off`
+    /// (case-insensitive), enums use their `FromStr` names.
+    pub(crate) fn parse_env(&self, raw: &str) -> Option<Variant> {
+        Some(match self {
+            Self::Rotation | Self::AnimationOvershoot | Self::AnimationZoom => raw.parse::<f64>().ok()?.to_variant(),
+            Self::AnimationSpeedMs => raw.parse::<u64>().ok()?.to_variant(),
+            Self::FillStrategy => FillStrategy::from_str(raw).ok()?.to_string().to_variant(),
+            Self::AnimationKind => AnimationKind::from_str(raw).ok()?.to_string().to_variant(),
+            Self::Fill | Self::NaturalChildSize | Self::MeasureRotatedBounds | Self::GestureRotation | Self::Animations | Self::InputRegion => {
+                parse_env_bool(raw)?.to_variant()
+            }
+        })
+    }
+
     /// Whether the mirrored GObject property lives on the widget itself
     /// (`true`) or on its `RotatedLayout` (`false`) - selects the object
     /// the `notify` handler is attached to.
@@ -203,6 +240,15 @@ impl RotationProperty {
                 true
             }),
         }
+    }
+}
+
+/// `true`/`false`, `1`/`0` or `on`/`off`, case-insensitive.
+fn parse_env_bool(raw: &str) -> Option<bool> {
+    match raw.to_ascii_lowercase().as_str() {
+        "true" | "1" | "on" => Some(true),
+        "false" | "0" | "off" => Some(false),
+        _ => None,
     }
 }
 

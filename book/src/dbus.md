@@ -110,7 +110,9 @@ if let Some(connection) = application.dbus_connection() {
 |-----|-------------|
 | `RotationService::register(&DBusConnection, &RotationWidget)` | Registers the object; `None` when registration fails (e.g. no session bus) |
 | `RotationService::register_for_application(&Application, &RotationWidget)` | Convenience pulling `application.dbus_connection()` |
-| `RotationService::initial_rotation()` | `SmearorRotation` from `PROCESS_MANAGER_ROTATION`, `0°` when unset/unparsable |
+| `RotationService::initial_rotation()` | `SmearorRotation` from `IO_SMEAROR_ROTATION_ROTATION`, `0°` when unset/unparsable |
+| `EnvironmentOverrides::from_env()` | Collects every set `IO_SMEAROR_ROTATION_*` variable |
+| `EnvironmentOverrides::apply(&RotationWidget)` | Applies the collected values through the property setters |
 | `Drop` | Unregisters the object, disconnects the `notify` forwarding, cancels pending emissions |
 
 The registration closures keep the widget alive for the service's
@@ -119,16 +121,39 @@ cycle is created.
 
 ## Process manager integration
 
-The process manager injects the spawn-time rotation through an environment
-variable:
+The process manager injects the spawn-time configuration through environment
+variables - one per property, named after the D-Bus property below the
+`IO_SMEAROR_ROTATION` prefix (`smearor_rotation_dbus::ENV_PREFIX`):
+
+| Variable | Format |
+|----------|--------|
+| `IO_SMEAROR_ROTATION_ROTATION` | degrees (`f64`) |
+| `IO_SMEAROR_ROTATION_FILL` | `true`/`false`, `1`/`0`, `on`/`off` |
+| `IO_SMEAROR_ROTATION_FILL_STRATEGY` | `fit`/`cover`/`clamp` |
+| `IO_SMEAROR_ROTATION_NATURAL_CHILD_SIZE` | `true`/`false`, `1`/`0`, `on`/`off` |
+| `IO_SMEAROR_ROTATION_MEASURE_ROTATED_BOUNDS` | `true`/`false`, `1`/`0`, `on`/`off` |
+| `IO_SMEAROR_ROTATION_GESTURE_ROTATION` | `true`/`false`, `1`/`0`, `on`/`off` |
+| `IO_SMEAROR_ROTATION_ANIMATIONS` | `true`/`false`, `1`/`0`, `on`/`off` |
+| `IO_SMEAROR_ROTATION_ANIMATION_SPEED_MS` | `u64` milliseconds |
+| `IO_SMEAROR_ROTATION_ANIMATION_OVERSHOOT` | `f64` |
+| `IO_SMEAROR_ROTATION_ANIMATION_ZOOM` | `f64` scale |
+| `IO_SMEAROR_ROTATION_ANIMATION_KIND` | `rotation-zoom`/`rotation` |
+| `IO_SMEAROR_ROTATION_INPUT_REGION` | `true`/`false`, `1`/`0`, `on`/`off` |
 
 ```rust
-// constant exported as `smearor_rotation_dbus::ENV_ROTATION`
-PROCESS_MANAGER_ROTATION=90
+EnvironmentOverrides::from_env().apply(&rotation_widget);
 ```
 
-`RotationService::initial_rotation()` parses it into a `SmearorRotation`
-(snapping exact `0`/`90`/`180`/`270` values to the quarter-turn variants).
+applies every variable that is set through the same setters a D-Bus
+`Properties.Set` call takes; unparsable values are dropped with a warning.
+`Rotation` is applied before `Animations`, so a spawn-time rotation always
+lands immediately even when animations get enabled in the same environment.
+
+For just the rotation - e.g. to animate to it after the widget maps -
+`RotationService::initial_rotation()` parses `IO_SMEAROR_ROTATION_ROTATION`
+(the `smearor_rotation_dbus::ENV_ROTATION` constant) into a
+`SmearorRotation`, snapping exact `0`/`90`/`180`/`270` values to the
+quarter-turn variants.
 
 ## Signal debounce
 

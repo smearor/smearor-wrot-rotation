@@ -85,7 +85,7 @@ fn build_ui(application: &Application) {
     main_box.append(snap_buttons.widget());
 
     // Create the RotationWidget; the process manager may have injected a
-    // spawn-time rotation through PROCESS_MANAGER_ROTATION
+    // spawn-time rotation through IO_SMEAROR_ROTATION_ROTATION
     let rotation_widget = RotationWidget::new(RotationService::initial_rotation());
     rotation_widget.set_animations_enabled(true);
     rotation_widget.set_animation_speed(500);

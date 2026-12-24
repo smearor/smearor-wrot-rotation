@@ -141,7 +141,7 @@ fn build_ui(application: &Application) {
 
     // Create the outer RotationWidget with gesture rotation enabled; the
     // process manager may have injected a spawn-time rotation through
-    // PROCESS_MANAGER_ROTATION
+    // IO_SMEAROR_ROTATION_ROTATION
     let outer_rotation_widget = RotationWidget::new(RotationService::initial_rotation())
         .with_gesture_rotation_enabled(true)
         .with_animations_enabled(true);

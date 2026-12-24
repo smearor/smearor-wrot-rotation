@@ -21,6 +21,7 @@
 //! # }
 //! ```
 
+mod environment;
 mod forward_state;
 mod forwarding;
 mod method;
@@ -30,6 +31,8 @@ mod service;
 mod unknown_method;
 mod unknown_property;
 
+pub use environment::EnvironmentOverrides;
+pub use names::ENV_PREFIX;
 pub use names::ENV_ROTATION;
 pub use names::INTERFACE_NAME;
 pub use names::OBJECT_PATH;

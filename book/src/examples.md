@@ -65,8 +65,8 @@ A minimal application shipping with `smearor-rotation-dbus`: a window whose cont
 ```sh
 cargo run -p smearor-rotation-dbus --example remote_control
 
-# Spawn-time rotation injected by the process manager:
-PROCESS_MANAGER_ROTATION=180 cargo run -p smearor-rotation-dbus --example remote_control
+# Spawn-time configuration injected by the process manager:
+IO_SMEAROR_ROTATION_ROTATION=180 IO_SMEAROR_ROTATION_FILL=true cargo run -p smearor-rotation-dbus --example remote_control
 ```
 
 ### Remote control

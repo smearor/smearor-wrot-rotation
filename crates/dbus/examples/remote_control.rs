@@ -13,8 +13,8 @@
 //!     --object-path /io/smearor/Rotation \
 //!     --method io.smearor.Rotation1.RotateBy -15
 //!
-//! # Spawn-time rotation injected by the process manager:
-//! PROCESS_MANAGER_ROTATION=180 cargo run -p smearor-rotation-dbus --example remote_control
+//! # Spawn-time configuration injected by the process manager:
+//! IO_SMEAROR_ROTATION_ROTATION=180 IO_SMEAROR_ROTATION_FILL=true cargo run -p smearor-rotation-dbus --example remote_control
 //! ```
 
 use gtk4::Label;
@@ -25,8 +25,10 @@ use libadwaita::ApplicationWindow;
 use libadwaita::HeaderBar;
 use libadwaita::ToolbarView;
 use libadwaita::prelude::*;
+use smearor_rotation_dbus::EnvironmentOverrides;
 use smearor_rotation_dbus::RotationService;
 use smearor_wrot_rotation::RotationWidget;
+use smearor_wrot_rotation::SmearorRotation;
 use std::cell::RefCell;
 
 fn main() -> glib::ExitCode {
@@ -49,9 +51,11 @@ fn build_ui(application: &Application) {
         .default_height(360)
         .build();
 
-    // The process manager may have injected a spawn-time rotation through
-    // PROCESS_MANAGER_ROTATION; absent it, the widget starts at 0 degrees.
-    let rotation_widget = RotationWidget::new(RotationService::initial_rotation());
+    // The process manager may have injected spawn-time configuration
+    // through IO_SMEAROR_ROTATION_* variables; absent them, the widget
+    // starts at its defaults.
+    let rotation_widget = RotationWidget::new(SmearorRotation::default());
+    EnvironmentOverrides::from_env().apply(&rotation_widget);
     rotation_widget.set_animations_enabled(true);
 
     let child_label = Label::builder()

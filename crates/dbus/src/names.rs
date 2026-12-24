@@ -7,9 +7,14 @@ pub const INTERFACE_NAME: &str = "io.smearor.Rotation1";
 /// well-known bus name.
 pub const OBJECT_PATH: &str = "/io/smearor/Rotation";
 
+/// Prefix shared by all `io.smearor.Rotation1` environment variables -
+/// the interface name uppercased. One variable per property; see
+/// `io.smearor.Rotation1.xml` for the property names.
+pub const ENV_PREFIX: &str = "IO_SMEAROR_ROTATION";
+
 /// Environment variable the process manager injects at spawn, carrying the
-/// initial rotation in degrees (`PROCESS_MANAGER_ROTATION=90`).
-pub const ENV_ROTATION: &str = "PROCESS_MANAGER_ROTATION";
+/// initial rotation in degrees (`IO_SMEAROR_ROTATION_ROTATION=90`).
+pub const ENV_ROTATION: &str = "IO_SMEAROR_ROTATION_ROTATION";
 
 /// `org.freedesktop.DBus.Error.InvalidArgs` - returned when a method call's
 /// parameters don't match the interface signature.
