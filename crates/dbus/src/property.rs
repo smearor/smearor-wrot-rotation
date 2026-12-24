@@ -6,6 +6,7 @@ use smearor_commons_geometry::ScaleFactor;
 use smearor_rotation_model::AnimationKind;
 use smearor_rotation_model::FillStrategy;
 use smearor_rotation_model::env;
+use smearor_rotation_model::property;
 use smearor_wrot_rotation::RotationControlHandler;
 use smearor_wrot_rotation::RotationWidget;
 use smearor_wrot_rotation::SmearorRotation;
@@ -69,18 +70,18 @@ impl RotationProperty {
     /// The D-Bus property name declared in the interface XML.
     pub(crate) fn dbus_name(&self) -> &'static str {
         match self {
-            Self::Rotation => "Rotation",
-            Self::Fill => "Fill",
-            Self::FillStrategy => "FillStrategy",
-            Self::NaturalChildSize => "NaturalChildSize",
-            Self::MeasureRotatedBounds => "MeasureRotatedBounds",
-            Self::GestureRotation => "GestureRotation",
-            Self::Animations => "Animations",
-            Self::AnimationSpeedMs => "AnimationSpeedMs",
-            Self::AnimationOvershoot => "AnimationOvershoot",
-            Self::AnimationZoom => "AnimationZoom",
-            Self::AnimationKind => "AnimationKind",
-            Self::InputRegion => "InputRegion",
+            Self::Rotation => property::ROTATION,
+            Self::Fill => property::FILL,
+            Self::FillStrategy => property::FILL_STRATEGY,
+            Self::NaturalChildSize => property::NATURAL_CHILD_SIZE,
+            Self::MeasureRotatedBounds => property::MEASURE_ROTATED_BOUNDS,
+            Self::GestureRotation => property::GESTURE_ROTATION,
+            Self::Animations => property::ANIMATIONS,
+            Self::AnimationSpeedMs => property::ANIMATION_SPEED_MS,
+            Self::AnimationOvershoot => property::ANIMATION_OVERSHOOT,
+            Self::AnimationZoom => property::ANIMATION_ZOOM,
+            Self::AnimationKind => property::ANIMATION_KIND,
+            Self::InputRegion => property::INPUT_REGION,
         }
     }
 

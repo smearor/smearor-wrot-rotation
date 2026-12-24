@@ -13,6 +13,7 @@
 
 mod animation_kind;
 pub mod env;
+pub mod property;
 mod fill_strategy;
 mod unknown_animation_kind;
 mod unknown_fill_strategy;
