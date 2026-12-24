@@ -65,6 +65,13 @@ impl RotationWidget {
         }
     }
 
+    /// Builder-style method to configure the animation duration in
+    /// milliseconds. Defaults to `0`.
+    pub fn with_animation_speed(self, speed_ms: u64) -> Self {
+        self.set_animation_speed(speed_ms);
+        self
+    }
+
     /// Sets the animation duration in milliseconds. Defaults to `0`.
     pub fn set_animation_speed(&self, speed_ms: u64) {
         self.set_property(property_name::ANIMATION_SPEED_MS, speed_ms);
@@ -313,6 +320,14 @@ impl RotationWidget {
     /// Whether rotation via gesture is enabled.
     pub fn gesture_rotation_enabled(&self) -> bool {
         self.imp().gesture_rotation_enabled.get()
+    }
+
+    /// Builder-style method to configure the spring overshoot amount
+    /// applied by animated transitions. Defaults to
+    /// [`EasingFunction::DEFAULT_OVERSHOOT`].
+    pub fn with_animation_overshoot(self, overshoot: f64) -> Self {
+        self.set_animation_overshoot(overshoot);
+        self
     }
 
     /// Sets the spring overshoot amount applied by animated transitions.
