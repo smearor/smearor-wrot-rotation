@@ -1,4 +1,6 @@
-use crate::widget::unknown_fill_strategy::UnknownFillStrategy;
+use crate::unknown_fill_strategy::UnknownFillStrategy;
+use serde::Deserialize;
+use serde::Serialize;
 use std::fmt;
 use std::fmt::Display;
 use std::str::FromStr;
@@ -8,8 +10,15 @@ use std::str::FromStr;
 /// rotated rectangle can produce is bounded by `tan θ`/`cot θ`, so a
 /// viewport aspect outside that range admits no rect whose rotated
 /// bounds exactly equal the allocation.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, glib::Enum)]
-#[enum_type(name = "SmearorWrotFillStrategy")]
+///
+/// The `Display`/`FromStr` pair carries the wire name used by
+/// `io.smearor.Rotation1`'s `FillStrategy` and by the
+/// `IO_SMEAROR_ROTATION_FILL_STRATEGY` environment variable.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "async-graphql", derive(async_graphql::Enum))]
+#[cfg_attr(feature = "glib", derive(glib::Enum), enum_type(name = "SmearorWrotFillStrategy"))]
 pub enum FillStrategy {
     /// Aspect-preserving inscribed fit: the child keeps its natural
     /// aspect and shrinks to the largest rect whose rotated bounds fit
@@ -32,9 +41,13 @@ pub enum FillStrategy {
     Clamp,
 }
 
+impl FillStrategy {
+    /// Every declared strategy - `FromStr`'s lookup table.
+    pub const ALL: &'static [Self] = &[Self::Fit, Self::Cover, Self::Clamp];
+}
+
 impl Display for FillStrategy {
-    /// Canonical string form: `"fit"`, `"cover"` or `"clamp"` - the wire
-    /// name used by `io.smearor.Rotation1`'s `FillStrategy`.
+    /// Canonical string form: `"fit"`, `"cover"` or `"clamp"`.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
             Self::Fit => "fit",
@@ -49,11 +62,29 @@ impl FromStr for FillStrategy {
 
     /// Parses [`FillStrategy`]'s `Display` form.
     fn from_str(name: &str) -> Result<Self, Self::Err> {
-        match name {
-            "fit" => Ok(Self::Fit),
-            "cover" => Ok(Self::Cover),
-            "clamp" => Ok(Self::Clamp),
-            other => Err(UnknownFillStrategy { input: other.to_string() }),
+        Self::ALL
+            .iter()
+            .copied()
+            .find(|strategy| strategy.to_string() == name)
+            .ok_or_else(|| UnknownFillStrategy { input: name.to_string() })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::FillStrategy;
+    use std::str::FromStr;
+
+    #[test]
+    fn display_and_from_str_round_trip() {
+        for strategy in FillStrategy::ALL {
+            assert_eq!(FillStrategy::from_str(&strategy.to_string()), Ok(*strategy));
         }
+    }
+
+    #[test]
+    fn rejects_unknown_names() {
+        assert!(FillStrategy::from_str("stretch").is_err());
+        assert!(FillStrategy::from_str("").is_err());
     }
 }

@@ -10,8 +10,8 @@ use gtk4::Scale;
 use gtk4::Switch;
 use gtk4::prelude::*;
 use smearor_commons_geometry::ScaleFactor;
-use smearor_wrot_rotation::AnimationKind;
-use smearor_wrot_rotation::FillStrategy;
+use smearor_rotation_model::AnimationKind;
+use smearor_rotation_model::FillStrategy;
 use smearor_wrot_rotation::RotationWidget;
 use smearor_wrot_rotation::property_name;
 

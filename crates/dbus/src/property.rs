@@ -3,8 +3,9 @@ use glib::Variant;
 use glib::prelude::*;
 use smearor_commons_geometry::Degrees;
 use smearor_commons_geometry::ScaleFactor;
-use smearor_wrot_rotation::AnimationKind;
-use smearor_wrot_rotation::FillStrategy;
+use smearor_rotation_model::AnimationKind;
+use smearor_rotation_model::FillStrategy;
+use smearor_rotation_model::env;
 use smearor_wrot_rotation::RotationControlHandler;
 use smearor_wrot_rotation::RotationWidget;
 use smearor_wrot_rotation::SmearorRotation;
@@ -104,23 +105,23 @@ impl RotationProperty {
     }
 
     /// Environment variable the process manager injects for this
-    /// property at spawn - the D-Bus name in `SCREAMING_SNAKE_CASE`
-    /// below the `ENV_PREFIX` namespace (`IO_SMEAROR_ROTATION_FILL`,
+    /// property at spawn - the shared `smearor_rotation_model::env`
+    /// names (`IO_SMEAROR_ROTATION_FILL`,
     /// `IO_SMEAROR_ROTATION_ANIMATION_SPEED_MS`, ...).
     pub(crate) fn env_name(&self) -> &'static str {
         match self {
-            Self::Rotation => "IO_SMEAROR_ROTATION_ROTATION",
-            Self::Fill => "IO_SMEAROR_ROTATION_FILL",
-            Self::FillStrategy => "IO_SMEAROR_ROTATION_FILL_STRATEGY",
-            Self::NaturalChildSize => "IO_SMEAROR_ROTATION_NATURAL_CHILD_SIZE",
-            Self::MeasureRotatedBounds => "IO_SMEAROR_ROTATION_MEASURE_ROTATED_BOUNDS",
-            Self::GestureRotation => "IO_SMEAROR_ROTATION_GESTURE_ROTATION",
-            Self::Animations => "IO_SMEAROR_ROTATION_ANIMATIONS",
-            Self::AnimationSpeedMs => "IO_SMEAROR_ROTATION_ANIMATION_SPEED_MS",
-            Self::AnimationOvershoot => "IO_SMEAROR_ROTATION_ANIMATION_OVERSHOOT",
-            Self::AnimationZoom => "IO_SMEAROR_ROTATION_ANIMATION_ZOOM",
-            Self::AnimationKind => "IO_SMEAROR_ROTATION_ANIMATION_KIND",
-            Self::InputRegion => "IO_SMEAROR_ROTATION_INPUT_REGION",
+            Self::Rotation => env::IO_SMEAROR_ROTATION_ROTATION,
+            Self::Fill => env::IO_SMEAROR_ROTATION_FILL,
+            Self::FillStrategy => env::IO_SMEAROR_ROTATION_FILL_STRATEGY,
+            Self::NaturalChildSize => env::IO_SMEAROR_ROTATION_NATURAL_CHILD_SIZE,
+            Self::MeasureRotatedBounds => env::IO_SMEAROR_ROTATION_MEASURE_ROTATED_BOUNDS,
+            Self::GestureRotation => env::IO_SMEAROR_ROTATION_GESTURE_ROTATION,
+            Self::Animations => env::IO_SMEAROR_ROTATION_ANIMATIONS,
+            Self::AnimationSpeedMs => env::IO_SMEAROR_ROTATION_ANIMATION_SPEED_MS,
+            Self::AnimationOvershoot => env::IO_SMEAROR_ROTATION_ANIMATION_OVERSHOOT,
+            Self::AnimationZoom => env::IO_SMEAROR_ROTATION_ANIMATION_ZOOM,
+            Self::AnimationKind => env::IO_SMEAROR_ROTATION_ANIMATION_KIND,
+            Self::InputRegion => env::IO_SMEAROR_ROTATION_INPUT_REGION,
         }
     }
 

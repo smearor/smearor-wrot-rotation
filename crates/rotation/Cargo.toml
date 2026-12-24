@@ -23,6 +23,7 @@ serde.workspace = true
 smearor-commons-animation.workspace = true
 smearor-commons-geometry.workspace = true
 smearor-commons-layer.workspace = true
+smearor-rotation-model.workspace = true
 smearor-rotation-popover.workspace = true
 tracing.workspace = true
 

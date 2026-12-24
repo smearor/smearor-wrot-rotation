@@ -13,6 +13,7 @@ homepage.workspace = true
 glib.workspace = true
 gtk4.workspace = true
 smearor-commons-geometry.workspace = true
+smearor-rotation-model.workspace = true
 smearor-wrot-rotation.workspace = true
 tracing.workspace = true
 

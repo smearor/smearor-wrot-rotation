@@ -1,7 +1,5 @@
-use crate::AnimationKind;
 use crate::RotationControlHandler;
 use crate::rotation::SmearorRotation;
-use crate::widget::fill_strategy::FillStrategy;
 use crate::widget::imp::widget::RotationWidgetImpl;
 use crate::widget::layout::RotatedLayout;
 use crate::widget::property_name;
@@ -24,6 +22,8 @@ use smearor_commons_geometry::Pixels;
 use smearor_commons_geometry::RotationRad;
 use smearor_commons_geometry::ScaleFactor;
 use smearor_commons_geometry::Vec2;
+use smearor_rotation_model::AnimationKind;
+use smearor_rotation_model::FillStrategy;
 use std::time::Duration;
 use tracing::error;
 

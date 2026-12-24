@@ -1,0 +1,31 @@
+[package]
+name = "smearor-rotation-model"
+description = "Wire vocabulary of io.smearor.Rotation1: environment variable names and shared enums, consumable by smearor-wrot-rotation, its D-Bus service and headless producers like the process manager"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "../../README.md"
+
+[features]
+# schema / transport
+async-graphql = ["dep:async-graphql"]
+schemars = ["dep:schemars"]
+# ui / backend
+glib = ["dep:glib"]
+
+[dependencies]
+async-graphql = { workspace = true, optional = true }
+glib = { workspace = true, optional = true }
+schemars = { workspace = true, optional = true }
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

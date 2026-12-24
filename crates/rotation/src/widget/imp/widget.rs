@@ -1,4 +1,3 @@
-use crate::AnimationKind;
 use crate::widget::layout::RotatedLayout;
 use crate::widget::property_name as prop;
 use crate::widget::widget::RotationWidget;
@@ -45,6 +44,7 @@ use smearor_commons_geometry::Rect;
 use smearor_commons_geometry::RotationRad;
 use smearor_commons_geometry::ScaleFactor;
 use smearor_commons_geometry::Vec2;
+use smearor_rotation_model::AnimationKind;
 use std::cell::Cell;
 use std::cell::RefCell;
 use std::rc::Rc;

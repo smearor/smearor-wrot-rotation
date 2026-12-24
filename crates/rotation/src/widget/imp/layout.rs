@@ -1,4 +1,3 @@
-use crate::widget::fill_strategy::FillStrategy;
 use crate::widget::layout::RotatedLayout;
 use crate::widget::property_name as prop;
 use glib::ParamSpec;
@@ -21,6 +20,7 @@ use smearor_commons_geometry::RotationRad;
 use smearor_commons_geometry::ScaleFactor;
 use smearor_commons_geometry::Size;
 use smearor_commons_geometry::WidgetSizeExt;
+use smearor_rotation_model::FillStrategy;
 use std::cell::Cell;
 use std::sync::LazyLock;
 use tracing::debug;
