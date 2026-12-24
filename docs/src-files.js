@@ -1,2 +1,2 @@
-createSrcSidebar('[["smearor_wrot_rotation",["",[["widget",[["imp",[],["layout.rs","mod.rs","widget.rs"]]],["fill_strategy.rs","layout.rs","mod.rs","rotation.rs","widget.rs"]]],["animation_kind.rs","layer.rs","lib.rs","rotation.rs"]]]]');
-//{"start":19,"fragment_lengths":[215]}
+createSrcSidebar('[["smearor_rotation_dbus",["",[],["environment.rs","forward_state.rs","forwarding.rs","lib.rs","method.rs","names.rs","property.rs","service.rs","unknown_method.rs","unknown_property.rs"]]],["smearor_rotation_popover",["",[["imp",[],["layer.rs","mod.rs","popover.rs"]]],["layer.rs","lib.rs","popover.rs"]]],["smearor_wrot_rotation",["",[["widget",[["imp",[],["layout.rs","mod.rs","widget.rs"]]],["fill_strategy.rs","layout.rs","mod.rs","property_name.rs","rotation.rs","unknown_fill_strategy.rs","widget.rs"]]],["animation_kind.rs","layer.rs","lib.rs","rotation.rs","unknown_animation_kind.rs"]]]]');
+//{"start":19,"fragment_lengths":[188,117,290]}

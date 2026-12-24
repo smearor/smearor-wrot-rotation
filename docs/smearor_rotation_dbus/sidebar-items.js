@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["ENV_PREFIX","ENV_ROTATION","INTERFACE_NAME","OBJECT_PATH"],"mod":["environment","forward_state","forwarding","method","names","property","service","unknown_method","unknown_property"],"struct":["EnvironmentOverrides","RotationService"]};

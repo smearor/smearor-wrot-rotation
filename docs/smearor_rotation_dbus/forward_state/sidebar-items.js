@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["SIGNAL_SETTLE_DELAY"],"struct":["ForwardState"]};
