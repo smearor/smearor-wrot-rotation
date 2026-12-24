@@ -1,5 +1,7 @@
 <node>
   <interface name="io.smearor.Rotation1">
+    <annotation name="org.gtk.GDBus.DocString"
+      value="Rotation control for a RotationWidget-wrapped subtree. Methods and properties mirror the widget's Rust API; all changes - D-Bus, gestures, animations - emit PropertiesChanged after a 200ms settle window."/>
     <method name="SetRotation">
       <arg name="degrees" type="d" direction="in"/>
     </method>
@@ -76,17 +78,29 @@
       <arg name="value" type="b" direction="out"/>
     </method>
     <property name="Rotation" type="d" access="readwrite"/>
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
     <property name="Fill" type="b" access="readwrite"/>
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
     <property name="FillStrategy" type="s" access="readwrite"/>
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
     <property name="NaturalChildSize" type="b" access="readwrite"/>
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
     <property name="MeasureRotatedBounds" type="b" access="readwrite"/>
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
     <property name="GestureRotation" type="b" access="readwrite"/>
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
     <property name="Animations" type="b" access="readwrite"/>
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
     <property name="AnimationSpeedMs" type="t" access="readwrite"/>
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
     <property name="AnimationOvershoot" type="d" access="readwrite"/>
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
     <property name="AnimationZoom" type="d" access="readwrite"/>
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
     <property name="AnimationKind" type="s" access="readwrite"/>
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
     <property name="InputRegion" type="b" access="readwrite"/>
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
     <signal name="RotationChanged">
       <arg name="degrees" type="d"/>
     </signal>

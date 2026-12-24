@@ -86,7 +86,9 @@ indistinguishable and all emit `PropertiesChanged`.
 
 `org.freedesktop.DBus.Properties.PropertiesChanged` carries every
 changed property once per settle window — including `Rotation` together
-with `RotationChanged`.
+with `RotationChanged`. All properties declare
+`org.freedesktop.DBus.Property.EmitsChangedSignal=true`, so clients may
+rely on the push notification instead of polling.
 
 ## `RotationService`
 
