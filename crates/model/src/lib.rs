@@ -13,12 +13,16 @@
 
 mod animation_kind;
 pub mod env;
-pub mod property;
 mod fill_strategy;
+mod invalid_rotation_property;
+pub mod property;
+mod rotation_property;
 mod unknown_animation_kind;
 mod unknown_fill_strategy;
 
 pub use animation_kind::AnimationKind;
 pub use fill_strategy::FillStrategy;
+pub use invalid_rotation_property::InvalidRotationProperty;
+pub use rotation_property::RotationProperty;
 pub use unknown_animation_kind::UnknownAnimationKind;
 pub use unknown_fill_strategy::UnknownFillStrategy;

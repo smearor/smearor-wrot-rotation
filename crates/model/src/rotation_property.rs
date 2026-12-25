@@ -1,0 +1,182 @@
+use crate::AnimationKind;
+use crate::FillStrategy;
+use crate::InvalidRotationProperty;
+use crate::property;
+use serde::Deserialize;
+use serde::Serialize;
+use std::fmt::Display;
+use std::fmt::Formatter;
+use std::str::FromStr;
+
+/// One `io.smearor.Rotation1` property together with its value - the
+/// typed counterpart of the `(property-name, value)` pairs carried by
+/// `Properties.GetAll`/`Set` and `a{sv}` reports.
+///
+/// [`RotationProperty::dbus_name`] maps to the interface's D-Bus name,
+/// [`Display`] renders the value's wire-string form (the same spelling
+/// `IO_SMEAROR_ROTATION_*` consumers accept);
+/// [`RotationProperty::from_wire`] is the fallible inverse. Adding a
+/// contract property is a compile error in every `match` over this
+/// enum - there is no stringly-typed fallback path.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub enum RotationProperty {
+    /// `Rotation` (d) - view orientation in degrees.
+    Rotation(f64),
+    /// `Fill` (b) - grow the child to fill the rotated allocation.
+    Fill(bool),
+    /// `FillStrategy` (s) - how the child scales into the allocation.
+    FillStrategy(FillStrategy),
+    /// `NaturalChildSize` (b) - measure the child at its natural size.
+    NaturalChildSize(bool),
+    /// `MeasureRotatedBounds` (b) - report rotated bounds to the layout.
+    MeasureRotatedBounds(bool),
+    /// `GestureRotation` (b) - enable touch rotation gestures.
+    GestureRotation(bool),
+    /// `Animations` (b) - animate rotation transitions.
+    Animations(bool),
+    /// `AnimationSpeedMs` (t) - transition duration in milliseconds.
+    AnimationSpeedMs(u64),
+    /// `AnimationOvershoot` (d) - overshoot factor of the rotation spring.
+    AnimationOvershoot(f64),
+    /// `AnimationZoom` (d) - zoom-out scale during animated rotations.
+    AnimationZoom(f64),
+    /// `AnimationKind` (s) - which transition animation runs.
+    AnimationKind(AnimationKind),
+    /// `InputRegion` (b) - rotate the input region along with the view.
+    InputRegion(bool),
+}
+
+impl RotationProperty {
+    /// The property's D-Bus name on `io.smearor.Rotation1`.
+    pub fn dbus_name(&self) -> &'static str {
+        match self {
+            Self::Rotation(_) => property::ROTATION,
+            Self::Fill(_) => property::FILL,
+            Self::FillStrategy(_) => property::FILL_STRATEGY,
+            Self::NaturalChildSize(_) => property::NATURAL_CHILD_SIZE,
+            Self::MeasureRotatedBounds(_) => property::MEASURE_ROTATED_BOUNDS,
+            Self::GestureRotation(_) => property::GESTURE_ROTATION,
+            Self::Animations(_) => property::ANIMATIONS,
+            Self::AnimationSpeedMs(_) => property::ANIMATION_SPEED_MS,
+            Self::AnimationOvershoot(_) => property::ANIMATION_OVERSHOOT,
+            Self::AnimationZoom(_) => property::ANIMATION_ZOOM,
+            Self::AnimationKind(_) => property::ANIMATION_KIND,
+            Self::InputRegion(_) => property::INPUT_REGION,
+        }
+    }
+
+    /// Parses a `property`/`value` pair into the typed property - the
+    /// inverse of [`Self::dbus_name`] + [`Display`]. Booleans accept
+    /// `true`/`false`, `1`/`0`, `on`/`off` (case-insensitive) - the same
+    /// spellings `IO_SMEAROR_ROTATION_*` consumers accept.
+    pub fn from_wire(property_name: &str, value: &str) -> Result<Self, InvalidRotationProperty> {
+        let invalid = |name: &'static str| InvalidRotationProperty::InvalidValue {
+            property: name,
+            value: value.to_string(),
+        };
+        match property_name {
+            property::ROTATION => value.parse::<f64>().map(Self::Rotation).map_err(|_| invalid(property::ROTATION)),
+            property::FILL => parse_flag(value).map(Self::Fill).ok_or_else(|| invalid(property::FILL)),
+            property::FILL_STRATEGY => FillStrategy::from_str(value)
+                .map(Self::FillStrategy)
+                .map_err(|_| invalid(property::FILL_STRATEGY)),
+            property::NATURAL_CHILD_SIZE => parse_flag(value)
+                .map(Self::NaturalChildSize)
+                .ok_or_else(|| invalid(property::NATURAL_CHILD_SIZE)),
+            property::MEASURE_ROTATED_BOUNDS => parse_flag(value)
+                .map(Self::MeasureRotatedBounds)
+                .ok_or_else(|| invalid(property::MEASURE_ROTATED_BOUNDS)),
+            property::GESTURE_ROTATION => parse_flag(value).map(Self::GestureRotation).ok_or_else(|| invalid(property::GESTURE_ROTATION)),
+            property::ANIMATIONS => parse_flag(value).map(Self::Animations).ok_or_else(|| invalid(property::ANIMATIONS)),
+            property::ANIMATION_SPEED_MS => value
+                .parse::<u64>()
+                .map(Self::AnimationSpeedMs)
+                .map_err(|_| invalid(property::ANIMATION_SPEED_MS)),
+            property::ANIMATION_OVERSHOOT => value
+                .parse::<f64>()
+                .map(Self::AnimationOvershoot)
+                .map_err(|_| invalid(property::ANIMATION_OVERSHOOT)),
+            property::ANIMATION_ZOOM => value.parse::<f64>().map(Self::AnimationZoom).map_err(|_| invalid(property::ANIMATION_ZOOM)),
+            property::ANIMATION_KIND => AnimationKind::from_str(value)
+                .map(Self::AnimationKind)
+                .map_err(|_| invalid(property::ANIMATION_KIND)),
+            property::INPUT_REGION => parse_flag(value).map(Self::InputRegion).ok_or_else(|| invalid(property::INPUT_REGION)),
+            _ => Err(InvalidRotationProperty::UnknownName(property_name.to_string())),
+        }
+    }
+}
+
+impl Display for RotationProperty {
+    /// The value's wire-string form - the same spelling
+    /// `IO_SMEAROR_ROTATION_*` consumers accept.
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Rotation(degrees) => degrees.fmt(f),
+            Self::Fill(flag)
+            | Self::NaturalChildSize(flag)
+            | Self::MeasureRotatedBounds(flag)
+            | Self::GestureRotation(flag)
+            | Self::Animations(flag)
+            | Self::InputRegion(flag) => flag.fmt(f),
+            Self::FillStrategy(strategy) => strategy.fmt(f),
+            Self::AnimationSpeedMs(milliseconds) => milliseconds.fmt(f),
+            Self::AnimationOvershoot(factor) | Self::AnimationZoom(factor) => factor.fmt(f),
+            Self::AnimationKind(kind) => kind.fmt(f),
+        }
+    }
+}
+
+/// The boolean spellings `io.smearor.*` consumers accept:
+/// `true`/`false`, `1`/`0`, `on`/`off`, case-insensitive.
+fn parse_flag(value: &str) -> Option<bool> {
+    match value.to_ascii_lowercase().as_str() {
+        "true" | "1" | "on" => Some(true),
+        "false" | "0" | "off" => Some(false),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `dbus_name`/`Display` round-trip through `from_wire`.
+    #[test]
+    fn test_from_wire_round_trip() {
+        for property in [
+            RotationProperty::Rotation(90.0),
+            RotationProperty::Fill(true),
+            RotationProperty::FillStrategy(FillStrategy::Cover),
+            RotationProperty::NaturalChildSize(true),
+            RotationProperty::MeasureRotatedBounds(true),
+            RotationProperty::GestureRotation(true),
+            RotationProperty::Animations(true),
+            RotationProperty::AnimationSpeedMs(400),
+            RotationProperty::AnimationOvershoot(1.2),
+            RotationProperty::AnimationZoom(0.9),
+            RotationProperty::AnimationKind(AnimationKind::Rotation),
+            RotationProperty::InputRegion(true),
+        ] {
+            let parsed = RotationProperty::from_wire(property.dbus_name(), &property.to_string()).expect("parses");
+            assert_eq!(parsed, property);
+        }
+    }
+
+    /// Unknown names and malformed values are rejected distinctly.
+    #[test]
+    fn test_from_wire_rejects() {
+        assert_eq!(
+            RotationProperty::from_wire("NoSuchProperty", "x"),
+            Err(InvalidRotationProperty::UnknownName("NoSuchProperty".to_string()))
+        );
+        assert_eq!(
+            RotationProperty::from_wire("Rotation", "sideways"),
+            Err(InvalidRotationProperty::InvalidValue {
+                property: "Rotation",
+                value: "sideways".to_string()
+            })
+        );
+    }
+}
