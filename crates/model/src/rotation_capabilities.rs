@@ -151,7 +151,10 @@ impl RotationCapabilities {
             if let Some(name) = member_name(member, "method")
                 && !self.supported_method(name)
             {
-                dropping = Some(Member::Method);
+                // `<method .../>` self-closes - no `</method>` follows.
+                if !member.ends_with("/>") {
+                    dropping = Some(Member::Method);
+                }
                 continue;
             }
             if let Some(name) = member_name(member, "property")
