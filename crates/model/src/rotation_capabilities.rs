@@ -85,6 +85,12 @@ impl RotationCapabilities {
         self.0 |= other.0;
     }
 
+    /// `self | other` as a `const fn` - for `const` flag compositions
+    /// where the `BitOr` impl is not callable.
+    pub const fn union(self, other: Self) -> Self {
+        Self(self.0 | other.0)
+    }
+
     /// Removes `other`'s flags.
     pub fn remove(&mut self, other: Self) {
         self.0 &= !other.0;

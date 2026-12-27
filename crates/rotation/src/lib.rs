@@ -1,10 +1,14 @@
 //! smearor-wrot-rotation: GTK4 widget for rotating any GTK4 widget with input/output transformation
 
+pub mod backend;
+pub mod control;
 #[cfg(feature = "layer-shell")]
 pub mod layer;
 pub mod rotation;
 pub mod widget;
 
+pub use backend::RotationBackend;
+pub use control::RotationControl;
 pub use rotation::SmearorRotation;
 pub use smearor_rotation_popover::SmearorPopover;
 pub use smearor_rotation_popover::SmearorPopoverExt;

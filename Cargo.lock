@@ -1573,6 +1573,7 @@ dependencies = [
  "smearor-commons-contract",
  "smearor-commons-geometry",
  "smearor-commons-layer",
+ "smearor-commons-timing",
  "smearor-rotation-dbus",
  "smearor-rotation-model",
  "smearor-rotation-popover",

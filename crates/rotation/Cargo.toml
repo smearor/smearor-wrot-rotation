@@ -24,6 +24,7 @@ smearor-commons-animation.workspace = true
 smearor-commons-contract = { workspace = true, features = ["glib"] }
 smearor-commons-geometry.workspace = true
 smearor-commons-layer.workspace = true
+smearor-commons-timing = { git = "https://github.com/smearor/smearor-commons.git" }
 smearor-rotation-model.workspace = true
 smearor-rotation-popover.workspace = true
 tracing.workspace = true

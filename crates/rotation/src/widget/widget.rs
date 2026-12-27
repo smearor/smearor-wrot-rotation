@@ -95,6 +95,14 @@ impl RotationWidget {
         self
     }
 
+    /// The `RotatedLayout` managing this widget's allocation. The class
+    /// fixes the layout-manager type (`set_layout_manager_type`), so the
+    /// downcast cannot fail in practice; `None` means "no layout manager
+    /// yet".
+    pub(crate) fn rotated_layout(&self) -> Option<RotatedLayout> {
+        self.layout_manager().and_then(|layout| layout.downcast::<RotatedLayout>().ok())
+    }
+
     /// Applies a rotation value to the layout, emitting `notify::rotation`
     /// and invalidating the measure chain. Rotation changes the rotated
     /// bounding box the widget requests, so a plain `queue_allocate` would
