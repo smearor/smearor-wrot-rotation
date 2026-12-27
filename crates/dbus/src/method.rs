@@ -5,8 +5,8 @@ use gtk4::gio::DBusMethodInvocation;
 use smearor_commons_contract::well_known::ERROR_INVALID_ARGS;
 use smearor_commons_geometry::Degrees;
 use smearor_commons_geometry::RotationRad;
-use smearor_wrot_rotation::RotationControlHandler;
-use smearor_wrot_rotation::RotationWidget;
+use smearor_rotation_model::RotationCapabilities;
+use smearor_wrot_rotation::RotationBackend;
 use std::str::FromStr;
 
 /// A method declared by `io.smearor.Rotation1` (see
@@ -27,21 +27,22 @@ pub(crate) enum RotationMethod {
 }
 
 impl RotationMethod {
-    /// Dispatches the call against `widget` and replies on `invocation`.
-    /// Parameter mismatches are answered with
+    /// Dispatches the call against `backend` and replies on
+    /// `invocation`. Parameter mismatches - and writes a backend does
+    /// not declare the capability for - are answered with
     /// `org.freedesktop.DBus.Error.InvalidArgs`.
-    pub(crate) fn dispatch(&self, widget: &RotationWidget, parameters: &Variant, invocation: DBusMethodInvocation) {
+    pub(crate) fn dispatch(&self, backend: &dyn RotationBackend, parameters: &Variant, invocation: DBusMethodInvocation) {
         match self {
             Self::RotateBy => match parameters.get::<(f64,)>() {
-                Some((delta_degrees,)) => {
-                    let target = widget.rotation() + RotationRad::from_degrees(Degrees::new(delta_degrees));
-                    widget.set_rotation_with_animation(target);
+                Some((delta_degrees,)) if backend.capabilities().contains(RotationCapabilities::ROTATION) => {
+                    let target = backend.rotation() + RotationRad::from_degrees(Degrees::new(delta_degrees));
+                    backend.set_rotation(target);
                     invocation.return_value(None);
                 }
-                None => self.invalid_args(invocation),
+                _ => self.invalid_args(invocation),
             },
             Self::Set(property) => {
-                let valid = parameters.n_children() == 1 && property.set(widget, &parameters.child_value(0));
+                let valid = parameters.n_children() == 1 && property.set(backend, &parameters.child_value(0));
                 if valid {
                     invocation.return_value(None);
                 } else {
@@ -49,7 +50,7 @@ impl RotationMethod {
                 }
             }
             Self::Get(property) => {
-                let result = Variant::tuple_from_iter([property.variant(widget)]);
+                let result = Variant::tuple_from_iter([property.variant(backend)]);
                 invocation.return_value(Some(&result));
             }
         }

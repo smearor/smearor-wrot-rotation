@@ -1,9 +1,14 @@
-//! smearor-rotation-dbus: D-Bus integration for `RotationWidget`
+//! smearor-rotation-dbus: D-Bus integration for `RotationBackend`
 //!
 //! Serves the `io.smearor.Rotation1` interface at `/io/smearor/Rotation` on
 //! the host application's own D-Bus connection so external tools - the
 //! smearor process manager in particular - can rotate the wrapped content
-//! at runtime the same way MPRIS controls media players.
+//! at runtime the same way MPRIS controls media players. The served state
+//! is a [`RotationBackend`](smearor_wrot_rotation::RotationBackend): a
+//! `RotationWidget` ([`RotationService::register`]), a `RotationControl`
+//! ([`RotationService::register_control`]) or an engine-side
+//! implementation ([`RotationService::register_backend`]), gated by its
+//! declared capabilities.
 //!
 //! ```no_run
 //! # use gtk4::gio::prelude::ApplicationExt;
@@ -21,6 +26,7 @@
 //! # }
 //! ```
 
+mod backend_source;
 mod environment;
 mod method;
 mod names;

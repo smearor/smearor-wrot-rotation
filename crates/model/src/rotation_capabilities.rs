@@ -2,6 +2,7 @@ use crate::property;
 use serde::Deserialize;
 use serde::Serialize;
 use smearor_commons_contract::DBusPropertyName;
+use std::borrow::Cow;
 use std::ops::BitAnd;
 use std::ops::BitAndAssign;
 use std::ops::BitOr;
@@ -105,6 +106,101 @@ impl RotationCapabilities {
             .filter(move |(flag, _)| self.contains(*flag))
             .map(|(_, name)| name)
     }
+
+    /// Whether this flag set honors the contract property `name` - the
+    /// inverse of [`Self::supported_properties`], and the gating key for
+    /// write-side dispatch and [`Self::interface_xml`].
+    pub fn supports_property(self, name: DBusPropertyName) -> bool {
+        self.supports_name(name.as_str())
+    }
+
+    /// `canonical` (the `io.smearor.Rotation1` introspection XML)
+    /// restricted to the properties this flag set honors: each
+    /// unsupported property drops its `Set`/`Get` method pair and its
+    /// `<property>` node - `RotateBy` follows `ROTATION`. [`Self::ALL`]
+    /// returns `canonical` verbatim.
+    ///
+    /// The filter cuts member nodes out of the document's lines rather
+    /// than regenerating XML, so `ALL` stays byte-identical to the
+    /// canonical file and subsets remain minimal diffs.
+    pub fn interface_xml(self, canonical: &'static str) -> Cow<'static, str> {
+        if self == Self::ALL {
+            return Cow::Borrowed(canonical);
+        }
+        let mut xml = String::with_capacity(canonical.len());
+        // Inside a dropped `<method>` node, resp. in the `<annotation>`
+        // block trailing a dropped `<property/>` line.
+        let mut dropping: Option<Member> = None;
+        for line in canonical.lines() {
+            let member = line.trim_start();
+            match dropping {
+                Some(Member::Method) => {
+                    if member.starts_with("</method>") {
+                        dropping = None;
+                    }
+                    continue;
+                }
+                Some(Member::Property) => {
+                    if member.starts_with("<annotation") {
+                        continue;
+                    }
+                    dropping = None;
+                }
+                None => {}
+            }
+            if let Some(name) = member_name(member, "method")
+                && !self.supported_method(name)
+            {
+                dropping = Some(Member::Method);
+                continue;
+            }
+            if let Some(name) = member_name(member, "property")
+                && !self.supports_name(name)
+            {
+                dropping = Some(Member::Property);
+                continue;
+            }
+            xml.push_str(line);
+            xml.push('\n');
+        }
+        Cow::Owned(xml)
+    }
+
+    /// Whether the property `name` is honored - the `&str` core of
+    /// [`Self::supports_property`] for names coming off the XML.
+    fn supports_name(self, name: &str) -> bool {
+        Self::PROPERTY_FLAGS.iter().any(|(flag, dbus_name)| self.contains(*flag) && *dbus_name == name)
+    }
+
+    /// Whether a `Set`/`Get` property method resp. `RotateBy` survives
+    /// this flag set; unknown method names are kept.
+    fn supported_method(self, name: &str) -> bool {
+        if name == "RotateBy" {
+            return self.contains(Self::ROTATION);
+        }
+        name.strip_prefix("Set")
+            .or_else(|| name.strip_prefix("Get"))
+            .is_none_or(|property| self.supports_name(property))
+    }
+}
+
+/// A node kind `interface_xml` is in the middle of dropping.
+enum Member {
+    /// A `<method>` block - dropped through its `</method>` line.
+    Method,
+    /// A `<property/>` line - drops the `<annotation>` lines trailing it.
+    Property,
+}
+
+/// The `name` attribute of a `<method name="..">`/`<property name=".."`
+/// opening tag, when `line` is one.
+fn member_name<'a>(line: &'a str, tag: &str) -> Option<&'a str> {
+    line.strip_prefix("<")?
+        .strip_prefix(tag)?
+        .trim_start()
+        .strip_prefix("name=\"")?
+        .split('"')
+        .next()
 }
 
 impl BitOr for RotationCapabilities {
@@ -187,5 +283,65 @@ mod tests {
         caps.remove(RotationCapabilities::ANIMATIONS);
         assert!(caps.is_empty());
         assert_eq!(caps, RotationCapabilities::empty());
+    }
+
+    /// A minimal document shaped like `io.smearor.Rotation1.xml`:
+    /// method blocks of three lines, properties with a trailing
+    /// annotation each.
+    const DOC: &str = concat!(
+        "<node>\n",
+        "  <interface name=\"io.smearor.Rotation1\">\n",
+        "    <method name=\"SetRotation\">\n",
+        "      <arg name=\"value\" type=\"d\" direction=\"in\"/>\n",
+        "    </method>\n",
+        "    <method name=\"GetFill\">\n",
+        "      <arg name=\"value\" type=\"b\" direction=\"out\"/>\n",
+        "    </method>\n",
+        "    <method name=\"RotateBy\">\n",
+        "      <arg name=\"delta\" type=\"d\" direction=\"in\"/>\n",
+        "    </method>\n",
+        "    <property name=\"Rotation\" type=\"d\" access=\"readwrite\"/>\n",
+        "      <annotation name=\"a\" value=\"1\"/>\n",
+        "    <property name=\"Fill\" type=\"b\" access=\"readwrite\"/>\n",
+        "      <annotation name=\"a\" value=\"1\"/>\n",
+        "    <signal name=\"RotationChanged\">\n",
+        "      <arg name=\"degrees\" type=\"d\"/>\n",
+        "    </signal>\n",
+        "  </interface>\n",
+        "</node>\n",
+    );
+
+    #[test]
+    fn interface_xml_is_canonical_for_all() {
+        assert_eq!(&*RotationCapabilities::ALL.interface_xml(DOC), DOC);
+    }
+
+    #[test]
+    fn interface_xml_drops_unsupported_members() {
+        let xml = RotationCapabilities::ROTATION.interface_xml(DOC);
+        assert!(xml.contains("SetRotation"));
+        assert!(xml.contains("<property name=\"Rotation\""));
+        assert!(xml.contains("RotateBy"));
+        assert!(xml.contains("<signal name=\"RotationChanged\">"));
+        assert!(!xml.contains("GetFill"));
+        assert!(!xml.contains("<property name=\"Fill\""));
+        // The dropped property's annotation goes with it.
+        assert_eq!(xml.matches("<annotation").count(), 1);
+    }
+
+    #[test]
+    fn interface_xml_gates_rotate_by_on_rotation() {
+        let xml = RotationCapabilities::FILL.interface_xml(DOC);
+        assert!(!xml.contains("RotateBy"));
+        assert!(xml.contains("GetFill"));
+        assert!(xml.contains("<property name=\"Fill\""));
+    }
+
+    #[test]
+    fn supports_property_inverts_supported_properties() {
+        let caps = RotationCapabilities::ROTATION | RotationCapabilities::GESTURE_ROTATION;
+        for (flag, name) in RotationCapabilities::PROPERTY_FLAGS {
+            assert_eq!(caps.supports_property(name), caps.contains(flag), "{name}");
+        }
     }
 }

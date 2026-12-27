@@ -20,7 +20,9 @@ pub const ENV_ROTATION: &str = "IO_SMEAROR_ROTATION_ROTATION";
 /// settles (see `SIGNAL_SETTLE_DELAY`).
 pub(crate) const SIGNAL_ROTATION_CHANGED: &str = "RotationChanged";
 
-/// The introspection XML of `io.smearor.Rotation1`.
+/// The introspection XML of `io.smearor.Rotation1` - the canonical
+/// document [`RotationCapabilities::interface_xml`] restricts per
+/// backend.
 pub(crate) const INTERFACE_XML: &str = include_str!("io.smearor.Rotation1.xml");
 
 #[cfg(test)]
@@ -30,6 +32,7 @@ mod tests {
     use crate::method::RotationMethod;
     use crate::property::RotationProperty;
     use gtk4::gio::DBusNodeInfo;
+    use smearor_rotation_model::RotationCapabilities;
     use std::str::FromStr;
 
     #[test]
@@ -65,5 +68,30 @@ mod tests {
         for method in ["SetRotation", "GetRotation", "RotateBy", "SetFill", "GetFillStrategy"] {
             assert!(RotationMethod::from_str(method).is_ok(), "declared method {method} does not parse");
         }
+    }
+
+    #[test]
+    fn interface_xml_is_canonical_for_all_capabilities() {
+        assert_eq!(&*RotationCapabilities::ALL.interface_xml(INTERFACE_XML), INTERFACE_XML);
+    }
+
+    #[test]
+    fn filtered_xml_drops_unsupported_members() {
+        let xml = (RotationCapabilities::ROTATION | RotationCapabilities::GESTURE_ROTATION).interface_xml(INTERFACE_XML);
+        let node = DBusNodeInfo::for_xml(&xml).expect("filtered XML must parse");
+        let interface = node.lookup_interface(INTERFACE_NAME).expect("io.smearor.Rotation1 must exist");
+        assert!(interface.lookup_property("Rotation").is_some());
+        assert!(interface.lookup_property("GestureRotation").is_some());
+        assert!(interface.lookup_method("SetRotation").is_some());
+        assert!(interface.lookup_method("GetGestureRotation").is_some());
+        assert!(interface.lookup_method("RotateBy").is_some());
+        assert!(interface.lookup_signal("RotationChanged").is_some());
+        for dropped in ["Fill", "FillStrategy", "AnimationSpeedMs", "InputRegion"] {
+            assert!(interface.lookup_property(dropped).is_none(), "{dropped} should be filtered");
+            assert!(interface.lookup_method(&format!("Set{dropped}")).is_none());
+            assert!(interface.lookup_method(&format!("Get{dropped}")).is_none());
+        }
+        // Dropped members must not leave orphaned annotations behind.
+        assert_eq!(xml.matches("EmitsChangedSignal").count(), 2);
     }
 }

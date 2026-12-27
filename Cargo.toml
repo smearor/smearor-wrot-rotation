@@ -26,6 +26,7 @@ smearor-commons-daemon = { git = "https://github.com/smearor/smearor-commons.git
 smearor-commons-animation = { git = "https://github.com/smearor/smearor-commons.git", features = ["gtk4"] }
 smearor-commons-geometry = { git = "https://github.com/smearor/smearor-commons.git", features = ["cairo", "gtk4"] }
 smearor-commons-layer = { git = "https://github.com/smearor/smearor-commons.git" }
+smearor-commons-timing = { git = "https://github.com/smearor/smearor-commons.git" }
 smearor-rotation-dbus = { path = "crates/dbus" }
 smearor-rotation-model = { path = "crates/model", features = ["glib"] }
 smearor-rotation-popover = { path = "crates/popover" }
