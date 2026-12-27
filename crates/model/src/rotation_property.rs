@@ -4,6 +4,9 @@ use crate::InvalidRotationProperty;
 use crate::property;
 use serde::Deserialize;
 use serde::Serialize;
+use smearor_commons_geometry::Factor;
+use smearor_commons_geometry::ScaleFactor;
+use smearor_commons_timing::Milliseconds;
 use std::fmt::Display;
 use std::fmt::Formatter;
 use std::str::FromStr;
@@ -37,11 +40,11 @@ pub enum RotationProperty {
     /// `Animations` (b) - animate rotation transitions.
     Animations(bool),
     /// `AnimationSpeedMs` (t) - transition duration in milliseconds.
-    AnimationSpeedMs(u64),
+    AnimationSpeedMs(Milliseconds),
     /// `AnimationOvershoot` (d) - overshoot factor of the rotation spring.
-    AnimationOvershoot(f64),
+    AnimationOvershoot(Factor),
     /// `AnimationZoom` (d) - zoom-out scale during animated rotations.
-    AnimationZoom(f64),
+    AnimationZoom(ScaleFactor),
     /// `AnimationKind` (s) - which transition animation runs.
     AnimationKind(AnimationKind),
     /// `InputRegion` (b) - rotate the input region along with the view.
@@ -91,14 +94,17 @@ impl RotationProperty {
             property::GESTURE_ROTATION => parse_flag(value).map(Self::GestureRotation).ok_or_else(|| invalid(property::GESTURE_ROTATION)),
             property::ANIMATIONS => parse_flag(value).map(Self::Animations).ok_or_else(|| invalid(property::ANIMATIONS)),
             property::ANIMATION_SPEED_MS => value
-                .parse::<u64>()
+                .parse::<Milliseconds>()
                 .map(Self::AnimationSpeedMs)
                 .map_err(|_| invalid(property::ANIMATION_SPEED_MS)),
             property::ANIMATION_OVERSHOOT => value
-                .parse::<f64>()
+                .parse::<Factor>()
                 .map(Self::AnimationOvershoot)
                 .map_err(|_| invalid(property::ANIMATION_OVERSHOOT)),
-            property::ANIMATION_ZOOM => value.parse::<f64>().map(Self::AnimationZoom).map_err(|_| invalid(property::ANIMATION_ZOOM)),
+            property::ANIMATION_ZOOM => value
+                .parse::<ScaleFactor>()
+                .map(Self::AnimationZoom)
+                .map_err(|_| invalid(property::ANIMATION_ZOOM)),
             property::ANIMATION_KIND => AnimationKind::from_str(value)
                 .map(Self::AnimationKind)
                 .map_err(|_| invalid(property::ANIMATION_KIND)),
@@ -122,7 +128,8 @@ impl Display for RotationProperty {
             | Self::InputRegion(flag) => flag.fmt(f),
             Self::FillStrategy(strategy) => strategy.fmt(f),
             Self::AnimationSpeedMs(milliseconds) => milliseconds.fmt(f),
-            Self::AnimationOvershoot(factor) | Self::AnimationZoom(factor) => factor.fmt(f),
+            Self::AnimationOvershoot(factor) => factor.fmt(f),
+            Self::AnimationZoom(factor) => factor.fmt(f),
             Self::AnimationKind(kind) => kind.fmt(f),
         }
     }
@@ -153,9 +160,9 @@ mod tests {
             RotationProperty::MeasureRotatedBounds(true),
             RotationProperty::GestureRotation(true),
             RotationProperty::Animations(true),
-            RotationProperty::AnimationSpeedMs(400),
-            RotationProperty::AnimationOvershoot(1.2),
-            RotationProperty::AnimationZoom(0.9),
+            RotationProperty::AnimationSpeedMs(Milliseconds::new(400)),
+            RotationProperty::AnimationOvershoot(Factor::new(1.2)),
+            RotationProperty::AnimationZoom(ScaleFactor::new(0.9)),
             RotationProperty::AnimationKind(AnimationKind::Rotation),
             RotationProperty::InputRegion(true),
         ] {

@@ -13,7 +13,7 @@ readme = "../../README.md"
 [features]
 # schema / transport
 async-graphql = ["dep:async-graphql"]
-schemars = ["dep:schemars"]
+schemars = ["dep:schemars", "smearor-commons-geometry/schemars", "smearor-commons-timing/schemars"]
 # ui / backend
 glib = ["dep:glib"]
 
@@ -22,6 +22,8 @@ async-graphql = { workspace = true, optional = true }
 glib = { workspace = true, optional = true }
 schemars = { workspace = true, optional = true }
 serde.workspace = true
+smearor-commons-geometry = { git = "https://github.com/smearor/smearor-commons.git" }
+smearor-commons-timing = { git = "https://github.com/smearor/smearor-commons.git" }
 thiserror.workspace = true
 
 [dev-dependencies]
