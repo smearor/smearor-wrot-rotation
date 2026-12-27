@@ -154,3 +154,178 @@ impl Drop for RotationService {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::backend_source::BackendSource;
+    use crate::names::INTERFACE_NAME;
+    use crate::names::INTERFACE_XML;
+    use crate::names::OBJECT_PATH;
+    use crate::property::RotationProperty;
+    use glib::MainContext;
+    use glib::Variant;
+    use glib::prelude::*;
+    use gtk4::gio;
+    use gtk4::gio::DBusNodeInfo;
+    use smearor_commons_contract::PspecName;
+    use smearor_commons_contract::well_known::PROPERTIES_INTERFACE;
+    use smearor_commons_contract::well_known::SIGNAL_PROPERTIES_CHANGED;
+    use smearor_commons_daemon::glib_forward::ContractSource;
+    use smearor_commons_daemon::glib_forward::SignalForwarding;
+    use smearor_commons_geometry::Degrees;
+    use smearor_commons_geometry::RotationRad;
+    use smearor_rotation_model::RotationCapabilities;
+    use smearor_wrot_rotation::RotationBackend;
+    use smearor_wrot_rotation::WatchCallback;
+    use smearor_wrot_rotation::property_name;
+    use std::cell::Cell;
+    use std::cell::RefCell;
+    use std::collections::HashMap;
+    use std::rc::Rc;
+    use std::time::Duration;
+    use std::time::Instant;
+
+    /// A minimal `RotationBackend`: `Rotation` in a cell, `caps =
+    /// ROTATION`, a captured `watch` callback the test fires manually.
+    struct MockBackend {
+        /// Current rotation - `rotation`/`set_rotation` round-trips it.
+        rotation: Cell<RotationRad>,
+        /// The callback `watch` was armed with, if any.
+        watch_cb: RefCell<Option<WatchCallback>>,
+    }
+
+    impl std::fmt::Debug for MockBackend {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            f.debug_struct("MockBackend").field("rotation", &self.rotation).finish()
+        }
+    }
+
+    impl Default for MockBackend {
+        fn default() -> Self {
+            Self {
+                rotation: Cell::new(RotationRad::ZERO),
+                watch_cb: RefCell::new(None),
+            }
+        }
+    }
+
+    impl MockBackend {
+        /// Invokes the armed `watch` callback, as a backend would on a
+        /// state change.
+        fn fire(&self, name: PspecName<'static>) {
+            if let Some(callback) = &*self.watch_cb.borrow() {
+                callback(name);
+            }
+        }
+    }
+
+    impl RotationBackend for MockBackend {
+        fn rotation(&self) -> RotationRad {
+            self.rotation.get()
+        }
+
+        fn set_rotation(&self, rotation: RotationRad) {
+            self.rotation.set(rotation);
+        }
+
+        fn capabilities(&self) -> RotationCapabilities {
+            RotationCapabilities::ROTATION
+        }
+
+        fn watch(&self, callback: WatchCallback) -> Option<Box<dyn FnOnce()>> {
+            *self.watch_cb.borrow_mut() = Some(callback);
+            Some(Box::new(|| {}))
+        }
+    }
+
+    /// A `ROTATION`-only backend declares just its property's members:
+    /// `Rotation`, `SetRotation`/`GetRotation`, `RotateBy` and
+    /// `RotationChanged`.
+    #[test]
+    fn minimal_backend_filters_interface_xml() {
+        let backend = MockBackend::default();
+        let xml = backend.capabilities().interface_xml(INTERFACE_XML);
+        let node = DBusNodeInfo::for_xml(&xml).expect("filtered XML must parse");
+        let interface = node.lookup_interface(INTERFACE_NAME).expect("io.smearor.Rotation1 must exist");
+        assert!(interface.lookup_property("Rotation").is_some());
+        assert!(interface.lookup_method("SetRotation").is_some());
+        assert!(interface.lookup_method("GetRotation").is_some());
+        assert!(interface.lookup_method("RotateBy").is_some());
+        assert!(interface.lookup_signal("RotationChanged").is_some());
+        for property in RotationProperty::ALL {
+            if *property == RotationProperty::Rotation {
+                continue;
+            }
+            let name = property.dbus_name();
+            assert!(interface.lookup_property(name.as_str()).is_none(), "{name} should be filtered");
+            assert!(interface.lookup_method(&format!("Set{name}")).is_none());
+            assert!(interface.lookup_method(&format!("Get{name}")).is_none());
+        }
+    }
+
+    /// `set` rejects writes the backend's capabilities do not declare -
+    /// the `false` `dispatch` answers with `InvalidArgs` - and applies
+    /// declared ones through the trait.
+    #[test]
+    fn unsupported_property_set_is_rejected() {
+        let backend = MockBackend::default();
+        assert!(!RotationProperty::Fill.set(&backend, &true.to_variant()));
+        assert!(!RotationProperty::Animations.set(&backend, &true.to_variant()));
+        assert!(RotationProperty::Rotation.set(&backend, &Degrees::new(90.0).to_variant()));
+        assert_eq!(backend.rotation(), RotationRad::QUARTER_TURN);
+        // And `variant` reads the same state back.
+        assert_eq!(RotationProperty::Rotation.variant(&backend).get::<f64>(), Some(Degrees::new(90.0).as_f64()));
+    }
+
+    /// `watch_fn` arms the backend's `watch`; its `PspecName` callback
+    /// maps through `from_pspec_name` into a debounced
+    /// `PropertiesChanged` carrying the live backend value. Uses the
+    /// session bus when one is available, and skips otherwise.
+    #[test]
+    fn backend_watch_emits_properties_changed() {
+        let Ok(connection) = gio::bus_get_sync(gio::BusType::Session, None::<&gio::Cancellable>) else {
+            return;
+        };
+        let mock = Rc::new(MockBackend {
+            rotation: Cell::new(RotationRad::HALF_TURN),
+            watch_cb: RefCell::new(None),
+        });
+        let backend: Rc<dyn RotationBackend> = mock.clone();
+        let mut forwarding = SignalForwarding::new(&connection, BackendSource::new(&backend));
+        forwarding.watch_fn(|notify| backend.watch(notify), |_| true);
+
+        let seen: Rc<Cell<bool>> = Rc::new(Cell::new(false));
+        let check = seen.clone();
+        let _subscription = connection.subscribe_to_signal(
+            None,
+            Some(PROPERTIES_INTERFACE),
+            Some(SIGNAL_PROPERTIES_CHANGED),
+            Some(OBJECT_PATH),
+            None,
+            gio::DBusSignalFlags::NONE,
+            move |signal| {
+                let Some((_interface, changed, _invalidated)) = signal.parameters.get::<(String, HashMap<String, Variant>, Vec<String>)>() else {
+                    return;
+                };
+                check.set(changed.contains_key("Rotation"));
+            },
+        );
+
+        mock.fire(property_name::ROTATION);
+
+        // The 200 ms settle window plus the bus round-trip: poll the
+        // default main context until the signal lands.
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while Instant::now() < deadline && !seen.get() {
+            MainContext::default().iteration(false);
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert!(seen.get(), "PropertiesChanged with Rotation was not emitted");
+        assert_eq!(
+            BackendSource::new(&backend)
+                .variant_of(&RotationProperty::Rotation)
+                .and_then(|v| v.get::<f64>()),
+            Some(180.0)
+        );
+    }
+}

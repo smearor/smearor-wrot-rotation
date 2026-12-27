@@ -8,6 +8,7 @@ pub mod rotation;
 pub mod widget;
 
 pub use backend::RotationBackend;
+pub use backend::WatchCallback;
 pub use control::RotationControl;
 pub use rotation::SmearorRotation;
 pub use smearor_rotation_popover::SmearorPopover;

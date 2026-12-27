@@ -1,4 +1,5 @@
 use crate::backend::RotationBackend;
+use crate::backend::WatchCallback;
 use crate::control::imp::RotationControlImpl;
 use glib::Object;
 use glib::prelude::*;
@@ -161,8 +162,8 @@ impl RotationBackend for RotationControl {
         self.imp().backend.borrow().as_ref().map_or(Self::CORE, |backend| backend.capabilities())
     }
 
-    fn watch(&self, cb: Box<dyn Fn(PspecName<'static>)>) -> Option<Box<dyn FnOnce()>> {
-        let cb = Rc::new(cb);
+    fn watch(&self, callback: WatchCallback) -> Option<Box<dyn FnOnce()>> {
+        let cb = Rc::new(callback);
         let handler = self.connect_notify_local(None, move |_, pspec| {
             if let Ok(name) = PspecName::try_new(pspec.name()) {
                 cb(name);

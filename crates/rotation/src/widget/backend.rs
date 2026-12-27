@@ -1,6 +1,7 @@
 use crate::RotationBackend;
 use crate::RotationControlHandler;
 use crate::RotationWidget;
+use crate::WatchCallback;
 use glib::prelude::*;
 use smearor_commons_contract::PspecName;
 use smearor_commons_geometry::Factor;
@@ -116,9 +117,9 @@ impl RotationBackend for RotationWidget {
         RotationCapabilities::ALL
     }
 
-    fn watch(&self, cb: Box<dyn Fn(PspecName<'static>)>) -> Option<Box<dyn FnOnce()>> {
+    fn watch(&self, callback: WatchCallback) -> Option<Box<dyn FnOnce()>> {
         let layout = self.rotated_layout()?;
-        let cb = Rc::new(cb);
+        let cb = Rc::new(callback);
         let widget_handler = {
             let cb = Rc::clone(&cb);
             self.connect_notify_local(None, move |_, pspec| {

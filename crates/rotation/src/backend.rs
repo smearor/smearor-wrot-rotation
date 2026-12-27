@@ -103,8 +103,12 @@ pub trait RotationBackend: Debug {
     /// typed `PspecName` of every changed property. The return value is
     /// a drop-guard disconnecting the watch; `None` means the backend
     /// never reports spontaneous changes.
-    fn watch(&self, cb: Box<dyn Fn(PspecName<'static>)>) -> Option<Box<dyn FnOnce()>> {
-        let _ = cb;
+    fn watch(&self, callback: WatchCallback) -> Option<Box<dyn FnOnce()>> {
+        let _ = callback;
         None
     }
 }
+
+/// The change-report callback [`RotationBackend::watch`] receives:
+/// fired with the `PspecName` of every property the backend changed.
+pub type WatchCallback = Box<dyn Fn(PspecName<'static>)>;
