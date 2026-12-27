@@ -11,6 +11,7 @@ use gtk4::gio::DBusConnection;
 use gtk4::gio::DBusNodeInfo;
 use gtk4::gio::RegistrationId;
 use gtk4::gio::prelude::ApplicationExt;
+use smearor_commons_contract::ContractCapabilities;
 use smearor_commons_contract::well_known::ERROR_UNKNOWN_METHOD;
 use smearor_commons_daemon::glib_forward::SignalForwarding;
 use smearor_commons_geometry::Degrees;
@@ -167,6 +168,7 @@ mod tests {
     use glib::prelude::*;
     use gtk4::gio;
     use gtk4::gio::DBusNodeInfo;
+    use smearor_commons_contract::ContractCapabilities;
     use smearor_commons_contract::PspecName;
     use smearor_commons_contract::well_known::PROPERTIES_INTERFACE;
     use smearor_commons_contract::well_known::SIGNAL_PROPERTIES_CHANGED;

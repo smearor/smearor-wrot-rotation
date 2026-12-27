@@ -1,21 +1,18 @@
 use crate::property;
 use serde::Deserialize;
 use serde::Serialize;
+use smearor_commons_contract::ContractCapabilities;
 use smearor_commons_contract::DBusPropertyName;
-use std::borrow::Cow;
-use std::ops::BitAnd;
-use std::ops::BitAndAssign;
-use std::ops::BitOr;
-use std::ops::BitOrAssign;
 
 /// Bitflags over the twelve `io.smearor.Rotation1` properties - which
 /// of them a `RotationBackend` honors.
 ///
 /// `RotationCapabilities::ROTATION` is the minimal surface every
 /// backend answers (a bare rotatable object); `RotationCapabilities::ALL`
-/// is the `RotationWidget` path. [`Self::supported_properties`] maps a
-/// flag set to the contract's D-Bus names - the basis of the
-/// `SupportedProperties` report and the filtered `GetAll` surface.
+/// is the `RotationWidget` path. The flag algebra, the
+/// `SupportedProperties` listing and the introspection filter ride on
+/// [`ContractCapabilities`] - this type contributes the flag constants
+/// and the member tables.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 pub struct RotationCapabilities(u16);
@@ -66,173 +63,32 @@ impl RotationCapabilities {
         (Self::INPUT_REGION, property::INPUT_REGION),
     ];
 
-    /// An empty capability set - no contract property honored.
-    pub const fn empty() -> Self {
-        Self(0)
-    }
-
-    /// All flags in `other` are set.
-    pub const fn contains(self, other: Self) -> bool {
-        self.0 & other.0 == other.0
-    }
-
-    /// No flag is set.
-    pub const fn is_empty(self) -> bool {
-        self.0 == 0
-    }
-
-    /// Adds `other`'s flags.
-    pub fn insert(&mut self, other: Self) {
-        self.0 |= other.0;
-    }
+    /// `RotateBy` follows `ROTATION` - the one method outside the
+    /// `Set`/`Get` convention.
+    const METHOD_FLAGS: [(Self, &'static str); 1] = [(Self::ROTATION, "RotateBy")];
 
     /// `self | other` as a `const fn` - for `const` flag compositions
     /// where the `BitOr` impl is not callable.
     pub const fn union(self, other: Self) -> Self {
         Self(self.0 | other.0)
     }
+}
 
-    /// Removes `other`'s flags.
-    pub fn remove(&mut self, other: Self) {
-        self.0 &= !other.0;
+impl ContractCapabilities for RotationCapabilities {
+    const ALL: Self = RotationCapabilities::ALL;
+    const PROPERTY_FLAGS: &'static [(Self, DBusPropertyName<'static>)] = &RotationCapabilities::PROPERTY_FLAGS;
+    const METHOD_FLAGS: &'static [(Self, &'static str)] = &RotationCapabilities::METHOD_FLAGS;
+
+    fn from_bits(bits: u64) -> Self {
+        Self(bits as u16)
     }
 
-    /// The `io.smearor.Rotation1` D-Bus names this flag set honors, in
-    /// declaration order - `SupportedProperties`' content and the
-    /// `GetAll`/`interface_xml` filter key.
-    pub fn supported_properties(self) -> impl Iterator<Item = DBusPropertyName<'static>> {
-        Self::PROPERTY_FLAGS
-            .into_iter()
-            .filter(move |(flag, _)| self.contains(*flag))
-            .map(|(_, name)| name)
-    }
-
-    /// Whether this flag set honors the contract property `name` - the
-    /// inverse of [`Self::supported_properties`], and the gating key for
-    /// write-side dispatch and [`Self::interface_xml`].
-    pub fn supports_property(self, name: DBusPropertyName) -> bool {
-        self.supports_name(name.as_str())
-    }
-
-    /// `canonical` (the `io.smearor.Rotation1` introspection XML)
-    /// restricted to the properties this flag set honors: each
-    /// unsupported property drops its `Set`/`Get` method pair and its
-    /// `<property>` node - `RotateBy` follows `ROTATION`. [`Self::ALL`]
-    /// returns `canonical` verbatim.
-    ///
-    /// The filter cuts member nodes out of the document's lines rather
-    /// than regenerating XML, so `ALL` stays byte-identical to the
-    /// canonical file and subsets remain minimal diffs.
-    pub fn interface_xml(self, canonical: &'static str) -> Cow<'static, str> {
-        if self == Self::ALL {
-            return Cow::Borrowed(canonical);
-        }
-        let mut xml = String::with_capacity(canonical.len());
-        // Inside a dropped `<method>` node, resp. in the `<annotation>`
-        // block trailing a dropped `<property/>` line.
-        let mut dropping: Option<Member> = None;
-        for line in canonical.lines() {
-            let member = line.trim_start();
-            match dropping {
-                Some(Member::Method) => {
-                    if member.starts_with("</method>") {
-                        dropping = None;
-                    }
-                    continue;
-                }
-                Some(Member::Property) => {
-                    if member.starts_with("<annotation") {
-                        continue;
-                    }
-                    dropping = None;
-                }
-                None => {}
-            }
-            if let Some(name) = member_name(member, "method")
-                && !self.supported_method(name)
-            {
-                // `<method .../>` self-closes - no `</method>` follows.
-                if !member.ends_with("/>") {
-                    dropping = Some(Member::Method);
-                }
-                continue;
-            }
-            if let Some(name) = member_name(member, "property")
-                && !self.supports_name(name)
-            {
-                dropping = Some(Member::Property);
-                continue;
-            }
-            xml.push_str(line);
-            xml.push('\n');
-        }
-        Cow::Owned(xml)
-    }
-
-    /// Whether the property `name` is honored - the `&str` core of
-    /// [`Self::supports_property`] for names coming off the XML.
-    fn supports_name(self, name: &str) -> bool {
-        Self::PROPERTY_FLAGS.iter().any(|(flag, dbus_name)| self.contains(*flag) && *dbus_name == name)
-    }
-
-    /// Whether a `Set`/`Get` property method resp. `RotateBy` survives
-    /// this flag set; unknown method names are kept.
-    fn supported_method(self, name: &str) -> bool {
-        if name == "RotateBy" {
-            return self.contains(Self::ROTATION);
-        }
-        name.strip_prefix("Set")
-            .or_else(|| name.strip_prefix("Get"))
-            .is_none_or(|property| self.supports_name(property))
+    fn to_bits(self) -> u64 {
+        self.0 as u64
     }
 }
 
-/// A node kind `interface_xml` is in the middle of dropping.
-enum Member {
-    /// A `<method>` block - dropped through its `</method>` line.
-    Method,
-    /// A `<property/>` line - drops the `<annotation>` lines trailing it.
-    Property,
-}
-
-/// The `name` attribute of a `<method name="..">`/`<property name=".."`
-/// opening tag, when `line` is one.
-fn member_name<'a>(line: &'a str, tag: &str) -> Option<&'a str> {
-    line.strip_prefix("<")?
-        .strip_prefix(tag)?
-        .trim_start()
-        .strip_prefix("name=\"")?
-        .split('"')
-        .next()
-}
-
-impl BitOr for RotationCapabilities {
-    type Output = Self;
-
-    fn bitor(self, other: Self) -> Self {
-        Self(self.0 | other.0)
-    }
-}
-
-impl BitOrAssign for RotationCapabilities {
-    fn bitor_assign(&mut self, other: Self) {
-        self.insert(other);
-    }
-}
-
-impl BitAnd for RotationCapabilities {
-    type Output = Self;
-
-    fn bitand(self, other: Self) -> Self {
-        Self(self.0 & other.0)
-    }
-}
-
-impl BitAndAssign for RotationCapabilities {
-    fn bitand_assign(&mut self, other: Self) {
-        self.0 &= other.0;
-    }
-}
+smearor_commons_contract::impl_contract_capability_ops!(RotationCapabilities);
 
 #[cfg(test)]
 mod tests {

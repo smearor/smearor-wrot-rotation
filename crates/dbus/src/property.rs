@@ -4,6 +4,7 @@ use crate::names::SIGNAL_ROTATION_CHANGED;
 use crate::unknown_property::UnknownProperty;
 use glib::Variant;
 use glib::prelude::*;
+use smearor_commons_contract::ContractCapabilities;
 use smearor_commons_contract::DBusPropertyName;
 use smearor_commons_contract::PspecName;
 use smearor_commons_daemon::glib_forward::ChangedProperties;

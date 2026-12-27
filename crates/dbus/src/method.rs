@@ -2,6 +2,7 @@ use crate::property::RotationProperty;
 use crate::unknown_method::UnknownMethod;
 use glib::Variant;
 use gtk4::gio::DBusMethodInvocation;
+use smearor_commons_contract::ContractCapabilities;
 use smearor_commons_contract::well_known::ERROR_INVALID_ARGS;
 use smearor_commons_geometry::Degrees;
 use smearor_commons_geometry::RotationRad;

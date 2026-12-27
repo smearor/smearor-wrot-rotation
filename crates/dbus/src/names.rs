@@ -32,6 +32,7 @@ mod tests {
     use crate::method::RotationMethod;
     use crate::property::RotationProperty;
     use gtk4::gio::DBusNodeInfo;
+    use smearor_commons_contract::ContractCapabilities;
     use smearor_rotation_model::RotationCapabilities;
     use std::str::FromStr;
 
