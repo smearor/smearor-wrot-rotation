@@ -37,6 +37,7 @@ use smearor_commons_animation::RotationZoomAnimation;
 use smearor_commons_animation::Span;
 use smearor_commons_animation::ThreePhaseSpan;
 use smearor_commons_animation::drive;
+use smearor_commons_contract::PspecName;
 use smearor_commons_geometry::Fraction;
 use smearor_commons_geometry::Pixels;
 use smearor_commons_geometry::Position;
@@ -93,21 +94,24 @@ impl ObjectImpl for RotationWidgetImpl {
     fn properties() -> &'static [ParamSpec] {
         static PROPERTIES: LazyLock<Vec<ParamSpec>> = LazyLock::new(|| {
             vec![
-                ParamSpecBoolean::builder(prop::ANIMATIONS_ENABLED).explicit_notify().build(),
-                ParamSpecUInt64::builder(prop::ANIMATION_SPEED_MS).explicit_notify().build(),
-                ParamSpecDouble::builder(prop::ANIMATION_OVERSHOOT)
+                ParamSpecBoolean::builder(prop::ANIMATIONS_ENABLED.as_str()).explicit_notify().build(),
+                ParamSpecUInt64::builder(prop::ANIMATION_SPEED_MS.as_str()).explicit_notify().build(),
+                ParamSpecDouble::builder(prop::ANIMATION_OVERSHOOT.as_str())
                     .default_value(EasingFunction::DEFAULT_OVERSHOOT)
                     .explicit_notify()
                     .build(),
-                ParamSpecDouble::builder(prop::ANIMATION_ZOOM).default_value(0.8).explicit_notify().build(),
-                ParamSpecEnum::builder_with_default(prop::ANIMATION_KIND, AnimationKind::default())
+                ParamSpecDouble::builder(prop::ANIMATION_ZOOM.as_str())
+                    .default_value(0.8)
                     .explicit_notify()
                     .build(),
-                ParamSpecBoolean::builder(prop::GESTURE_ROTATION_ENABLED)
+                ParamSpecEnum::builder_with_default(prop::ANIMATION_KIND.as_str(), AnimationKind::default())
+                    .explicit_notify()
+                    .build(),
+                ParamSpecBoolean::builder(prop::GESTURE_ROTATION_ENABLED.as_str())
                     .default_value(true)
                     .explicit_notify()
                     .build(),
-                ParamSpecBoolean::builder(prop::INPUT_REGION_ENABLED)
+                ParamSpecBoolean::builder(prop::INPUT_REGION_ENABLED.as_str())
                     .default_value(true)
                     .explicit_notify()
                     .build(),
@@ -117,16 +121,16 @@ impl ObjectImpl for RotationWidgetImpl {
     }
 
     fn property(&self, _id: usize, pspec: &ParamSpec) -> Value {
-        match pspec.name() {
-            prop::ANIMATIONS_ENABLED => self.animations_enabled.get().to_value(),
-            prop::ANIMATION_SPEED_MS => self.animation_speed.get().to_value(),
-            prop::ANIMATION_OVERSHOOT => self.animation_overshoot.get().to_value(),
-            prop::ANIMATION_ZOOM => self.animation_zoom.get().as_f64().to_value(),
-            prop::ANIMATION_KIND => self.animation_kind.get().to_value(),
-            prop::GESTURE_ROTATION_ENABLED => self.gesture_rotation_enabled.get().to_value(),
-            prop::INPUT_REGION_ENABLED => self.input_region_enabled.get().to_value(),
-            name => {
-                warn!(%name, "unknown RotationWidget property");
+        match PspecName::try_new(pspec.name()) {
+            Ok(prop::ANIMATIONS_ENABLED) => self.animations_enabled.get().to_value(),
+            Ok(prop::ANIMATION_SPEED_MS) => self.animation_speed.get().to_value(),
+            Ok(prop::ANIMATION_OVERSHOOT) => self.animation_overshoot.get().to_value(),
+            Ok(prop::ANIMATION_ZOOM) => self.animation_zoom.get().as_f64().to_value(),
+            Ok(prop::ANIMATION_KIND) => self.animation_kind.get().to_value(),
+            Ok(prop::GESTURE_ROTATION_ENABLED) => self.gesture_rotation_enabled.get().to_value(),
+            Ok(prop::INPUT_REGION_ENABLED) => self.input_region_enabled.get().to_value(),
+            _ => {
+                warn!(name = pspec.name(), "unknown RotationWidget property");
                 pspec.default_value().to_owned()
             }
         }
@@ -136,28 +140,28 @@ impl ObjectImpl for RotationWidgetImpl {
     /// actually changed, side effects run, then `notify` is emitted via
     /// `notify_by_pspec` (the specs carry `EXPLICIT_NOTIFY`).
     fn set_property(&self, _id: usize, value: &Value, pspec: &ParamSpec) {
-        let changed = match pspec.name() {
-            prop::ANIMATIONS_ENABLED => value.get::<bool>().map(|v| self.animations_enabled.replace(v) != v).unwrap_or_default(),
-            prop::ANIMATION_SPEED_MS => value.get::<u64>().map(|v| self.animation_speed.replace(v) != v).unwrap_or_default(),
-            prop::ANIMATION_OVERSHOOT => value.get::<f64>().map(|v| self.animation_overshoot.replace(v) != v).unwrap_or_default(),
-            prop::ANIMATION_ZOOM => value
+        let changed = match PspecName::try_new(pspec.name()) {
+            Ok(prop::ANIMATIONS_ENABLED) => value.get::<bool>().map(|v| self.animations_enabled.replace(v) != v).unwrap_or_default(),
+            Ok(prop::ANIMATION_SPEED_MS) => value.get::<u64>().map(|v| self.animation_speed.replace(v) != v).unwrap_or_default(),
+            Ok(prop::ANIMATION_OVERSHOOT) => value.get::<f64>().map(|v| self.animation_overshoot.replace(v) != v).unwrap_or_default(),
+            Ok(prop::ANIMATION_ZOOM) => value
                 .get::<f64>()
                 .map(|v| self.animation_zoom.replace(ScaleFactor::new(v)) != ScaleFactor::new(v))
                 .unwrap_or_default(),
-            prop::ANIMATION_KIND => value.get::<AnimationKind>().map(|v| self.animation_kind.replace(v) != v).unwrap_or_default(),
-            prop::GESTURE_ROTATION_ENABLED => value.get::<bool>().map(|v| self.gesture_rotation_enabled.replace(v) != v).unwrap_or_default(),
-            prop::INPUT_REGION_ENABLED => value.get::<bool>().map(|v| self.input_region_enabled.replace(v) != v).unwrap_or_default(),
-            name => {
-                warn!(%name, "unknown RotationWidget property");
+            Ok(prop::ANIMATION_KIND) => value.get::<AnimationKind>().map(|v| self.animation_kind.replace(v) != v).unwrap_or_default(),
+            Ok(prop::GESTURE_ROTATION_ENABLED) => value.get::<bool>().map(|v| self.gesture_rotation_enabled.replace(v) != v).unwrap_or_default(),
+            Ok(prop::INPUT_REGION_ENABLED) => value.get::<bool>().map(|v| self.input_region_enabled.replace(v) != v).unwrap_or_default(),
+            _ => {
+                warn!(name = pspec.name(), "unknown RotationWidget property");
                 false
             }
         };
         if !changed {
             return;
         }
-        match pspec.name() {
+        match PspecName::try_new(pspec.name()) {
             // The gesture controller's propagation phase mirrors the flag.
-            prop::GESTURE_ROTATION_ENABLED => {
+            Ok(prop::GESTURE_ROTATION_ENABLED) => {
                 let phase = if self.gesture_rotation_enabled.get() {
                     PropagationPhase::Capture
                 } else {
@@ -169,7 +173,7 @@ impl ObjectImpl for RotationWidgetImpl {
             }
             // The clamp is surface-global; disabling it restores the
             // surface's full input region immediately.
-            prop::INPUT_REGION_ENABLED => {
+            Ok(prop::INPUT_REGION_ENABLED) => {
                 let widget = self.obj();
                 if !self.input_region_enabled.get()
                     && let Some(surface) = widget.native().and_then(|n| n.surface())

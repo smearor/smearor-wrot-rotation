@@ -7,6 +7,7 @@ use gtk4::Label;
 use gtk4::Switch;
 use gtk4::Widget;
 use gtk4::prelude::*;
+use smearor_commons_contract::PspecExt;
 use smearor_wrot_rotation::RotationWidget;
 use smearor_wrot_rotation::property_name;
 
@@ -66,8 +67,8 @@ impl WidgetControls {
                 rotation_widget.set_animations_enabled(switch.is_active());
             }
         ));
-        rotation_widget.connect_notify_local(
-            Some(property_name::ANIMATIONS_ENABLED),
+        rotation_widget.connect_notify_pspec(
+            property_name::ANIMATIONS_ENABLED,
             glib::clone!(
                 #[weak(rename_to = animations_switch)]
                 self.animations_switch,
@@ -86,8 +87,8 @@ impl WidgetControls {
                 rotation_widget.set_gesture_rotation_enabled(switch.is_active());
             }
         ));
-        rotation_widget.connect_notify_local(
-            Some(property_name::GESTURE_ROTATION_ENABLED),
+        rotation_widget.connect_notify_pspec(
+            property_name::GESTURE_ROTATION_ENABLED,
             glib::clone!(
                 #[weak(rename_to = gesture_switch)]
                 self.gesture_switch,

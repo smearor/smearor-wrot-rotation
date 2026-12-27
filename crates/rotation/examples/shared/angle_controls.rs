@@ -4,6 +4,7 @@ use gtk4::Label;
 use gtk4::Orientation;
 use gtk4::Scale;
 use gtk4::prelude::*;
+use smearor_commons_contract::PspecExt;
 use smearor_wrot_rotation::RotationControlHandler;
 use smearor_wrot_rotation::RotationWidget;
 use smearor_wrot_rotation::SmearorRotation;
@@ -77,7 +78,7 @@ impl AngleControls {
         let angle_label = self.angle_label.downgrade();
         let rotation_widget = rotation_widget.downgrade();
         let readout_prefix = self.readout_prefix.clone();
-        layout.connect_notify_local(Some(property_name::ROTATION), move |_, _| {
+        layout.connect_notify_pspec(property_name::ROTATION, move |_, _| {
             let (Some(rotation_widget), Some(angle_label)) = (rotation_widget.upgrade(), angle_label.upgrade()) else {
                 return;
             };

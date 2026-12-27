@@ -9,6 +9,7 @@ use gtk4::Orientation;
 use gtk4::Scale;
 use gtk4::Switch;
 use gtk4::prelude::*;
+use smearor_commons_contract::PspecExt;
 use smearor_commons_geometry::ScaleFactor;
 use smearor_rotation_model::AnimationKind;
 use smearor_rotation_model::FillStrategy;
@@ -107,8 +108,8 @@ impl ControlsPanel {
                 rotation_widget.set_animations_enabled(switch.is_active());
             }
         ));
-        rotation_widget.connect_notify_local(
-            Some(property_name::ANIMATIONS_ENABLED),
+        rotation_widget.connect_notify_pspec(
+            property_name::ANIMATIONS_ENABLED,
             glib::clone!(
                 #[weak(rename_to = animations_switch)]
                 self.animations_switch,
@@ -127,8 +128,8 @@ impl ControlsPanel {
                 rotation_widget.set_animation_speed(scale.value() as u64);
             }
         ));
-        rotation_widget.connect_notify_local(
-            Some(property_name::ANIMATION_SPEED_MS),
+        rotation_widget.connect_notify_pspec(
+            property_name::ANIMATION_SPEED_MS,
             glib::clone!(
                 #[weak(rename_to = speed_scale)]
                 self.speed_scale,
@@ -147,8 +148,8 @@ impl ControlsPanel {
                 rotation_widget.set_animation_overshoot(scale.value());
             }
         ));
-        rotation_widget.connect_notify_local(
-            Some(property_name::ANIMATION_OVERSHOOT),
+        rotation_widget.connect_notify_pspec(
+            property_name::ANIMATION_OVERSHOOT,
             glib::clone!(
                 #[weak(rename_to = overshoot_scale)]
                 self.overshoot_scale,
@@ -167,8 +168,8 @@ impl ControlsPanel {
                 rotation_widget.set_gesture_rotation_enabled(switch.is_active());
             }
         ));
-        rotation_widget.connect_notify_local(
-            Some(property_name::GESTURE_ROTATION_ENABLED),
+        rotation_widget.connect_notify_pspec(
+            property_name::GESTURE_ROTATION_ENABLED,
             glib::clone!(
                 #[weak(rename_to = gesture_switch)]
                 self.gesture_switch,
@@ -294,8 +295,8 @@ impl ControlsPanel {
                 rotation_widget.set_animation_kind(kind);
             }
         ));
-        rotation_widget.connect_notify_local(
-            Some(property_name::ANIMATION_KIND),
+        rotation_widget.connect_notify_pspec(
+            property_name::ANIMATION_KIND,
             glib::clone!(
                 #[weak(rename_to = animation_kind_dropdown)]
                 self.animation_kind_dropdown,
@@ -318,8 +319,8 @@ impl ControlsPanel {
                 rotation_widget.set_animation_zoom(ScaleFactor::new(scale.value()));
             }
         ));
-        rotation_widget.connect_notify_local(
-            Some(property_name::ANIMATION_ZOOM),
+        rotation_widget.connect_notify_pspec(
+            property_name::ANIMATION_ZOOM,
             glib::clone!(
                 #[weak(rename_to = zoom_scale)]
                 self.zoom_scale,

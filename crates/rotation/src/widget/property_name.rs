@@ -6,50 +6,52 @@
 //! belong to the widget's `RotatedLayout` (`widget.layout_manager()`),
 //! the rest to the `RotationWidget` itself.
 
+use smearor_commons_contract::PspecName;
+
 /// `rotation` (d) - current rotation, on the `RotatedLayout`.
-pub const ROTATION: &str = "rotation";
+pub const ROTATION: PspecName<'static> = PspecName::new("rotation");
 
 /// `scale` (d) - current layout scale factor, on the `RotatedLayout`.
-pub const SCALE: &str = "scale";
+pub const SCALE: PspecName<'static> = PspecName::new("scale");
 
 /// `fill` (b) - stretch the child to fill the allocation, on the
 /// `RotatedLayout`.
-pub const FILL: &str = "fill";
+pub const FILL: PspecName<'static> = PspecName::new("fill");
 
 /// `fill-strategy` (enum `FillStrategy`) - on the `RotatedLayout`.
-pub const FILL_STRATEGY: &str = "fill-strategy";
+pub const FILL_STRATEGY: PspecName<'static> = PspecName::new("fill-strategy");
 
 /// `natural-child-size` (b) - allocate the measured natural size, on the
 /// `RotatedLayout`.
-pub const NATURAL_CHILD_SIZE: &str = "natural-child-size";
+pub const NATURAL_CHILD_SIZE: PspecName<'static> = PspecName::new("natural-child-size");
 
 /// `measure-rotated-bounds` (b) - request the rotated bounding box, on
 /// the `RotatedLayout`.
-pub const MEASURE_ROTATED_BOUNDS: &str = "measure-rotated-bounds";
+pub const MEASURE_ROTATED_BOUNDS: PspecName<'static> = PspecName::new("measure-rotated-bounds");
 
 /// `animations-enabled` (b) - animate rotation transitions, on the
 /// `RotationWidget`.
-pub const ANIMATIONS_ENABLED: &str = "animations-enabled";
+pub const ANIMATIONS_ENABLED: PspecName<'static> = PspecName::new("animations-enabled");
 
 /// `animation-speed-ms` (u64) - transition duration, on the
 /// `RotationWidget`.
-pub const ANIMATION_SPEED_MS: &str = "animation-speed-ms";
+pub const ANIMATION_SPEED_MS: PspecName<'static> = PspecName::new("animation-speed-ms");
 
 /// `animation-overshoot` (d) - spring overshoot amount, on the
 /// `RotationWidget`.
-pub const ANIMATION_OVERSHOOT: &str = "animation-overshoot";
+pub const ANIMATION_OVERSHOOT: PspecName<'static> = PspecName::new("animation-overshoot");
 
 /// `animation-zoom` (d) - scale at the dip of the zoom, on the
 /// `RotationWidget`.
-pub const ANIMATION_ZOOM: &str = "animation-zoom";
+pub const ANIMATION_ZOOM: PspecName<'static> = PspecName::new("animation-zoom");
 
 /// `animation-kind` (enum `AnimationKind`), on the `RotationWidget`.
-pub const ANIMATION_KIND: &str = "animation-kind";
+pub const ANIMATION_KIND: PspecName<'static> = PspecName::new("animation-kind");
 
 /// `gesture-rotation-enabled` (b) - two-finger rotate gesture, on the
 /// `RotationWidget`.
-pub const GESTURE_ROTATION_ENABLED: &str = "gesture-rotation-enabled";
+pub const GESTURE_ROTATION_ENABLED: PspecName<'static> = PspecName::new("gesture-rotation-enabled");
 
 /// `input-region-enabled` (b) - clamp the surface input region to the
 /// rotated rect, on the `RotationWidget`.
-pub const INPUT_REGION_ENABLED: &str = "input-region-enabled";
+pub const INPUT_REGION_ENABLED: PspecName<'static> = PspecName::new("input-region-enabled");

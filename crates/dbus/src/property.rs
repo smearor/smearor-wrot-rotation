@@ -5,6 +5,7 @@ use crate::unknown_property::UnknownProperty;
 use glib::Variant;
 use glib::prelude::*;
 use smearor_commons_contract::DBusPropertyName;
+use smearor_commons_contract::PspecName;
 use smearor_commons_daemon::glib_forward::ChangedProperties;
 use smearor_commons_daemon::glib_forward::GlibContract;
 use smearor_commons_geometry::Degrees;
@@ -94,7 +95,7 @@ impl RotationProperty {
     /// The GObject property name emitted by `notify` -
     /// `smearor_wrot_rotation::property_name`, kebab-case on the
     /// `RotatedLayout` resp. the `RotationWidget`.
-    fn pspec_name(&self) -> &'static str {
+    fn pspec_name(&self) -> PspecName<'static> {
         match self {
             Self::Rotation => property_name::ROTATION,
             Self::Fill => property_name::FILL,
@@ -162,12 +163,6 @@ impl RotationProperty {
                 | Self::AnimationKind
                 | Self::InputRegion
         )
-    }
-
-    /// Maps a `notify` pspec name to the D-Bus property, if the pspec is
-    /// covered by the interface.
-    pub(crate) fn from_pspec_name(name: &str) -> Option<Self> {
-        Self::ALL.iter().copied().find(|property| property.pspec_name() == name)
     }
 
     /// Current value as a D-Bus variant, read from `widget`.
@@ -263,6 +258,7 @@ fn parse_env_bool(raw: &str) -> Option<bool> {
 impl GlibContract<RotationWidget> for RotationProperty {
     const INTERFACE_NAME: &'static str = INTERFACE_NAME;
     const OBJECT_PATH: &'static str = OBJECT_PATH;
+    const ALL: &'static [Self] = Self::ALL;
 
     fn dbus_name(&self) -> DBusPropertyName<'static> {
         self.dbus_name()
@@ -271,9 +267,8 @@ impl GlibContract<RotationWidget> for RotationProperty {
     fn variant(&self, source: &RotationWidget) -> Variant {
         self.variant(source)
     }
-
-    fn from_pspec_name(name: &str) -> Option<Self> {
-        Self::from_pspec_name(name)
+    fn pspec_name(&self) -> PspecName<'static> {
+        self.pspec_name()
     }
 
     /// `RotationChanged` carries the settled degrees whenever
@@ -303,6 +298,8 @@ impl FromStr for RotationProperty {
 #[cfg(test)]
 mod tests {
     use super::RotationProperty;
+    use smearor_commons_contract::PspecName;
+    use smearor_commons_daemon::glib_forward::GlibContract;
     use std::str::FromStr;
 
     #[test]
@@ -320,9 +317,12 @@ mod tests {
 
     #[test]
     fn maps_notify_pspec_names() {
-        assert_eq!(RotationProperty::from_pspec_name("rotation"), Some(RotationProperty::Rotation));
-        assert_eq!(RotationProperty::from_pspec_name("fill-strategy"), Some(RotationProperty::FillStrategy));
-        assert_eq!(RotationProperty::from_pspec_name("gesture-rotation-enabled"), Some(RotationProperty::GestureRotation));
-        assert_eq!(RotationProperty::from_pspec_name("width-request"), None);
+        assert_eq!(RotationProperty::from_pspec_name(&PspecName::new("rotation")), Some(RotationProperty::Rotation));
+        assert_eq!(RotationProperty::from_pspec_name(&PspecName::new("fill-strategy")), Some(RotationProperty::FillStrategy));
+        assert_eq!(
+            RotationProperty::from_pspec_name(&PspecName::new("gesture-rotation-enabled")),
+            Some(RotationProperty::GestureRotation)
+        );
+        assert_eq!(RotationProperty::from_pspec_name(&PspecName::new("width-request")), None);
     }
 }

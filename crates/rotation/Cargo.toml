@@ -21,6 +21,7 @@ gtk4.workspace = true
 gtk4-layer-shell = { workspace = true, optional = true }
 serde.workspace = true
 smearor-commons-animation.workspace = true
+smearor-commons-contract = { workspace = true, features = ["glib"] }
 smearor-commons-geometry.workspace = true
 smearor-commons-layer.workspace = true
 smearor-rotation-model.workspace = true

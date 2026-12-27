@@ -14,6 +14,7 @@ use gtk4::Widget;
 use gtk4::gsk::Transform;
 use gtk4::prelude::WidgetExt;
 use gtk4::subclass::layout_manager::LayoutManagerImpl;
+use smearor_commons_contract::PspecName;
 use smearor_commons_geometry::AspectRatio;
 use smearor_commons_geometry::CenteredTransform;
 use smearor_commons_geometry::RotationRad;
@@ -93,65 +94,65 @@ impl ObjectImpl for RotatedLayoutImpl {
     fn properties() -> &'static [ParamSpec] {
         static PROPERTIES: LazyLock<Vec<ParamSpec>> = LazyLock::new(|| {
             vec![
-                ParamSpecDouble::builder(prop::ROTATION).build(),
-                ParamSpecDouble::builder(prop::SCALE).build(),
-                ParamSpecBoolean::builder(prop::NATURAL_CHILD_SIZE).build(),
-                ParamSpecBoolean::builder(prop::MEASURE_ROTATED_BOUNDS).build(),
-                ParamSpecBoolean::builder(prop::FILL).build(),
-                ParamSpecEnum::builder::<FillStrategy>(prop::FILL_STRATEGY).build(),
+                ParamSpecDouble::builder(prop::ROTATION.as_str()).build(),
+                ParamSpecDouble::builder(prop::SCALE.as_str()).build(),
+                ParamSpecBoolean::builder(prop::NATURAL_CHILD_SIZE.as_str()).build(),
+                ParamSpecBoolean::builder(prop::MEASURE_ROTATED_BOUNDS.as_str()).build(),
+                ParamSpecBoolean::builder(prop::FILL.as_str()).build(),
+                ParamSpecEnum::builder::<FillStrategy>(prop::FILL_STRATEGY.as_str()).build(),
             ]
         });
         PROPERTIES.as_slice()
     }
 
     fn property(&self, _id: usize, pspec: &ParamSpec) -> Value {
-        match pspec.name() {
-            prop::ROTATION => self.rotation.get().as_f64().to_value(),
-            prop::SCALE => self.scale.get().as_f64().to_value(),
-            prop::NATURAL_CHILD_SIZE => self.natural_child_size.get().to_value(),
-            prop::MEASURE_ROTATED_BOUNDS => self.measure_rotated_bounds.get().to_value(),
-            prop::FILL => self.fill.get().to_value(),
-            prop::FILL_STRATEGY => self.fill_strategy.get().to_value(),
-            name => {
-                warn!(%name, "unknown RotatedLayout property");
+        match PspecName::try_new(pspec.name()) {
+            Ok(prop::ROTATION) => self.rotation.get().as_f64().to_value(),
+            Ok(prop::SCALE) => self.scale.get().as_f64().to_value(),
+            Ok(prop::NATURAL_CHILD_SIZE) => self.natural_child_size.get().to_value(),
+            Ok(prop::MEASURE_ROTATED_BOUNDS) => self.measure_rotated_bounds.get().to_value(),
+            Ok(prop::FILL) => self.fill.get().to_value(),
+            Ok(prop::FILL_STRATEGY) => self.fill_strategy.get().to_value(),
+            _ => {
+                warn!(name = pspec.name(), "unknown RotatedLayout property");
                 pspec.default_value().to_owned()
             }
         }
     }
 
     fn set_property(&self, _id: usize, value: &Value, pspec: &ParamSpec) {
-        match pspec.name() {
-            prop::ROTATION => {
+        match PspecName::try_new(pspec.name()) {
+            Ok(prop::ROTATION) => {
                 if let Ok(rotation) = value.get::<f64>() {
                     self.rotation.set(RotationRad::new(rotation));
                 }
             }
-            prop::SCALE => {
+            Ok(prop::SCALE) => {
                 if let Ok(scale) = value.get::<f64>() {
                     self.scale.set(ScaleFactor::new(scale));
                 }
             }
-            prop::NATURAL_CHILD_SIZE => {
+            Ok(prop::NATURAL_CHILD_SIZE) => {
                 if let Ok(enabled) = value.get::<bool>() {
                     self.natural_child_size.set(enabled);
                 }
             }
-            prop::MEASURE_ROTATED_BOUNDS => {
+            Ok(prop::MEASURE_ROTATED_BOUNDS) => {
                 if let Ok(enabled) = value.get::<bool>() {
                     self.measure_rotated_bounds.set(enabled);
                 }
             }
-            prop::FILL => {
+            Ok(prop::FILL) => {
                 if let Ok(enabled) = value.get::<bool>() {
                     self.fill.set(enabled);
                 }
             }
-            prop::FILL_STRATEGY => {
+            Ok(prop::FILL_STRATEGY) => {
                 if let Ok(strategy) = value.get::<FillStrategy>() {
                     self.fill_strategy.set(strategy);
                 }
             }
-            name => warn!(%name, "unknown RotatedLayout property"),
+            _ => warn!(name = pspec.name(), "unknown RotatedLayout property"),
         }
     }
 }

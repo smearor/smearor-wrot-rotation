@@ -17,6 +17,7 @@ use smearor_commons_animation::RotationZoomAnimation;
 use smearor_commons_animation::Span;
 use smearor_commons_animation::ThreePhaseSpan;
 use smearor_commons_animation::drive;
+use smearor_commons_contract::PspecExt;
 use smearor_commons_geometry::Fraction;
 use smearor_commons_geometry::Pixels;
 use smearor_commons_geometry::RotationRad;
@@ -74,7 +75,7 @@ impl RotationWidget {
 
     /// Sets the animation duration in milliseconds. Defaults to `0`.
     pub fn set_animation_speed(&self, speed_ms: u64) {
-        self.set_property(property_name::ANIMATION_SPEED_MS, speed_ms);
+        self.set_property_pspec(property_name::ANIMATION_SPEED_MS, speed_ms);
     }
 
     /// The animation duration in milliseconds.
@@ -85,7 +86,7 @@ impl RotationWidget {
     /// Enables or disables animated rotation transitions. Defaults to
     /// `false`.
     pub fn set_animations_enabled(&self, enabled: bool) {
-        self.set_property(property_name::ANIMATIONS_ENABLED, enabled);
+        self.set_property_pspec(property_name::ANIMATIONS_ENABLED, enabled);
     }
 
     /// Whether `set_rotation_with_animation` animates the transition.
@@ -110,7 +111,7 @@ impl RotationWidget {
     pub fn set_input_region_enabled(&self, enabled: bool) {
         // The `input-region-enabled` property's setter performs the side
         // effects (surface reset + reallocation).
-        self.set_property(property_name::INPUT_REGION_ENABLED, enabled);
+        self.set_property_pspec(property_name::INPUT_REGION_ENABLED, enabled);
     }
 
     /// Whether the surface input-region clamp is active.
@@ -137,7 +138,7 @@ impl RotationWidget {
         // `set_property` goes through the registered property and emits
         // `notify::rotation`, which lets consumers like the floating
         // board re-center and re-clamp before the next measure pass.
-        layout.set_property(property_name::ROTATION, rotation.as_f64());
+        layout.set_property_pspec(property_name::ROTATION, rotation.as_f64());
         layout.layout_changed();
         self.queue_resize();
     }
@@ -149,7 +150,7 @@ impl RotationWidget {
         if layout.imp().scale.get() == scale {
             return;
         }
-        layout.set_property(property_name::SCALE, scale.as_f64());
+        layout.set_property_pspec(property_name::SCALE, scale.as_f64());
         self.queue_allocate();
     }
 
@@ -171,7 +172,7 @@ impl RotationWidget {
             return;
         };
         if rotated_layout.imp().natural_child_size.get() != enabled {
-            rotated_layout.set_property(property_name::NATURAL_CHILD_SIZE, enabled);
+            rotated_layout.set_property_pspec(property_name::NATURAL_CHILD_SIZE, enabled);
             self.queue_allocate();
         }
     }
@@ -207,7 +208,7 @@ impl RotationWidget {
             return;
         };
         if rotated_layout.imp().fill.get() != enabled {
-            rotated_layout.set_property(property_name::FILL, enabled);
+            rotated_layout.set_property_pspec(property_name::FILL, enabled);
             self.set_overflow(if enabled { Overflow::Hidden } else { Overflow::Visible });
             self.queue_allocate();
         }
@@ -241,7 +242,7 @@ impl RotationWidget {
             return;
         };
         if rotated_layout.imp().fill_strategy.get() != strategy {
-            rotated_layout.set_property(property_name::FILL_STRATEGY, strategy);
+            rotated_layout.set_property_pspec(property_name::FILL_STRATEGY, strategy);
             self.queue_allocate();
         }
     }
@@ -285,7 +286,7 @@ impl RotationWidget {
             return;
         };
         if rotated_layout.imp().measure_rotated_bounds.get() != enabled {
-            rotated_layout.set_property(property_name::MEASURE_ROTATED_BOUNDS, enabled);
+            rotated_layout.set_property_pspec(property_name::MEASURE_ROTATED_BOUNDS, enabled);
             rotated_layout.layout_changed();
             self.queue_resize();
         }
@@ -314,7 +315,7 @@ impl RotationWidget {
     pub fn set_gesture_rotation_enabled(&self, enabled: bool) {
         // The `gesture-rotation-enabled` property's setter mirrors the flag
         // into the gesture controller's propagation phase.
-        self.set_property(property_name::GESTURE_ROTATION_ENABLED, enabled);
+        self.set_property_pspec(property_name::GESTURE_ROTATION_ENABLED, enabled);
     }
 
     /// Whether rotation via gesture is enabled.
@@ -333,7 +334,7 @@ impl RotationWidget {
     /// Sets the spring overshoot amount applied by animated transitions.
     /// Defaults to [`EasingFunction::DEFAULT_OVERSHOOT`].
     pub fn set_animation_overshoot(&self, overshoot: f64) {
-        self.set_property(property_name::ANIMATION_OVERSHOOT, overshoot);
+        self.set_property_pspec(property_name::ANIMATION_OVERSHOOT, overshoot);
     }
 
     /// The spring overshoot amount applied by animated transitions.
@@ -352,7 +353,7 @@ impl RotationWidget {
     /// Selects the animation applied by
     /// [`Self::set_rotation_with_animation`].
     pub fn set_animation_kind(&self, kind: AnimationKind) {
-        self.set_property(property_name::ANIMATION_KIND, kind);
+        self.set_property_pspec(property_name::ANIMATION_KIND, kind);
     }
 
     /// The animation applied by [`Self::set_rotation_with_animation`].
@@ -371,7 +372,7 @@ impl RotationWidget {
     /// the child shrinks mid-animation (`1.0` = no zoom, `0.5` =
     /// half size). Defaults to `0.8`.
     pub fn set_animation_zoom(&self, zoom: ScaleFactor) {
-        self.set_property(property_name::ANIMATION_ZOOM, zoom.as_f64());
+        self.set_property_pspec(property_name::ANIMATION_ZOOM, zoom.as_f64());
     }
 
     /// The scale at the dip of the three-phase zoom.
