@@ -81,16 +81,12 @@ impl RotationWidget {
         self.animation_speed_ms()
     }
 
-
-
     /// Builder-style method to configure the surface input-region clamp.
     /// Defaults to `true`.
     pub fn with_input_region_enabled(self, enabled: bool) -> Self {
         self.set_input_region_enabled(enabled);
         self
     }
-
-
 
     /// Builder-style method to configure natural child size allocation.
     /// Defaults to `false` (legacy inverse-solve allocation).
@@ -284,8 +280,6 @@ impl RotationWidget {
             .unwrap_or(false)
     }
 
-
-
     /// Builder-style method to configure the spring overshoot amount
     /// applied by animated transitions. Defaults to
     /// [`EasingFunction::DEFAULT_OVERSHOOT`].
@@ -293,8 +287,6 @@ impl RotationWidget {
         self.set_animation_overshoot(overshoot);
         self
     }
-
-
 
     /// Builder-style method to select the animation applied by
     /// [`Self::set_rotation_with_animation`]. Defaults to
@@ -304,16 +296,12 @@ impl RotationWidget {
         self
     }
 
-
-
     /// Builder-style method to configure the scale at the dip of
     /// the three-phase zoom. Defaults to `0.8`; `1.0` means no zoom.
     pub fn with_animation_zoom(self, zoom: ScaleFactor) -> Self {
         self.set_animation_zoom(zoom);
         self
     }
-
-
 
     pub fn set_rotation_with_animation(&self, new_rotation: RotationRad) {
         let imp = self.imp();

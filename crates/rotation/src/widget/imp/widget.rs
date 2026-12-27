@@ -130,11 +130,7 @@ impl RotationWidgetImpl {
     /// changes.
     fn set_gesture_rotation_enabled(&self, enabled: bool) {
         if self.gesture_rotation_enabled.replace(enabled) != enabled {
-            let phase = if enabled {
-                PropagationPhase::Capture
-            } else {
-                PropagationPhase::None
-            };
+            let phase = if enabled { PropagationPhase::Capture } else { PropagationPhase::None };
             if let Some(ref gesture) = *self.rotate_gesture.borrow() {
                 gesture.set_propagation_phase(phase);
             }
@@ -148,9 +144,7 @@ impl RotationWidgetImpl {
     fn set_input_region_enabled(&self, enabled: bool) {
         if self.input_region_enabled.replace(enabled) != enabled {
             let widget = self.obj();
-            if !enabled
-                && let Some(surface) = widget.native().and_then(|n| n.surface())
-            {
+            if !enabled && let Some(surface) = widget.native().and_then(|n| n.surface()) {
                 surface.set_input_region(None);
             }
             widget.queue_allocate();
