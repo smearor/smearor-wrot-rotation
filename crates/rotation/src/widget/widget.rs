@@ -2,7 +2,6 @@ use crate::RotationControlHandler;
 use crate::rotation::SmearorRotation;
 use crate::widget::imp::widget::RotationWidgetImpl;
 use crate::widget::layout::RotatedLayout;
-use crate::widget::property_name;
 use glib::ControlFlow;
 use gtk4::Accessible;
 use gtk4::Buildable;
@@ -17,7 +16,6 @@ use smearor_commons_animation::RotationZoomAnimation;
 use smearor_commons_animation::Span;
 use smearor_commons_animation::ThreePhaseSpan;
 use smearor_commons_animation::drive;
-use smearor_commons_contract::PspecExt;
 use smearor_commons_geometry::Fraction;
 use smearor_commons_geometry::Pixels;
 use smearor_commons_geometry::RotationRad;
@@ -75,24 +73,15 @@ impl RotationWidget {
 
     /// Sets the animation duration in milliseconds. Defaults to `0`.
     pub fn set_animation_speed(&self, speed_ms: u64) {
-        self.set_property_pspec(property_name::ANIMATION_SPEED_MS, speed_ms);
+        self.set_animation_speed_ms(speed_ms);
     }
 
     /// The animation duration in milliseconds.
     pub fn animation_speed(&self) -> u64 {
-        self.imp().animation_speed.get()
+        self.animation_speed_ms()
     }
 
-    /// Enables or disables animated rotation transitions. Defaults to
-    /// `false`.
-    pub fn set_animations_enabled(&self, enabled: bool) {
-        self.set_property_pspec(property_name::ANIMATIONS_ENABLED, enabled);
-    }
 
-    /// Whether `set_rotation_with_animation` animates the transition.
-    pub fn animations_enabled(&self) -> bool {
-        self.imp().animations_enabled.get()
-    }
 
     /// Builder-style method to configure the surface input-region clamp.
     /// Defaults to `true`.
@@ -101,23 +90,7 @@ impl RotationWidget {
         self
     }
 
-    /// Enables or disables clamping the native surface's input region to the
-    /// rotated rect in `size_allocate`. Defaults to `true`.
-    ///
-    /// The clamp is surface-global: everything outside the region becomes
-    /// click-through. Keep it enabled for surface-filling widgets (the
-    /// layer-shell case); disable it when this widget is nested inside a
-    /// layout, or the rest of the window loses input.
-    pub fn set_input_region_enabled(&self, enabled: bool) {
-        // The `input-region-enabled` property's setter performs the side
-        // effects (surface reset + reallocation).
-        self.set_property_pspec(property_name::INPUT_REGION_ENABLED, enabled);
-    }
 
-    /// Whether the surface input-region clamp is active.
-    pub fn input_region_enabled(&self) -> bool {
-        self.imp().input_region_enabled.get()
-    }
 
     /// Builder-style method to configure natural child size allocation.
     /// Defaults to `false` (legacy inverse-solve allocation).
@@ -138,7 +111,7 @@ impl RotationWidget {
         // `set_property` goes through the registered property and emits
         // `notify::rotation`, which lets consumers like the floating
         // board re-center and re-clamp before the next measure pass.
-        layout.set_property_pspec(property_name::ROTATION, rotation.as_f64());
+        layout.set_rotation(rotation);
         layout.layout_changed();
         self.queue_resize();
     }
@@ -150,7 +123,7 @@ impl RotationWidget {
         if layout.imp().scale.get() == scale {
             return;
         }
-        layout.set_property_pspec(property_name::SCALE, scale.as_f64());
+        layout.set_scale(scale);
         self.queue_allocate();
     }
 
@@ -172,7 +145,7 @@ impl RotationWidget {
             return;
         };
         if rotated_layout.imp().natural_child_size.get() != enabled {
-            rotated_layout.set_property_pspec(property_name::NATURAL_CHILD_SIZE, enabled);
+            rotated_layout.set_natural_child_size(enabled);
             self.queue_allocate();
         }
     }
@@ -208,7 +181,7 @@ impl RotationWidget {
             return;
         };
         if rotated_layout.imp().fill.get() != enabled {
-            rotated_layout.set_property_pspec(property_name::FILL, enabled);
+            rotated_layout.set_fill(enabled);
             self.set_overflow(if enabled { Overflow::Hidden } else { Overflow::Visible });
             self.queue_allocate();
         }
@@ -242,7 +215,7 @@ impl RotationWidget {
             return;
         };
         if rotated_layout.imp().fill_strategy.get() != strategy {
-            rotated_layout.set_property_pspec(property_name::FILL_STRATEGY, strategy);
+            rotated_layout.set_fill_strategy(strategy);
             self.queue_allocate();
         }
     }
@@ -286,7 +259,7 @@ impl RotationWidget {
             return;
         };
         if rotated_layout.imp().measure_rotated_bounds.get() != enabled {
-            rotated_layout.set_property_pspec(property_name::MEASURE_ROTATED_BOUNDS, enabled);
+            rotated_layout.set_measure_rotated_bounds(enabled);
             rotated_layout.layout_changed();
             self.queue_resize();
         }
@@ -311,17 +284,7 @@ impl RotationWidget {
             .unwrap_or(false)
     }
 
-    /// Enables or disables rotation via gesture. Defaults to `true`.
-    pub fn set_gesture_rotation_enabled(&self, enabled: bool) {
-        // The `gesture-rotation-enabled` property's setter mirrors the flag
-        // into the gesture controller's propagation phase.
-        self.set_property_pspec(property_name::GESTURE_ROTATION_ENABLED, enabled);
-    }
 
-    /// Whether rotation via gesture is enabled.
-    pub fn gesture_rotation_enabled(&self) -> bool {
-        self.imp().gesture_rotation_enabled.get()
-    }
 
     /// Builder-style method to configure the spring overshoot amount
     /// applied by animated transitions. Defaults to
@@ -331,16 +294,7 @@ impl RotationWidget {
         self
     }
 
-    /// Sets the spring overshoot amount applied by animated transitions.
-    /// Defaults to [`EasingFunction::DEFAULT_OVERSHOOT`].
-    pub fn set_animation_overshoot(&self, overshoot: f64) {
-        self.set_property_pspec(property_name::ANIMATION_OVERSHOOT, overshoot);
-    }
 
-    /// The spring overshoot amount applied by animated transitions.
-    pub fn animation_overshoot(&self) -> f64 {
-        self.imp().animation_overshoot.get()
-    }
 
     /// Builder-style method to select the animation applied by
     /// [`Self::set_rotation_with_animation`]. Defaults to
@@ -350,16 +304,7 @@ impl RotationWidget {
         self
     }
 
-    /// Selects the animation applied by
-    /// [`Self::set_rotation_with_animation`].
-    pub fn set_animation_kind(&self, kind: AnimationKind) {
-        self.set_property_pspec(property_name::ANIMATION_KIND, kind);
-    }
 
-    /// The animation applied by [`Self::set_rotation_with_animation`].
-    pub fn animation_kind(&self) -> AnimationKind {
-        self.imp().animation_kind.get()
-    }
 
     /// Builder-style method to configure the scale at the dip of
     /// the three-phase zoom. Defaults to `0.8`; `1.0` means no zoom.
@@ -368,17 +313,7 @@ impl RotationWidget {
         self
     }
 
-    /// Sets the scale at the dip of the three-phase zoom - how far
-    /// the child shrinks mid-animation (`1.0` = no zoom, `0.5` =
-    /// half size). Defaults to `0.8`.
-    pub fn set_animation_zoom(&self, zoom: ScaleFactor) {
-        self.set_property_pspec(property_name::ANIMATION_ZOOM, zoom.as_f64());
-    }
 
-    /// The scale at the dip of the three-phase zoom.
-    pub fn animation_zoom(&self) -> ScaleFactor {
-        self.imp().animation_zoom.get()
-    }
 
     pub fn set_rotation_with_animation(&self, new_rotation: RotationRad) {
         let imp = self.imp();

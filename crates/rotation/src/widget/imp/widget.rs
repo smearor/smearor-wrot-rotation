@@ -1,22 +1,17 @@
 use crate::widget::layout::RotatedLayout;
-use crate::widget::property_name as prop;
 use crate::widget::widget::RotationWidget;
 use glib::ControlFlow;
 use glib::ParamSpec;
-use glib::ParamSpecBoolean;
-use glib::ParamSpecBuilderExt;
-use glib::ParamSpecDouble;
-use glib::ParamSpecEnum;
-use glib::ParamSpecUInt64;
+use glib::Properties;
 use glib::Value;
 use glib::object::Cast;
 use glib::object::ObjectExt;
+use glib::subclass::object::DerivedObjectProperties;
 use glib::subclass::prelude::ObjectImpl;
 use glib::subclass::prelude::ObjectImplExt;
 use glib::subclass::prelude::ObjectSubclass;
 use glib::subclass::prelude::ObjectSubclassExt;
 use glib::subclass::prelude::ObjectSubclassIsExt;
-use glib::value::ToValue;
 use gtk4::EventController;
 use gtk4::GestureRotate;
 use gtk4::PropagationPhase;
@@ -37,7 +32,6 @@ use smearor_commons_animation::RotationZoomAnimation;
 use smearor_commons_animation::Span;
 use smearor_commons_animation::ThreePhaseSpan;
 use smearor_commons_animation::drive;
-use smearor_commons_contract::PspecName;
 use smearor_commons_geometry::Fraction;
 use smearor_commons_geometry::Pixels;
 use smearor_commons_geometry::Position;
@@ -49,28 +43,120 @@ use smearor_rotation_model::AnimationKind;
 use std::cell::Cell;
 use std::cell::RefCell;
 use std::rc::Rc;
-use std::sync::LazyLock;
 use std::time::Duration;
 use tracing::debug;
 use tracing::error;
-use tracing::warn;
 
-#[derive(Default)]
+/// Implementation details of [`RotationWidget`].
+///
+/// All specs carry `EXPLICIT_NOTIFY`: the `Self::set_*` setter
+/// overrides compare old and new value and only emit `notify` on
+/// actual changes, so `PropertiesChanged` subscribers (e.g. the
+/// D-Bus service) see real changes only.
+#[derive(Debug, Default, Properties)]
+#[properties(wrapper_type = RotationWidget)]
 pub struct RotationWidgetImpl {
+    /// The wrapped child, rendered rotated.
     pub child: RefCell<Option<gtk4::Widget>>,
+    /// The animation applied by `set_rotation_with_animation`.
+    #[property(get, set = Self::set_animation_kind, explicit_notify, builder(AnimationKind::default()))]
     pub animation_kind: Cell<AnimationKind>,
+    /// The scale at the dip of the three-phase zoom (`1.0` = no zoom).
+    #[property(get, set = Self::set_animation_zoom, default = 0.8, explicit_notify)]
     pub animation_zoom: Cell<ScaleFactor>,
+    /// The animation duration in milliseconds.
+    #[property(get, set = Self::set_animation_speed_ms, name = "animation-speed-ms", explicit_notify)]
     pub animation_speed: Cell<u64>,
+    /// Whether `set_rotation_with_animation` animates transitions.
+    #[property(get, set = Self::set_animations_enabled, explicit_notify)]
     pub animations_enabled: Cell<bool>,
+    /// The spring overshoot amount applied by animated transitions.
+    #[property(get, set = Self::set_animation_overshoot, default = EasingFunction::DEFAULT_OVERSHOOT, explicit_notify)]
     pub animation_overshoot: Cell<f64>,
     /// Whether rotation via gesture is active. Defaults to `true`.
+    #[property(get, set = Self::set_gesture_rotation_enabled, default = true, explicit_notify)]
     pub gesture_rotation_enabled: Cell<bool>,
     /// Whether `size_allocate` clamps the native surface's input region to the
     /// rotated rect. Defaults to `true` (layer-shell consumers); nested widgets
     /// must opt out - the clamp is surface-global.
+    #[property(get, set = Self::set_input_region_enabled, default = true, explicit_notify)]
     pub input_region_enabled: Cell<bool>,
     /// Reference to the rotate gesture controller for propagation phase toggling.
     pub rotate_gesture: RefCell<Option<gtk4::GestureRotate>>,
+}
+
+impl RotationWidgetImpl {
+    /// Stores `enabled`; `notify` fires only on real changes.
+    fn set_animations_enabled(&self, enabled: bool) {
+        if self.animations_enabled.replace(enabled) != enabled {
+            self.obj().notify_animations_enabled();
+        }
+    }
+
+    /// Stores the animation duration; `notify` fires only on real
+    /// changes.
+    fn set_animation_speed_ms(&self, speed_ms: u64) {
+        if self.animation_speed.replace(speed_ms) != speed_ms {
+            self.obj().notify_animation_speed_ms();
+        }
+    }
+
+    /// Stores the overshoot amount; `notify` fires only on real
+    /// changes.
+    fn set_animation_overshoot(&self, overshoot: f64) {
+        if self.animation_overshoot.replace(overshoot) != overshoot {
+            self.obj().notify_animation_overshoot();
+        }
+    }
+
+    /// Stores the zoom dip scale; `notify` fires only on real
+    /// changes.
+    fn set_animation_zoom(&self, zoom: ScaleFactor) {
+        if self.animation_zoom.replace(zoom) != zoom {
+            self.obj().notify_animation_zoom();
+        }
+    }
+
+    /// Stores the animation kind; `notify` fires only on real
+    /// changes.
+    fn set_animation_kind(&self, kind: AnimationKind) {
+        if self.animation_kind.replace(kind) != kind {
+            self.obj().notify_animation_kind();
+        }
+    }
+
+    /// Stores the gesture flag and mirrors it into the gesture
+    /// controller's propagation phase; `notify` fires only on real
+    /// changes.
+    fn set_gesture_rotation_enabled(&self, enabled: bool) {
+        if self.gesture_rotation_enabled.replace(enabled) != enabled {
+            let phase = if enabled {
+                PropagationPhase::Capture
+            } else {
+                PropagationPhase::None
+            };
+            if let Some(ref gesture) = *self.rotate_gesture.borrow() {
+                gesture.set_propagation_phase(phase);
+            }
+            self.obj().notify_gesture_rotation_enabled();
+        }
+    }
+
+    /// Stores the input-region flag; disabling restores the surface's
+    /// full input region immediately (the clamp is surface-global).
+    /// `notify` fires only on real changes.
+    fn set_input_region_enabled(&self, enabled: bool) {
+        if self.input_region_enabled.replace(enabled) != enabled {
+            let widget = self.obj();
+            if !enabled
+                && let Some(surface) = widget.native().and_then(|n| n.surface())
+            {
+                surface.set_input_region(None);
+            }
+            widget.queue_allocate();
+            self.obj().notify_input_region_enabled();
+        }
+    }
 }
 
 #[glib::object_subclass]
@@ -85,106 +171,20 @@ impl ObjectSubclass for RotationWidgetImpl {
 }
 
 impl ObjectImpl for RotationWidgetImpl {
-    /// The widget's configuration is stored in `Cell` fields that do not
-    /// implement `glib::property::Property`, so the properties are
-    /// registered manually and mapped onto the cells. All specs carry
-    /// `EXPLICIT_NOTIFY`: `set_property` compares old and new value and
-    /// only emits `notify` on actual changes, so `PropertiesChanged`
-    /// subscribers (e.g. the D-Bus service) see real changes only.
     fn properties() -> &'static [ParamSpec] {
-        static PROPERTIES: LazyLock<Vec<ParamSpec>> = LazyLock::new(|| {
-            vec![
-                ParamSpecBoolean::builder(prop::ANIMATIONS_ENABLED.as_str()).explicit_notify().build(),
-                ParamSpecUInt64::builder(prop::ANIMATION_SPEED_MS.as_str()).explicit_notify().build(),
-                ParamSpecDouble::builder(prop::ANIMATION_OVERSHOOT.as_str())
-                    .default_value(EasingFunction::DEFAULT_OVERSHOOT)
-                    .explicit_notify()
-                    .build(),
-                ParamSpecDouble::builder(prop::ANIMATION_ZOOM.as_str())
-                    .default_value(0.8)
-                    .explicit_notify()
-                    .build(),
-                ParamSpecEnum::builder_with_default(prop::ANIMATION_KIND.as_str(), AnimationKind::default())
-                    .explicit_notify()
-                    .build(),
-                ParamSpecBoolean::builder(prop::GESTURE_ROTATION_ENABLED.as_str())
-                    .default_value(true)
-                    .explicit_notify()
-                    .build(),
-                ParamSpecBoolean::builder(prop::INPUT_REGION_ENABLED.as_str())
-                    .default_value(true)
-                    .explicit_notify()
-                    .build(),
-            ]
-        });
-        PROPERTIES.as_slice()
+        Self::derived_properties()
     }
 
-    fn property(&self, _id: usize, pspec: &ParamSpec) -> Value {
-        match PspecName::try_new(pspec.name()) {
-            Ok(prop::ANIMATIONS_ENABLED) => self.animations_enabled.get().to_value(),
-            Ok(prop::ANIMATION_SPEED_MS) => self.animation_speed.get().to_value(),
-            Ok(prop::ANIMATION_OVERSHOOT) => self.animation_overshoot.get().to_value(),
-            Ok(prop::ANIMATION_ZOOM) => self.animation_zoom.get().as_f64().to_value(),
-            Ok(prop::ANIMATION_KIND) => self.animation_kind.get().to_value(),
-            Ok(prop::GESTURE_ROTATION_ENABLED) => self.gesture_rotation_enabled.get().to_value(),
-            Ok(prop::INPUT_REGION_ENABLED) => self.input_region_enabled.get().to_value(),
-            _ => {
-                warn!(name = pspec.name(), "unknown RotationWidget property");
-                pspec.default_value().to_owned()
-            }
-        }
+    fn property(&self, id: usize, pspec: &ParamSpec) -> Value {
+        self.derived_property(id, pspec)
     }
 
-    /// Applies a property write: the cell is updated only when the value
-    /// actually changed, side effects run, then `notify` is emitted via
-    /// `notify_by_pspec` (the specs carry `EXPLICIT_NOTIFY`).
-    fn set_property(&self, _id: usize, value: &Value, pspec: &ParamSpec) {
-        let changed = match PspecName::try_new(pspec.name()) {
-            Ok(prop::ANIMATIONS_ENABLED) => value.get::<bool>().map(|v| self.animations_enabled.replace(v) != v).unwrap_or_default(),
-            Ok(prop::ANIMATION_SPEED_MS) => value.get::<u64>().map(|v| self.animation_speed.replace(v) != v).unwrap_or_default(),
-            Ok(prop::ANIMATION_OVERSHOOT) => value.get::<f64>().map(|v| self.animation_overshoot.replace(v) != v).unwrap_or_default(),
-            Ok(prop::ANIMATION_ZOOM) => value
-                .get::<f64>()
-                .map(|v| self.animation_zoom.replace(ScaleFactor::new(v)) != ScaleFactor::new(v))
-                .unwrap_or_default(),
-            Ok(prop::ANIMATION_KIND) => value.get::<AnimationKind>().map(|v| self.animation_kind.replace(v) != v).unwrap_or_default(),
-            Ok(prop::GESTURE_ROTATION_ENABLED) => value.get::<bool>().map(|v| self.gesture_rotation_enabled.replace(v) != v).unwrap_or_default(),
-            Ok(prop::INPUT_REGION_ENABLED) => value.get::<bool>().map(|v| self.input_region_enabled.replace(v) != v).unwrap_or_default(),
-            _ => {
-                warn!(name = pspec.name(), "unknown RotationWidget property");
-                false
-            }
-        };
-        if !changed {
-            return;
-        }
-        match PspecName::try_new(pspec.name()) {
-            // The gesture controller's propagation phase mirrors the flag.
-            Ok(prop::GESTURE_ROTATION_ENABLED) => {
-                let phase = if self.gesture_rotation_enabled.get() {
-                    PropagationPhase::Capture
-                } else {
-                    PropagationPhase::None
-                };
-                if let Some(ref gesture) = *self.rotate_gesture.borrow() {
-                    gesture.set_propagation_phase(phase);
-                }
-            }
-            // The clamp is surface-global; disabling it restores the
-            // surface's full input region immediately.
-            Ok(prop::INPUT_REGION_ENABLED) => {
-                let widget = self.obj();
-                if !self.input_region_enabled.get()
-                    && let Some(surface) = widget.native().and_then(|n| n.surface())
-                {
-                    surface.set_input_region(None);
-                }
-                widget.queue_allocate();
-            }
-            _ => {}
-        }
-        self.obj().notify_by_pspec(pspec);
+    /// Property writes go through the `Self::set_*` overrides, which
+    /// update the cell only on actual changes and emit `notify` via
+    /// the generated `notify_*` methods (the specs carry
+    /// `EXPLICIT_NOTIFY`).
+    fn set_property(&self, id: usize, value: &Value, pspec: &ParamSpec) {
+        self.derived_set_property(id, value, pspec);
     }
 
     fn constructed(&self) {

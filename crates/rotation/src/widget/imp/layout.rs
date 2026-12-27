@@ -1,20 +1,17 @@
 use crate::widget::layout::RotatedLayout;
-use crate::widget::property_name as prop;
 use glib::ParamSpec;
-use glib::ParamSpecBoolean;
-use glib::ParamSpecDouble;
-use glib::ParamSpecEnum;
+use glib::Properties;
 use glib::Value;
-use glib::subclass::object::ObjectImpl;
+use glib::prelude::*;
+use glib::subclass::object::DerivedObjectProperties;
+use glib::subclass::prelude::ObjectImpl;
 use glib::subclass::prelude::ObjectSubclass;
-use glib::value::ToValue;
 use gtk4::LayoutManager;
 use gtk4::Orientation;
 use gtk4::Widget;
 use gtk4::gsk::Transform;
 use gtk4::prelude::WidgetExt;
 use gtk4::subclass::layout_manager::LayoutManagerImpl;
-use smearor_commons_contract::PspecName;
 use smearor_commons_geometry::AspectRatio;
 use smearor_commons_geometry::CenteredTransform;
 use smearor_commons_geometry::RotationRad;
@@ -23,27 +20,31 @@ use smearor_commons_geometry::Size;
 use smearor_commons_geometry::WidgetSizeExt;
 use smearor_rotation_model::FillStrategy;
 use std::cell::Cell;
-use std::sync::LazyLock;
 use tracing::debug;
 use tracing::trace;
-use tracing::warn;
 
+/// Implementation details of [`RotatedLayout`].
+#[derive(Debug, Properties)]
+#[properties(wrapper_type = RotatedLayout)]
 pub struct RotatedLayoutImpl {
     /// The rotation currently applied to the child, around the widget's
     /// center. Backs the `rotation` property; `set_rotation` writes it
     /// directly, `set_rotation_with_animation` drives it frame by frame,
     /// so it tracks the animated value rather than the snap target.
+    #[property(get, set)]
     pub rotation: Cell<RotationRad>,
     /// The scale factor currently applied to the child. `1.0` in steady
     /// state; the rotation-zoom animation dips it mid-transition so the
     /// child's rotated bounds stay inside the viewport. Backs the
     /// `scale` property.
+    #[property(get, set)]
     pub scale: Cell<ScaleFactor>,
     /// When `true`, the child is allocated its measured natural size.
     /// When `false`, it is resized to the largest rectangle with its
     /// natural aspect ratio whose rotated bounding box fits inside the
     /// allocation (`unrotated_fit` - a one-sided condition that is never
     /// singular).
+    #[property(get, set)]
     pub natural_child_size: Cell<bool>,
     /// When `true` (default), `measure` requests the rotated bounding
     /// box, so the allocation always contains the rotated child and the
@@ -53,15 +54,18 @@ pub struct RotatedLayoutImpl {
     /// `natural_child_size` to keep the child at its natural size, or
     /// leave it disabled to shrink the child via `unrotated_fit` so it
     /// still fits rotated inside the fixed viewport.
+    #[property(get, set)]
     pub measure_rotated_bounds: Cell<bool>,
     /// When `true`, the child is stretched to fill the whole allocation:
     /// it is allocated the size whose rotated bounding box exactly equals
     /// the allocation (`unrotated_bounds`). Takes precedence over
     /// `natural_child_size`. Where the exact solve is infeasible the
     /// `fill_strategy` fallback resolves the allocation.
+    #[property(get, set)]
     pub fill: Cell<bool>,
     /// How `fill` resolves rotation angles where the exact
     /// `unrotated_bounds` solve is infeasible - see [`FillStrategy`].
+    #[property(get, set, builder(FillStrategy::default()))]
     pub fill_strategy: Cell<FillStrategy>,
 }
 
@@ -86,74 +90,18 @@ impl ObjectSubclass for RotatedLayoutImpl {
 }
 
 impl ObjectImpl for RotatedLayoutImpl {
-    /// The layout's state is stored in `Cell` newtypes that do not
-    /// implement `glib::property::Property`, so the properties are
-    /// registered manually as plain `f64`/`bool` values mapped onto the
-    /// cells. Registered properties are required for `notify::rotation`
-    /// to reach consumers (e.g. the floating board's re-centering).
+    /// Registered properties are required for `notify::rotation` to
+    /// reach consumers (e.g. the floating board's re-centering).
     fn properties() -> &'static [ParamSpec] {
-        static PROPERTIES: LazyLock<Vec<ParamSpec>> = LazyLock::new(|| {
-            vec![
-                ParamSpecDouble::builder(prop::ROTATION.as_str()).build(),
-                ParamSpecDouble::builder(prop::SCALE.as_str()).build(),
-                ParamSpecBoolean::builder(prop::NATURAL_CHILD_SIZE.as_str()).build(),
-                ParamSpecBoolean::builder(prop::MEASURE_ROTATED_BOUNDS.as_str()).build(),
-                ParamSpecBoolean::builder(prop::FILL.as_str()).build(),
-                ParamSpecEnum::builder::<FillStrategy>(prop::FILL_STRATEGY.as_str()).build(),
-            ]
-        });
-        PROPERTIES.as_slice()
+        Self::derived_properties()
     }
 
-    fn property(&self, _id: usize, pspec: &ParamSpec) -> Value {
-        match PspecName::try_new(pspec.name()) {
-            Ok(prop::ROTATION) => self.rotation.get().as_f64().to_value(),
-            Ok(prop::SCALE) => self.scale.get().as_f64().to_value(),
-            Ok(prop::NATURAL_CHILD_SIZE) => self.natural_child_size.get().to_value(),
-            Ok(prop::MEASURE_ROTATED_BOUNDS) => self.measure_rotated_bounds.get().to_value(),
-            Ok(prop::FILL) => self.fill.get().to_value(),
-            Ok(prop::FILL_STRATEGY) => self.fill_strategy.get().to_value(),
-            _ => {
-                warn!(name = pspec.name(), "unknown RotatedLayout property");
-                pspec.default_value().to_owned()
-            }
-        }
+    fn set_property(&self, id: usize, value: &Value, pspec: &ParamSpec) {
+        self.derived_set_property(id, value, pspec);
     }
 
-    fn set_property(&self, _id: usize, value: &Value, pspec: &ParamSpec) {
-        match PspecName::try_new(pspec.name()) {
-            Ok(prop::ROTATION) => {
-                if let Ok(rotation) = value.get::<f64>() {
-                    self.rotation.set(RotationRad::new(rotation));
-                }
-            }
-            Ok(prop::SCALE) => {
-                if let Ok(scale) = value.get::<f64>() {
-                    self.scale.set(ScaleFactor::new(scale));
-                }
-            }
-            Ok(prop::NATURAL_CHILD_SIZE) => {
-                if let Ok(enabled) = value.get::<bool>() {
-                    self.natural_child_size.set(enabled);
-                }
-            }
-            Ok(prop::MEASURE_ROTATED_BOUNDS) => {
-                if let Ok(enabled) = value.get::<bool>() {
-                    self.measure_rotated_bounds.set(enabled);
-                }
-            }
-            Ok(prop::FILL) => {
-                if let Ok(enabled) = value.get::<bool>() {
-                    self.fill.set(enabled);
-                }
-            }
-            Ok(prop::FILL_STRATEGY) => {
-                if let Ok(strategy) = value.get::<FillStrategy>() {
-                    self.fill_strategy.set(strategy);
-                }
-            }
-            _ => warn!(name = pspec.name(), "unknown RotatedLayout property"),
-        }
+    fn property(&self, id: usize, pspec: &ParamSpec) -> Value {
+        self.derived_property(id, pspec)
     }
 }
 
