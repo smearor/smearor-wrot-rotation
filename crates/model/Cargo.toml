@@ -14,6 +14,8 @@ readme = "../../README.md"
 # schema / transport
 async-graphql = ["dep:async-graphql"]
 schemars = ["dep:schemars", "smearor-commons-geometry/schemars", "smearor-commons-timing/schemars"]
+zbus = ["dep:zbus", "dep:smearor-commons-dbus", "smearor-commons-contract/zbus", "smearor-commons-geometry/zbus", "smearor-commons-timing/zbus"]
+
 # ui / backend
 glib = ["dep:glib"]
 
@@ -22,6 +24,9 @@ async-graphql = { workspace = true, optional = true }
 glib = { workspace = true, optional = true }
 schemars = { workspace = true, optional = true }
 serde.workspace = true
+zbus = { workspace = true, optional = true }
+smearor-commons-contract = { git = "https://github.com/smearor/smearor-commons.git" }
+smearor-commons-dbus = { git = "https://github.com/smearor/smearor-commons.git", optional = true }
 smearor-commons-geometry = { git = "https://github.com/smearor/smearor-commons.git" }
 smearor-commons-timing = { git = "https://github.com/smearor/smearor-commons.git" }
 thiserror.workspace = true

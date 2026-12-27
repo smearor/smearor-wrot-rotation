@@ -4,6 +4,10 @@ use crate::InvalidRotationProperty;
 use crate::property;
 use serde::Deserialize;
 use serde::Serialize;
+use smearor_commons_contract::DBusProperty;
+use smearor_commons_contract::DBusPropertyName;
+#[cfg(feature = "zbus")]
+use smearor_commons_contract::DBusVariantProperty;
 use smearor_commons_geometry::Factor;
 use smearor_commons_geometry::ScaleFactor;
 use smearor_commons_timing::Milliseconds;
@@ -51,9 +55,11 @@ pub enum RotationProperty {
     InputRegion(bool),
 }
 
-impl RotationProperty {
+impl DBusProperty for RotationProperty {
+    type Error = InvalidRotationProperty;
+
     /// The property's D-Bus name on `io.smearor.Rotation1`.
-    pub fn dbus_name(&self) -> &'static str {
+    fn dbus_name(&self) -> DBusPropertyName<'static> {
         match self {
             Self::Rotation(_) => property::ROTATION,
             Self::Fill(_) => property::FILL,
@@ -74,12 +80,12 @@ impl RotationProperty {
     /// inverse of [`Self::dbus_name`] + [`Display`]. Booleans accept
     /// `true`/`false`, `1`/`0`, `on`/`off` (case-insensitive) - the same
     /// spellings `IO_SMEAROR_ROTATION_*` consumers accept.
-    pub fn from_wire(property_name: &str, value: &str) -> Result<Self, InvalidRotationProperty> {
-        let invalid = |name: &'static str| InvalidRotationProperty::InvalidValue {
+    fn from_wire(property_name: &DBusPropertyName<'_>, value: &str) -> Result<Self, Self::Error> {
+        let invalid = |name: DBusPropertyName<'static>| InvalidRotationProperty::InvalidValue {
             property: name,
             value: value.to_string(),
         };
-        match property_name {
+        match *property_name {
             property::ROTATION => value.parse::<f64>().map(Self::Rotation).map_err(|_| invalid(property::ROTATION)),
             property::FILL => parse_flag(value).map(Self::Fill).ok_or_else(|| invalid(property::FILL)),
             property::FILL_STRATEGY => FillStrategy::from_str(value)
@@ -109,7 +115,7 @@ impl RotationProperty {
                 .map(Self::AnimationKind)
                 .map_err(|_| invalid(property::ANIMATION_KIND)),
             property::INPUT_REGION => parse_flag(value).map(Self::InputRegion).ok_or_else(|| invalid(property::INPUT_REGION)),
-            _ => Err(InvalidRotationProperty::UnknownName(property_name.to_string())),
+            _ => Err(InvalidRotationProperty::UnknownName(property_name.as_str().to_string())),
         }
     }
 }
@@ -132,6 +138,33 @@ impl Display for RotationProperty {
             Self::AnimationZoom(factor) => factor.fmt(f),
             Self::AnimationKind(kind) => kind.fmt(f),
         }
+    }
+}
+
+#[cfg(feature = "zbus")]
+#[cfg(feature = "zbus")]
+impl DBusVariantProperty for RotationProperty {
+    /// Decodes a `GetAll`/`PropertiesChanged` `(name, value)` pair
+    /// into the typed variant - the `OwnedVariant` counterpart of
+    /// [`Self::from_wire`]; unknown names and undecodable values yield
+    /// `None`.
+    fn from_variant(name: &DBusPropertyName<'_>, value: &zbus::OwnedVariant) -> Option<Self> {
+        use smearor_commons_dbus::VariantExt;
+        Some(match *name {
+            property::ROTATION => Self::Rotation(value.float()?),
+            property::FILL => Self::Fill(value.flag()?),
+            property::FILL_STRATEGY => Self::FillStrategy(value.parsed()?),
+            property::NATURAL_CHILD_SIZE => Self::NaturalChildSize(value.flag()?),
+            property::MEASURE_ROTATED_BOUNDS => Self::MeasureRotatedBounds(value.flag()?),
+            property::GESTURE_ROTATION => Self::GestureRotation(value.flag()?),
+            property::ANIMATIONS => Self::Animations(value.flag()?),
+            property::ANIMATION_SPEED_MS => Self::AnimationSpeedMs(Milliseconds::try_from(value).ok()?),
+            property::ANIMATION_OVERSHOOT => Self::AnimationOvershoot(Factor::try_from(value).ok()?),
+            property::ANIMATION_ZOOM => Self::AnimationZoom(ScaleFactor::try_from(value).ok()?),
+            property::ANIMATION_KIND => Self::AnimationKind(value.parsed()?),
+            property::INPUT_REGION => Self::InputRegion(value.flag()?),
+            _ => return None,
+        })
     }
 }
 
@@ -166,7 +199,7 @@ mod tests {
             RotationProperty::AnimationKind(AnimationKind::Rotation),
             RotationProperty::InputRegion(true),
         ] {
-            let parsed = RotationProperty::from_wire(property.dbus_name(), &property.to_string()).expect("parses");
+            let parsed = RotationProperty::from_wire(&property.dbus_name(), &property.to_string()).expect("parses");
             assert_eq!(parsed, property);
         }
     }
@@ -175,13 +208,13 @@ mod tests {
     #[test]
     fn test_from_wire_rejects() {
         assert_eq!(
-            RotationProperty::from_wire("NoSuchProperty", "x"),
+            RotationProperty::from_wire(&DBusPropertyName::new("NoSuchProperty"), "x"),
             Err(InvalidRotationProperty::UnknownName("NoSuchProperty".to_string()))
         );
         assert_eq!(
-            RotationProperty::from_wire("Rotation", "sideways"),
+            RotationProperty::from_wire(&property::ROTATION, "sideways"),
             Err(InvalidRotationProperty::InvalidValue {
-                property: "Rotation",
+                property: property::ROTATION,
                 value: "sideways".to_string()
             })
         );

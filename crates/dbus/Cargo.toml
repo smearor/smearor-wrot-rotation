@@ -12,7 +12,9 @@ homepage.workspace = true
 [dependencies]
 glib.workspace = true
 gtk4.workspace = true
-smearor-commons-geometry.workspace = true
+smearor-commons-geometry = { workspace = true, features = ["glib"] }
+smearor-commons-contract = { workspace = true, features = ["glib"] }
+smearor-commons-daemon = { workspace = true, features = ["glib"] }
 smearor-rotation-model.workspace = true
 smearor-wrot-rotation.workspace = true
 tracing.workspace = true

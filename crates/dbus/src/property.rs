@@ -1,6 +1,12 @@
+use crate::names::INTERFACE_NAME;
+use crate::names::OBJECT_PATH;
+use crate::names::SIGNAL_ROTATION_CHANGED;
 use crate::unknown_property::UnknownProperty;
 use glib::Variant;
 use glib::prelude::*;
+use smearor_commons_contract::DBusPropertyName;
+use smearor_commons_daemon::glib_forward::ChangedProperties;
+use smearor_commons_daemon::glib_forward::GlibContract;
 use smearor_commons_geometry::Degrees;
 use smearor_commons_geometry::ScaleFactor;
 use smearor_rotation_model::AnimationKind;
@@ -68,7 +74,7 @@ impl RotationProperty {
     ];
 
     /// The D-Bus property name declared in the interface XML.
-    pub(crate) fn dbus_name(&self) -> &'static str {
+    pub(crate) fn dbus_name(&self) -> DBusPropertyName<'static> {
         match self {
             Self::Rotation => property::ROTATION,
             Self::Fill => property::FILL,
@@ -167,7 +173,7 @@ impl RotationProperty {
     /// Current value as a D-Bus variant, read from `widget`.
     pub(crate) fn variant(&self, widget: &RotationWidget) -> Variant {
         match self {
-            Self::Rotation => widget.rotation().degrees().as_f64().to_variant(),
+            Self::Rotation => widget.rotation().degrees().to_variant(),
             Self::Fill => widget.fill_enabled().to_variant(),
             Self::FillStrategy => widget.fill_strategy().to_string().to_variant(),
             Self::NaturalChildSize => widget.natural_child_size_enabled().to_variant(),
@@ -176,7 +182,7 @@ impl RotationProperty {
             Self::Animations => widget.animations_enabled().to_variant(),
             Self::AnimationSpeedMs => widget.animation_speed().to_variant(),
             Self::AnimationOvershoot => widget.animation_overshoot().to_variant(),
-            Self::AnimationZoom => widget.animation_zoom().as_f64().to_variant(),
+            Self::AnimationZoom => widget.animation_zoom().to_variant(),
             Self::AnimationKind => widget.animation_kind().to_string().to_variant(),
             Self::InputRegion => widget.input_region_enabled().to_variant(),
         }
@@ -187,8 +193,8 @@ impl RotationProperty {
     /// an unknown enum name (gio reports `InvalidArgs` to the caller).
     pub(crate) fn set(&self, widget: &RotationWidget, value: &Variant) -> bool {
         match self {
-            Self::Rotation => value.get::<f64>().is_some_and(|degrees| {
-                widget.set_rotation_with_animation(SmearorRotation::new(Degrees::new(degrees)).into());
+            Self::Rotation => value.get::<Degrees>().is_some_and(|degrees| {
+                widget.set_rotation_with_animation(SmearorRotation::new(degrees).into());
                 true
             }),
             Self::Fill => value.get::<bool>().is_some_and(|v| {
@@ -226,8 +232,8 @@ impl RotationProperty {
                 widget.set_animation_overshoot(v);
                 true
             }),
-            Self::AnimationZoom => value.get::<f64>().is_some_and(|v| {
-                widget.set_animation_zoom(ScaleFactor::new(v));
+            Self::AnimationZoom => value.get::<ScaleFactor>().is_some_and(|zoom| {
+                widget.set_animation_zoom(zoom);
                 true
             }),
             Self::AnimationKind => value.get::<String>().is_some_and(|v| {
@@ -251,6 +257,34 @@ fn parse_env_bool(raw: &str) -> Option<bool> {
         "true" | "1" | "on" => Some(true),
         "false" | "0" | "off" => Some(false),
         _ => None,
+    }
+}
+
+impl GlibContract<RotationWidget> for RotationProperty {
+    const INTERFACE_NAME: &'static str = INTERFACE_NAME;
+    const OBJECT_PATH: &'static str = OBJECT_PATH;
+
+    fn dbus_name(&self) -> DBusPropertyName<'static> {
+        self.dbus_name()
+    }
+
+    fn variant(&self, source: &RotationWidget) -> Variant {
+        self.variant(source)
+    }
+
+    fn from_pspec_name(name: &str) -> Option<Self> {
+        Self::from_pspec_name(name)
+    }
+
+    /// `RotationChanged` carries the settled degrees whenever
+    /// `Rotation` is among the window's changes.
+    fn extra_signals(changed: &ChangedProperties) -> Vec<(DBusPropertyName<'static>, Variant)> {
+        changed
+            .get(property::ROTATION)
+            .and_then(|variant| variant.get::<f64>())
+            .map(|rotation| (DBusPropertyName::new(SIGNAL_ROTATION_CHANGED), (rotation,).to_variant()))
+            .into_iter()
+            .collect()
     }
 }
 

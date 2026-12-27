@@ -123,6 +123,7 @@ impl RotationConfig {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use smearor_commons_contract::DBusProperty;
 
     /// An empty group emits no environment variables.
     #[test]
@@ -173,7 +174,7 @@ mod tests {
     #[test]
     fn test_apply() {
         let mut config = RotationConfig::default();
-        config.apply(RotationProperty::from_wire("Rotation", "180").expect("parses"));
+        config.apply(RotationProperty::from_wire(&crate::property::ROTATION, "180").expect("parses"));
         assert_eq!(config.rotation, Some(Rotation::from_degrees(180.0)));
         config.apply(RotationProperty::FillStrategy(FillStrategy::Clamp));
         assert_eq!(config.fill_strategy, Some(FillStrategy::Clamp));

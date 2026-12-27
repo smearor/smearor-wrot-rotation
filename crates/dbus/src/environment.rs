@@ -63,7 +63,7 @@ impl EnvironmentOverrides {
         for (property, raw) in &self.values {
             let Some(variant) = property.parse_env(raw) else {
                 warn!(
-                    property = property.dbus_name(),
+                    property = property.dbus_name().as_str(),
                     value = raw,
                     env = property.env_name(),
                     "ignoring unparsable rotation env override"

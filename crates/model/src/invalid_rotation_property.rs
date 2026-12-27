@@ -1,3 +1,5 @@
+use smearor_commons_contract::DBusPropertyName;
+
 /// The failure modes of parsing a `io.smearor.Rotation1`
 /// `property`/`value` pair - either the interface has no property of
 /// that name, or the value does not match the property's type.
@@ -10,7 +12,7 @@ pub enum InvalidRotationProperty {
     #[error("invalid value '{value}' for io.smearor.Rotation1.{property}")]
     InvalidValue {
         /// The rejected property's D-Bus name.
-        property: &'static str,
+        property: DBusPropertyName<'static>,
         /// The rejected value.
         value: String,
     },

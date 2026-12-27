@@ -1,7 +1,5 @@
-use crate::forwarding::SignalForwarding;
 use crate::method::RotationMethod;
 use crate::names::ENV_ROTATION;
-use crate::names::ERROR_UNKNOWN_METHOD;
 use crate::names::INTERFACE_NAME;
 use crate::names::INTERFACE_XML;
 use crate::names::OBJECT_PATH;
@@ -12,6 +10,9 @@ use gtk4::gio::DBusConnection;
 use gtk4::gio::DBusNodeInfo;
 use gtk4::gio::RegistrationId;
 use gtk4::gio::prelude::ApplicationExt;
+use gtk4::prelude::WidgetExt;
+use smearor_commons_contract::well_known::ERROR_UNKNOWN_METHOD;
+use smearor_commons_daemon::glib_forward::SignalForwarding;
 use smearor_commons_geometry::Degrees;
 use smearor_wrot_rotation::RotationWidget;
 use smearor_wrot_rotation::SmearorRotation;
@@ -32,7 +33,7 @@ pub struct RotationService {
     /// `Drop` can take it without moving out of `&mut self`.
     registration_id: Option<RegistrationId>,
     /// Debounced `RotationChanged`/`PropertiesChanged` forwarding.
-    forwarding: SignalForwarding,
+    forwarding: SignalForwarding<RotationWidget, RotationProperty>,
 }
 
 impl RotationService {
@@ -76,7 +77,12 @@ impl RotationService {
         match registration_id {
             Ok(registration_id) => {
                 info!(%OBJECT_PATH, %INTERFACE_NAME, "rotation service: D-Bus interface registered");
-                let forwarding = SignalForwarding::new(connection, widget);
+                let mut forwarding = SignalForwarding::new(connection, widget);
+                match widget.layout_manager() {
+                    Some(layout) => forwarding.watch(&layout, |_| true),
+                    None => warn!("rotation service: no layout manager, rotation signals disabled"),
+                }
+                forwarding.watch(widget, RotationProperty::is_widget_property);
                 Some(Self {
                     connection: connection.clone(),
                     registration_id: Some(registration_id),

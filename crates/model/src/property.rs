@@ -5,38 +5,40 @@
 //! (process manager, `gdbus`) address them by these literals. Sharing
 //! the names prevents drift between server and clients.
 
+use smearor_commons_contract::DBusPropertyName;
+
 /// `Rotation` (d) - view orientation in degrees.
-pub const ROTATION: &str = "Rotation";
+pub const ROTATION: DBusPropertyName<'static> = DBusPropertyName::new("Rotation");
 
 /// `Fill` (b) - grow the child to fill the rotated allocation.
-pub const FILL: &str = "Fill";
+pub const FILL: DBusPropertyName<'static> = DBusPropertyName::new("Fill");
 
 /// `FillStrategy` (s) - [`crate::FillStrategy`]'s `Display` form.
-pub const FILL_STRATEGY: &str = "FillStrategy";
+pub const FILL_STRATEGY: DBusPropertyName<'static> = DBusPropertyName::new("FillStrategy");
 
 /// `NaturalChildSize` (b) - measure the child at its natural size.
-pub const NATURAL_CHILD_SIZE: &str = "NaturalChildSize";
+pub const NATURAL_CHILD_SIZE: DBusPropertyName<'static> = DBusPropertyName::new("NaturalChildSize");
 
 /// `MeasureRotatedBounds` (b) - report rotated bounds to the layout.
-pub const MEASURE_ROTATED_BOUNDS: &str = "MeasureRotatedBounds";
+pub const MEASURE_ROTATED_BOUNDS: DBusPropertyName<'static> = DBusPropertyName::new("MeasureRotatedBounds");
 
 /// `GestureRotation` (b) - enable touch rotation gestures.
-pub const GESTURE_ROTATION: &str = "GestureRotation";
+pub const GESTURE_ROTATION: DBusPropertyName<'static> = DBusPropertyName::new("GestureRotation");
 
 /// `Animations` (b) - animate rotation transitions.
-pub const ANIMATIONS: &str = "Animations";
+pub const ANIMATIONS: DBusPropertyName<'static> = DBusPropertyName::new("Animations");
 
 /// `AnimationSpeedMs` (t) - transition duration in milliseconds.
-pub const ANIMATION_SPEED_MS: &str = "AnimationSpeedMs";
+pub const ANIMATION_SPEED_MS: DBusPropertyName<'static> = DBusPropertyName::new("AnimationSpeedMs");
 
 /// `AnimationOvershoot` (d) - overshoot factor of the rotation spring.
-pub const ANIMATION_OVERSHOOT: &str = "AnimationOvershoot";
+pub const ANIMATION_OVERSHOOT: DBusPropertyName<'static> = DBusPropertyName::new("AnimationOvershoot");
 
 /// `AnimationZoom` (d) - zoom-out scale during animated rotations.
-pub const ANIMATION_ZOOM: &str = "AnimationZoom";
+pub const ANIMATION_ZOOM: DBusPropertyName<'static> = DBusPropertyName::new("AnimationZoom");
 
 /// `AnimationKind` (s) - [`crate::AnimationKind`]'s `Display` form.
-pub const ANIMATION_KIND: &str = "AnimationKind";
+pub const ANIMATION_KIND: DBusPropertyName<'static> = DBusPropertyName::new("AnimationKind");
 
 /// `InputRegion` (b) - rotate the input region along with the view.
-pub const INPUT_REGION: &str = "InputRegion";
+pub const INPUT_REGION: DBusPropertyName<'static> = DBusPropertyName::new("InputRegion");

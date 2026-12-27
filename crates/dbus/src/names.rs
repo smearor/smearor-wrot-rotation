@@ -16,26 +16,9 @@ pub const ENV_PREFIX: &str = "IO_SMEAROR_ROTATION";
 /// initial rotation in degrees (`IO_SMEAROR_ROTATION_ROTATION=90`).
 pub const ENV_ROTATION: &str = "IO_SMEAROR_ROTATION_ROTATION";
 
-/// `org.freedesktop.DBus.Error.InvalidArgs` - returned when a method call's
-/// parameters don't match the interface signature.
-pub(crate) const ERROR_INVALID_ARGS: &str = "org.freedesktop.DBus.Error.InvalidArgs";
-
-/// `org.freedesktop.DBus.Error.UnknownMethod` - returned for method names
-/// the interface does not declare.
-pub(crate) const ERROR_UNKNOWN_METHOD: &str = "org.freedesktop.DBus.Error.UnknownMethod";
-
-/// The standard `org.freedesktop.DBus.Properties` interface - source of the
-/// `PropertiesChanged` signal emitted alongside `RotationChanged`.
-pub(crate) const PROPERTIES_INTERFACE: &str = "org.freedesktop.DBus.Properties";
-
 /// Signal declared by `io.smearor.Rotation1`, emitted when the rotation
 /// settles (see `SIGNAL_SETTLE_DELAY`).
 pub(crate) const SIGNAL_ROTATION_CHANGED: &str = "RotationChanged";
-
-/// `org.freedesktop.DBus.Properties.PropertiesChanged` - emitted on the
-/// [`PROPERTIES_INTERFACE`] carrying every property changed inside the
-/// settle window.
-pub(crate) const SIGNAL_PROPERTIES_CHANGED: &str = "PropertiesChanged";
 
 /// The introspection XML of `io.smearor.Rotation1`.
 pub(crate) const INTERFACE_XML: &str = include_str!("io.smearor.Rotation1.xml");
@@ -72,7 +55,7 @@ mod tests {
         assert!(interface.lookup_method("RotateBy").is_some());
         for property in RotationProperty::ALL {
             let name = property.dbus_name();
-            assert!(interface.lookup_property(name).is_some(), "missing property {name}");
+            assert!(interface.lookup_property(name.as_str()).is_some(), "missing property {name}");
             for method in [format!("Set{name}"), format!("Get{name}")] {
                 assert!(interface.lookup_method(&method).is_some(), "missing method {method}");
             }
