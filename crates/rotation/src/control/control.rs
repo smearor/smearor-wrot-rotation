@@ -163,10 +163,10 @@ impl RotationBackend for RotationControl {
     }
 
     fn watch(&self, callback: WatchCallback) -> Option<Box<dyn FnOnce()>> {
-        let cb = Rc::new(callback);
+        let callback = Rc::new(callback);
         let handler = self.connect_notify_local(None, move |_, pspec| {
             if let Ok(name) = PspecName::try_new(pspec.name()) {
-                cb(name);
+                callback(name);
             }
         });
         let control = self.downgrade();

@@ -119,20 +119,20 @@ impl RotationBackend for RotationWidget {
 
     fn watch(&self, callback: WatchCallback) -> Option<Box<dyn FnOnce()>> {
         let layout = self.rotated_layout()?;
-        let cb = Rc::new(callback);
+        let callback = Rc::new(callback);
         let widget_handler = {
-            let cb = Rc::clone(&cb);
+            let callback = Rc::clone(&callback);
             self.connect_notify_local(None, move |_, pspec| {
                 if let Ok(name) = PspecName::try_new(pspec.name()) {
-                    cb(name);
+                    callback(name);
                 }
             })
         };
         let layout_handler = {
-            let cb = Rc::clone(&cb);
+            let callback = Rc::clone(&callback);
             layout.connect_notify_local(None, move |_, pspec| {
                 if let Ok(name) = PspecName::try_new(pspec.name()) {
-                    cb(name);
+                    callback(name);
                 }
             })
         };
