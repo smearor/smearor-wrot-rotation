@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"enum":["Member"],"fn":["member_name"],"struct":["RotationCapabilities"]};
+window.SIDEBAR_ITEMS = {"struct":["RotationCapabilities"]};

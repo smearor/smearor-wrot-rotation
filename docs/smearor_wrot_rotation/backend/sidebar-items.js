@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"trait":["RotationBackend"]};
+window.SIDEBAR_ITEMS = {"trait":["RotationBackend"],"type":["WatchCallback"]};
