@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"mod":["layer","rotation","widget"],"struct":["SmearorPopover","SmearorPopoverLayer"],"trait":["SmearorPopoverExt","SmearorPopoverImpl"]};
+window.SIDEBAR_ITEMS = {"mod":["backend","control","layer","rotation","widget"],"struct":["SmearorPopover","SmearorPopoverLayer"],"trait":["SmearorPopoverExt","SmearorPopoverImpl"]};

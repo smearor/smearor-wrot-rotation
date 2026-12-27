@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"mod":["animation_kind","env","fill_strategy","invalid_rotation_property","property","rotation_config","rotation_property","unknown_animation_kind","unknown_fill_strategy"]};
+window.SIDEBAR_ITEMS = {"mod":["animation_kind","env","fill_strategy","invalid_rotation_property","property","rotation_capabilities","rotation_config","rotation_property","unknown_animation_kind","unknown_fill_strategy"]};

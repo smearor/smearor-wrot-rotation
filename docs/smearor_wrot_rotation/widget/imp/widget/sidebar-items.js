@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"struct":["RotationWidgetImpl"]};
+window.SIDEBAR_ITEMS = {"enum":["DerivedPropertiesEnum"],"struct":["RotationWidgetImpl"]};

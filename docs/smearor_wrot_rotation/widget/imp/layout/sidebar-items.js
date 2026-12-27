@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["fill_aspect"],"struct":["RotatedLayoutImpl"]};
+window.SIDEBAR_ITEMS = {"enum":["DerivedPropertiesEnum"],"fn":["fill_aspect"],"struct":["RotatedLayoutImpl"]};

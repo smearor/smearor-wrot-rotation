@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"mod":["imp","layout","property_name","rotation","widget"]};
+window.SIDEBAR_ITEMS = {"mod":["backend","imp","layout","property_name","rotation","widget"]};
