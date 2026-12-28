@@ -68,7 +68,8 @@ impl TryFrom<&zbus::OwnedVariant> for SupportedProperties {
 
     /// Decodes the `as` wire form.
     fn try_from(value: &zbus::OwnedVariant) -> Result<Self, Self::Error> {
-        Ok(Self::from(<Vec<String> as TryFrom<&zbus::OwnedVariant>>::try_from(value)?))
+        use smearor_commons_dbus::VariantExt;
+        value.strings().map(Self::from).ok_or(zbus::Error::IncorrectType)
     }
 }
 
