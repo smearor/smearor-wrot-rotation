@@ -103,6 +103,10 @@ pub trait RotationBackend: Debug {
     /// typed `PspecName` of every changed property. The return value is
     /// a drop-guard disconnecting the watch; `None` means the backend
     /// never reports spontaneous changes.
+    ///
+    /// Notify rule: a backend whose *capabilities* change fires
+    /// `supported-properties` (the meta-property's canonical pspec
+    /// name); ordinary state changes fire the property's own name.
     fn watch(&self, callback: WatchCallback) -> Option<Box<dyn FnOnce()>> {
         let _ = callback;
         None
