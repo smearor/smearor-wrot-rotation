@@ -60,8 +60,13 @@ mod tests {
         for property in RotationProperty::ALL {
             let name = property.dbus_name();
             assert!(interface.lookup_property(name.as_str()).is_some(), "missing property {name}");
-            for method in [format!("Set{name}"), format!("Get{name}")] {
-                assert!(interface.lookup_method(&method).is_some(), "missing method {method}");
+            let methods: &[String] = if property.is_writable() {
+                &[format!("Set{name}"), format!("Get{name}")]
+            } else {
+                &[format!("Get{name}")]
+            };
+            for method in methods {
+                assert!(interface.lookup_method(method).is_some(), "missing method {method}");
             }
         }
         // And the other direction: the declared names the service will
@@ -92,7 +97,11 @@ mod tests {
             assert!(interface.lookup_method(&format!("Set{dropped}")).is_none());
             assert!(interface.lookup_method(&format!("Get{dropped}")).is_none());
         }
+        // `SupportedProperties` is always declared - read-only meta-info.
+        assert!(interface.lookup_property("SupportedProperties").is_some());
+        assert!(interface.lookup_method("GetSupportedProperties").is_some());
+        assert!(interface.lookup_method("SetSupportedProperties").is_none());
         // Dropped members must not leave orphaned annotations behind.
-        assert_eq!(xml.matches("EmitsChangedSignal").count(), 2);
+        assert_eq!(xml.matches("EmitsChangedSignal").count(), 3);
     }
 }

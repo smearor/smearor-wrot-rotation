@@ -77,6 +77,9 @@
     <method name="GetInputRegion">
       <arg name="value" type="b" direction="out"/>
     </method>
+    <method name="GetSupportedProperties">
+      <arg name="value" type="as" direction="out"/>
+    </method>
     <property name="Rotation" type="d" access="readwrite"/>
       <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
     <property name="Fill" type="b" access="readwrite"/>
@@ -100,6 +103,8 @@
     <property name="AnimationKind" type="s" access="readwrite"/>
       <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
     <property name="InputRegion" type="b" access="readwrite"/>
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
+    <property name="SupportedProperties" type="as" access="read"/>
       <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
     <signal name="RotationChanged">
       <arg name="degrees" type="d"/>

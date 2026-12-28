@@ -45,6 +45,7 @@ impl EnvironmentOverrides {
     fn from_lookup(lookup: impl Fn(&'static str) -> Option<String>) -> Self {
         let values = RotationProperty::ALL
             .iter()
+            .filter(|property| property.is_writable())
             .filter_map(|property| lookup(property.env_name()).map(|raw| (*property, raw)))
             .collect();
         Self { values }
@@ -127,7 +128,7 @@ mod tests {
 
     #[test]
     fn env_names_share_the_prefix() {
-        for property in RotationProperty::ALL {
+        for property in RotationProperty::ALL.iter().filter(|property| property.is_writable()) {
             assert!(property.env_name().starts_with(ENV_PREFIX));
         }
     }

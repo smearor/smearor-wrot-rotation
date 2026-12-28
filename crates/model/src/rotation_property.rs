@@ -1,6 +1,7 @@
 use crate::AnimationKind;
 use crate::FillStrategy;
 use crate::InvalidRotationProperty;
+use crate::SupportedProperties;
 use crate::property;
 use serde::Deserialize;
 use serde::Serialize;
@@ -53,6 +54,19 @@ pub enum RotationProperty {
     AnimationKind(AnimationKind),
     /// `InputRegion` (b) - rotate the input region along with the view.
     InputRegion(bool),
+    /// `SupportedProperties` (as) - the property names the backend
+    /// declares. Read-only meta-information.
+    SupportedProperties(SupportedProperties),
+}
+
+impl RotationProperty {
+    /// Whether `Properties.Set` accepts this property - read-only
+    /// report properties like `SupportedProperties` are skipped by
+    /// writers (process manager forwarding) rather than rejected by
+    /// each consumer.
+    pub fn is_writable(&self) -> bool {
+        !matches!(self, Self::SupportedProperties(_))
+    }
 }
 
 impl DBusProperty for RotationProperty {
@@ -73,6 +87,7 @@ impl DBusProperty for RotationProperty {
             Self::AnimationZoom(_) => property::ANIMATION_ZOOM,
             Self::AnimationKind(_) => property::ANIMATION_KIND,
             Self::InputRegion(_) => property::INPUT_REGION,
+            Self::SupportedProperties(_) => property::SUPPORTED_PROPERTIES,
         }
     }
 
@@ -115,6 +130,7 @@ impl DBusProperty for RotationProperty {
                 .map(Self::AnimationKind)
                 .map_err(|_| invalid(property::ANIMATION_KIND)),
             property::INPUT_REGION => parse_flag(value).map(Self::InputRegion).ok_or_else(|| invalid(property::INPUT_REGION)),
+            property::SUPPORTED_PROPERTIES => Ok(Self::SupportedProperties(value.parse().unwrap_or_default())),
             _ => Err(InvalidRotationProperty::UnknownName(property_name.as_str().to_string())),
         }
     }
@@ -137,6 +153,7 @@ impl Display for RotationProperty {
             Self::AnimationOvershoot(factor) => factor.fmt(f),
             Self::AnimationZoom(factor) => factor.fmt(f),
             Self::AnimationKind(kind) => kind.fmt(f),
+            Self::SupportedProperties(names) => names.fmt(f),
         }
     }
 }
@@ -163,6 +180,7 @@ impl DBusVariantProperty for RotationProperty {
             property::ANIMATION_ZOOM => Self::AnimationZoom(ScaleFactor::try_from(value).ok()?),
             property::ANIMATION_KIND => Self::AnimationKind(value.parsed()?),
             property::INPUT_REGION => Self::InputRegion(value.flag()?),
+            property::SUPPORTED_PROPERTIES => Self::SupportedProperties(SupportedProperties::try_from(value).ok()?),
             _ => return None,
         })
     }

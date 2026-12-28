@@ -19,6 +19,8 @@ pub mod property;
 mod rotation_capabilities;
 mod rotation_config;
 mod rotation_property;
+mod rotation_report;
+mod supported_properties;
 mod unknown_animation_kind;
 mod unknown_fill_strategy;
 
@@ -28,5 +30,7 @@ pub use invalid_rotation_property::InvalidRotationProperty;
 pub use rotation_capabilities::RotationCapabilities;
 pub use rotation_config::RotationConfig;
 pub use rotation_property::RotationProperty;
+pub use rotation_report::RotationReport;
+pub use supported_properties::SupportedProperties;
 pub use unknown_animation_kind::UnknownAnimationKind;
 pub use unknown_fill_strategy::UnknownFillStrategy;

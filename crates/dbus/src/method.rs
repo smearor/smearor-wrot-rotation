@@ -79,7 +79,7 @@ impl FromStr for RotationMethod {
             "RotateBy" => Ok(Self::RotateBy),
             _ => name
                 .strip_prefix("Set")
-                .and_then(|property| RotationProperty::from_str(property).ok().map(Self::Set))
+                .and_then(|property| RotationProperty::from_str(property).ok().filter(RotationProperty::is_writable).map(Self::Set))
                 .or_else(|| {
                     name.strip_prefix("Get")
                         .and_then(|property| RotationProperty::from_str(property).ok().map(Self::Get))

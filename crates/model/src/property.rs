@@ -42,3 +42,8 @@ pub const ANIMATION_KIND: DBusPropertyName<'static> = DBusPropertyName::new("Ani
 
 /// `InputRegion` (b) - rotate the input region along with the view.
 pub const INPUT_REGION: DBusPropertyName<'static> = DBusPropertyName::new("InputRegion");
+
+/// `SupportedProperties` (as, read) - the property names the backend
+/// declares. Read-only meta-information: no `IO_SMEAROR_ROTATION_*`
+/// variable exists.
+pub const SUPPORTED_PROPERTIES: DBusPropertyName<'static> = DBusPropertyName::new("SupportedProperties");

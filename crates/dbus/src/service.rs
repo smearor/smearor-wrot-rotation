@@ -255,7 +255,7 @@ mod tests {
         assert!(interface.lookup_method("RotateBy").is_some());
         assert!(interface.lookup_signal("RotationChanged").is_some());
         for property in RotationProperty::ALL {
-            if *property == RotationProperty::Rotation {
+            if matches!(property, RotationProperty::Rotation | RotationProperty::SupportedProperties) {
                 continue;
             }
             let name = property.dbus_name();
@@ -263,6 +263,10 @@ mod tests {
             assert!(interface.lookup_method(&format!("Set{name}")).is_none());
             assert!(interface.lookup_method(&format!("Get{name}")).is_none());
         }
+        // `SupportedProperties` is always declared - read-only meta-info.
+        assert!(interface.lookup_property("SupportedProperties").is_some());
+        assert!(interface.lookup_method("GetSupportedProperties").is_some());
+        assert!(interface.lookup_method("SetSupportedProperties").is_none());
     }
 
     /// `set` rejects writes the backend's capabilities do not declare -

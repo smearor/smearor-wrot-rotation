@@ -58,6 +58,9 @@ pub(crate) enum RotationProperty {
     /// `InputRegion` (b, readwrite) - clamp the surface input region to the
     /// rotated rect.
     InputRegion,
+    /// `SupportedProperties` (as, read) - the property names the backend
+    /// declares.
+    SupportedProperties,
 }
 
 impl RotationProperty {
@@ -76,7 +79,15 @@ impl RotationProperty {
         Self::AnimationZoom,
         Self::AnimationKind,
         Self::InputRegion,
+        Self::SupportedProperties,
     ];
+
+    /// Whether `Properties.Set`/`SetX`/`IO_SMEAROR_ROTATION_*`
+    /// injection applies to this property - `SupportedProperties` is
+    /// read-only meta-information.
+    pub(crate) fn is_writable(&self) -> bool {
+        !matches!(self, Self::SupportedProperties)
+    }
 
     /// The D-Bus property name declared in the interface XML.
     pub(crate) fn dbus_name(&self) -> DBusPropertyName<'static> {
@@ -93,6 +104,7 @@ impl RotationProperty {
             Self::AnimationZoom => property::ANIMATION_ZOOM,
             Self::AnimationKind => property::ANIMATION_KIND,
             Self::InputRegion => property::INPUT_REGION,
+            Self::SupportedProperties => property::SUPPORTED_PROPERTIES,
         }
     }
 
@@ -114,6 +126,7 @@ impl RotationProperty {
             Self::AnimationZoom => env::IO_SMEAROR_ROTATION_ANIMATION_ZOOM,
             Self::AnimationKind => env::IO_SMEAROR_ROTATION_ANIMATION_KIND,
             Self::InputRegion => env::IO_SMEAROR_ROTATION_INPUT_REGION,
+            Self::SupportedProperties => "",
         }
     }
 
@@ -130,6 +143,7 @@ impl RotationProperty {
             Self::Fill | Self::NaturalChildSize | Self::MeasureRotatedBounds | Self::GestureRotation | Self::Animations | Self::InputRegion => {
                 parse_env_bool(raw)?.to_variant()
             }
+            Self::SupportedProperties => return None,
         })
     }
 
@@ -151,6 +165,12 @@ impl RotationProperty {
             Self::AnimationZoom => backend.animation_zoom().to_variant(),
             Self::AnimationKind => backend.animation_kind().to_string().to_variant(),
             Self::InputRegion => backend.input_region().to_variant(),
+            Self::SupportedProperties => backend
+                .capabilities()
+                .supported_properties()
+                .map(|name| name.as_str().to_string())
+                .collect::<Vec<_>>()
+                .to_variant(),
         }
     }
 
@@ -159,7 +179,7 @@ impl RotationProperty {
     /// does not match the declared type or carries an unknown enum name
     /// (gio reports `InvalidArgs` to the caller).
     pub(crate) fn set(&self, backend: &dyn RotationBackend, value: &Variant) -> bool {
-        if !backend.capabilities().supports_property(self.dbus_name()) {
+        if !self.is_writable() || !backend.capabilities().supports_property(self.dbus_name()) {
             return false;
         }
         match self {
@@ -217,6 +237,7 @@ impl RotationProperty {
                 backend.set_input_region(v);
                 true
             }),
+            Self::SupportedProperties => false,
         }
     }
 }
@@ -253,6 +274,7 @@ impl Contract for RotationProperty {
             Self::AnimationZoom => property_name::ANIMATION_ZOOM,
             Self::AnimationKind => property_name::ANIMATION_KIND,
             Self::InputRegion => property_name::INPUT_REGION_ENABLED,
+            Self::SupportedProperties => property_name::SUPPORTED_PROPERTIES,
         }
     }
 

@@ -55,3 +55,9 @@ pub const GESTURE_ROTATION_ENABLED: PspecName<'static> = PspecName::new("gesture
 /// `input-region-enabled` (b) - clamp the surface input region to the
 /// rotated rect, on the `RotationWidget`.
 pub const INPUT_REGION_ENABLED: PspecName<'static> = PspecName::new("input-region-enabled");
+
+/// `supported-properties` - the canonical notify name the
+/// `io.smearor.Rotation1` contract maps `SupportedProperties` onto.
+/// There is no real pspec (the declaration is static per backend), so
+/// `watch` never sees it.
+pub const SUPPORTED_PROPERTIES: PspecName<'static> = PspecName::new("supported-properties");

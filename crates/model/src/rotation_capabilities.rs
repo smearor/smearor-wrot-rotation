@@ -77,6 +77,7 @@ impl RotationCapabilities {
 impl ContractCapabilities for RotationCapabilities {
     const ALL: Self = RotationCapabilities::ALL;
     const PROPERTY_FLAGS: &'static [(Self, DBusPropertyName<'static>)] = &RotationCapabilities::PROPERTY_FLAGS;
+    const ALWAYS_DECLARED: &'static [DBusPropertyName<'static>] = &[property::SUPPORTED_PROPERTIES];
     const METHOD_FLAGS: &'static [(Self, &'static str)] = &RotationCapabilities::METHOD_FLAGS;
 
     fn from_bits(bits: u64) -> Self {
@@ -112,6 +113,7 @@ mod tests {
                 property::ANIMATION_ZOOM,
                 property::ANIMATION_KIND,
                 property::INPUT_REGION,
+                property::SUPPORTED_PROPERTIES,
             ]
         );
     }
@@ -119,14 +121,14 @@ mod tests {
     #[test]
     fn minimal_backend_reports_rotation_only() {
         let names: Vec<_> = RotationCapabilities::ROTATION.supported_properties().collect();
-        assert_eq!(names, vec![property::ROTATION]);
+        assert_eq!(names, vec![property::ROTATION, property::SUPPORTED_PROPERTIES]);
     }
 
     #[test]
     fn union_selects_exactly_the_flagged_names() {
         let caps = RotationCapabilities::ROTATION | RotationCapabilities::GESTURE_ROTATION;
         let names: Vec<_> = caps.supported_properties().collect();
-        assert_eq!(names, vec![property::ROTATION, property::GESTURE_ROTATION]);
+        assert_eq!(names, vec![property::ROTATION, property::GESTURE_ROTATION, property::SUPPORTED_PROPERTIES]);
     }
 
     #[test]
