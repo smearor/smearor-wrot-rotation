@@ -9,6 +9,36 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fe438c63458706e03479442743baae6c88256498e6431708f6dfc520a26515d3"
 
 [[package]]
+name = "ab_glyph"
+version = "0.2.33"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b197ad61b81eb8cd7e6feaab2e6c3bbca6c3a6f0ab37555c193658a7ff2bffe9"
+dependencies = [
+ "ab_glyph_rasterizer",
+ "owned_ttf_parser",
+]
+
+[[package]]
+name = "ab_glyph_rasterizer"
+version = "0.1.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "366ffbaa4442f4684d91e2cd7c5ea7c4ed8add41959a31447066e279e432b618"
+
+[[package]]
+name = "ahash"
+version = "0.8.17"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"
+dependencies = [
+ "cfg-if",
+ "getrandom",
+ "once_cell",
+ "serde",
+ "version_check",
+ "zerocopy",
+]
+
+[[package]]
 name = "aho-corasick"
 version = "1.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -581,8 +611,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5f75376cdd048a779756122d303fbc591883b726d51683b0d6f681990d188f3f"
 dependencies = [
  "cfg-if",
+ "js-sys",
  "libc",
  "r-efi",
+ "wasm-bindgen",
 ]
 
 [[package]]
@@ -1058,6 +1090,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "owned_ttf_parser"
+version = "0.25.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9940e65afd456f5d960fb31337ddc19f3ab0d29683527145bde9b68d6a1cf17f"
+dependencies = [
+ "ttf-parser",
+]
+
+[[package]]
 name = "pango"
 version = "0.22.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1432,7 +1473,7 @@ checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
 [[package]]
 name = "smearor-commons-animation"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#7139feaa98e62ae097a61566b86d435847ad311e"
+source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
 dependencies = [
  "gtk4",
  "serde",
@@ -1440,9 +1481,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "smearor-commons-buffer"
+version = "0.1.0"
+source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
+dependencies = [
+ "gtk4",
+ "serde",
+ "smearor-commons-color",
+ "smearor-commons-geometry",
+ "thiserror",
+]
+
+[[package]]
+name = "smearor-commons-color"
+version = "0.1.0"
+source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
+dependencies = [
+ "cairo-rs",
+ "glib",
+ "gtk4",
+ "serde",
+ "thiserror",
+]
+
+[[package]]
 name = "smearor-commons-contract"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#7139feaa98e62ae097a61566b86d435847ad311e"
+source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
 dependencies = [
  "glib",
  "thiserror",
@@ -1452,7 +1517,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-daemon"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#7139feaa98e62ae097a61566b86d435847ad311e"
+source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
 dependencies = [
  "gio",
  "glib",
@@ -1466,7 +1531,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-dbus"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#7139feaa98e62ae097a61566b86d435847ad311e"
+source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
 dependencies = [
  "serde",
  "serde_json",
@@ -1477,10 +1542,39 @@ dependencies = [
 ]
 
 [[package]]
+name = "smearor-commons-drawing"
+version = "0.1.0"
+source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
+dependencies = [
+ "ab_glyph",
+ "ahash",
+ "cairo-rs",
+ "gtk4",
+ "serde",
+ "smearor-commons-buffer",
+ "smearor-commons-color",
+ "smearor-commons-font",
+ "smearor-commons-geometry",
+ "thiserror",
+ "tracing",
+]
+
+[[package]]
+name = "smearor-commons-font"
+version = "0.1.0"
+source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
+dependencies = [
+ "ab_glyph",
+ "serde",
+ "smearor-commons-geometry",
+]
+
+[[package]]
 name = "smearor-commons-geometry"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#7139feaa98e62ae097a61566b86d435847ad311e"
+source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
 dependencies = [
+ "ab_glyph",
  "cairo-rs",
  "glib",
  "gtk4",
@@ -1492,7 +1586,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-layer"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#7139feaa98e62ae097a61566b86d435847ad311e"
+source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
 dependencies = [
  "gtk4-layer-shell",
  "serde",
@@ -1501,9 +1595,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "smearor-commons-layout"
+version = "0.1.0"
+source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
+dependencies = [
+ "serde",
+ "smearor-commons-animation",
+ "smearor-commons-geometry",
+ "thiserror",
+]
+
+[[package]]
 name = "smearor-commons-timing"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#7139feaa98e62ae097a61566b86d435847ad311e"
+source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
 dependencies = [
  "glib",
  "schemars",
@@ -1514,9 +1619,25 @@ dependencies = [
 [[package]]
 name = "smearor-commons-xdg"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#7139feaa98e62ae097a61566b86d435847ad311e"
+source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
 dependencies = [
  "serde",
+]
+
+[[package]]
+name = "smearor-rotation-controls"
+version = "0.3.0"
+dependencies = [
+ "glib",
+ "gtk4",
+ "serde",
+ "smearor-commons-color",
+ "smearor-commons-drawing",
+ "smearor-commons-geometry",
+ "smearor-commons-layout",
+ "smearor-rotation-model",
+ "smearor-wrot-rotation",
+ "tracing",
 ]
 
 [[package]]
@@ -1812,6 +1933,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f"
 
 [[package]]
+name = "ttf-parser"
+version = "0.25.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d2df906b07856748fa3f6e0ad0cbaa047052d4a7dd609e231c4f72cee8c36f31"
+
+[[package]]
 name = "ucd-trie"
 version = "0.1.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2004,6 +2131,26 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2da34e7164b75d803c3197b86e6cf61b874106fbd472c5082575a8bc5fbd0907"
 dependencies = [
  "serde",
+]
+
+[[package]]
+name = "zerocopy"
+version = "0.8.66"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cba8a86aee14fc8cc6c208af60854b3d4ab7185a9a369a12c648faa2716ff42a"
+dependencies = [
+ "zerocopy-derive",
+]
+
+[[package]]
+name = "zerocopy-derive"
+version = "0.8.66"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f89bca3b96ceb3cfcb4572790402f977442270d252b9a8504ebc258760c55f94"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]
