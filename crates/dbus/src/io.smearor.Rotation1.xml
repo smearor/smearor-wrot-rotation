@@ -86,6 +86,9 @@
     <method name="GetAllowedRotations">
       <arg name="value" type="ad" direction="out"/>
     </method>
+    <method name="GetPreferredRotations">
+      <arg name="value" type="ad" direction="out"/>
+    </method>
     <property name="Rotation" type="d" access="readwrite"/>
       <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
     <property name="Fill" type="b" access="readwrite"/>
@@ -115,6 +118,8 @@
     <property name="RotationMode" type="s" access="read"/>
       <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
     <property name="AllowedRotations" type="ad" access="read"/>
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
+    <property name="PreferredRotations" type="ad" access="read"/>
       <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
     <signal name="RotationChanged">
       <arg name="degrees" type="d"/>

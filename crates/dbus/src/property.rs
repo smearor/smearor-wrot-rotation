@@ -66,6 +66,9 @@ pub(crate) enum RotationProperty {
     /// `AllowedRotations` (ad, read) - the positions a `steps`-mode
     /// backend honors, in degrees like `Rotation`.
     AllowedRotations,
+    /// `PreferredRotations` (ad, read) - the soft snap targets a
+    /// `free`-mode backend suggests, in degrees like `Rotation`.
+    PreferredRotations,
 }
 
 impl RotationProperty {
@@ -87,6 +90,7 @@ impl RotationProperty {
         Self::SupportedProperties,
         Self::RotationMode,
         Self::AllowedRotations,
+        Self::PreferredRotations,
     ];
 
     /// Whether `Properties.Set`/`SetX`/`IO_SMEAROR_ROTATION_*`
@@ -94,7 +98,7 @@ impl RotationProperty {
     /// `RotationMode` and `AllowedRotations` are read-only
     /// meta-information.
     pub(crate) fn is_writable(&self) -> bool {
-        !matches!(self, Self::SupportedProperties | Self::RotationMode | Self::AllowedRotations)
+        !matches!(self, Self::SupportedProperties | Self::RotationMode | Self::AllowedRotations | Self::PreferredRotations)
     }
 
     /// The D-Bus property name declared in the interface XML.
@@ -115,6 +119,7 @@ impl RotationProperty {
             Self::SupportedProperties => property::SUPPORTED_PROPERTIES,
             Self::RotationMode => property::ROTATION_MODE,
             Self::AllowedRotations => property::ALLOWED_ROTATIONS,
+            Self::PreferredRotations => property::PREFERRED_ROTATIONS,
         }
     }
 
@@ -136,7 +141,7 @@ impl RotationProperty {
             Self::AnimationZoom => env::IO_SMEAROR_ROTATION_ANIMATION_ZOOM,
             Self::AnimationKind => env::IO_SMEAROR_ROTATION_ANIMATION_KIND,
             Self::InputRegion => env::IO_SMEAROR_ROTATION_INPUT_REGION,
-            Self::SupportedProperties | Self::RotationMode | Self::AllowedRotations => "",
+            Self::SupportedProperties | Self::RotationMode | Self::AllowedRotations | Self::PreferredRotations => "",
         }
     }
 
@@ -153,7 +158,7 @@ impl RotationProperty {
             Self::Fill | Self::NaturalChildSize | Self::MeasureRotatedBounds | Self::GestureRotation | Self::Animations | Self::InputRegion => {
                 parse_env_bool(raw)?.to_variant()
             }
-            Self::SupportedProperties | Self::RotationMode | Self::AllowedRotations => return None,
+            Self::SupportedProperties | Self::RotationMode | Self::AllowedRotations | Self::PreferredRotations => return None,
         })
     }
 
@@ -183,6 +188,7 @@ impl RotationProperty {
                 .to_variant(),
             Self::RotationMode => backend.rotation_mode().to_string().to_variant(),
             Self::AllowedRotations => backend.allowed_rotations().to_degrees_vec().to_variant(),
+            Self::PreferredRotations => backend.preferred_rotations().to_degrees_vec().to_variant(),
         }
     }
 
@@ -249,7 +255,7 @@ impl RotationProperty {
                 backend.set_input_region(v);
                 true
             }),
-            Self::SupportedProperties | Self::RotationMode | Self::AllowedRotations => false,
+            Self::SupportedProperties | Self::RotationMode | Self::AllowedRotations | Self::PreferredRotations => false,
         }
     }
 }
@@ -289,6 +295,7 @@ impl Contract for RotationProperty {
             Self::SupportedProperties => property_name::SUPPORTED_PROPERTIES,
             Self::RotationMode => property_name::ROTATION_MODE,
             Self::AllowedRotations => property_name::ALLOWED_ROTATIONS,
+            Self::PreferredRotations => property_name::PREFERRED_ROTATIONS,
         }
     }
 

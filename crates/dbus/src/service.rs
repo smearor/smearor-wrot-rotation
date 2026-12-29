@@ -257,7 +257,11 @@ mod tests {
         for property in RotationProperty::ALL {
             if matches!(
                 property,
-                RotationProperty::Rotation | RotationProperty::SupportedProperties | RotationProperty::RotationMode | RotationProperty::AllowedRotations
+                RotationProperty::Rotation
+                    | RotationProperty::SupportedProperties
+                    | RotationProperty::RotationMode
+                    | RotationProperty::AllowedRotations
+                    | RotationProperty::PreferredRotations
             ) {
                 continue;
             }
@@ -268,7 +272,7 @@ mod tests {
         }
         // The read-only report properties are always declared -
         // meta-information, not capability-gated surface.
-        for name in ["SupportedProperties", "RotationMode", "AllowedRotations"] {
+        for name in ["SupportedProperties", "RotationMode", "AllowedRotations", "PreferredRotations"] {
             assert!(interface.lookup_property(name).is_some(), "{name} is always declared");
             assert!(interface.lookup_method(&format!("Get{name}")).is_some());
             assert!(interface.lookup_method(&format!("Set{name}")).is_none());
@@ -302,7 +306,8 @@ mod tests {
                 "Rotation".to_string(),
                 "SupportedProperties".to_string(),
                 "RotationMode".to_string(),
-                "AllowedRotations".to_string()
+                "AllowedRotations".to_string(),
+                "PreferredRotations".to_string()
             ])
         );
         // And stays read-only.
@@ -317,9 +322,11 @@ mod tests {
         let backend = MockBackend::default();
         assert_eq!(RotationProperty::RotationMode.variant(&backend).get::<String>().as_deref(), Some("free"));
         assert_eq!(RotationProperty::AllowedRotations.variant(&backend).get::<Vec<f64>>(), Some(vec![]));
+        assert_eq!(RotationProperty::PreferredRotations.variant(&backend).get::<Vec<f64>>(), Some(vec![]));
         // Read-only like `SupportedProperties`.
         assert!(!RotationProperty::RotationMode.set(&backend, &"steps".to_variant()));
         assert!(!RotationProperty::AllowedRotations.set(&backend, &vec![0.0_f64].to_variant()));
+        assert!(!RotationProperty::PreferredRotations.set(&backend, &vec![0.0_f64].to_variant()));
     }
 
     /// `watch_fn` arms the backend's `watch`; its `PspecName` callback

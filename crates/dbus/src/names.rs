@@ -99,14 +99,14 @@ mod tests {
         }
         // The read-only report properties are always declared -
         // meta-information, not capability-gated surface.
-        for name in ["SupportedProperties", "RotationMode", "AllowedRotations"] {
+        for name in ["SupportedProperties", "RotationMode", "AllowedRotations", "PreferredRotations"] {
             assert!(interface.lookup_property(name).is_some(), "{name} is always declared");
             assert!(interface.lookup_method(&format!("Get{name}")).is_some());
             assert!(interface.lookup_method(&format!("Set{name}")).is_none());
         }
         // Dropped members must not leave orphaned annotations behind:
-        // `Rotation`, `GestureRotation` and the three always-declared
+        // `Rotation`, `GestureRotation` and the four always-declared
         // report properties keep theirs.
-        assert_eq!(xml.matches("EmitsChangedSignal").count(), 5);
+        assert_eq!(xml.matches("EmitsChangedSignal").count(), 6);
     }
 }
