@@ -116,70 +116,71 @@
 <a href=#116 id=116 data-nosnippet>116</a>            RotationProperty::AnimationZoom(zoom) =&gt; <span class="self">self</span>.animation_zoom = <span class="prelude-val">Some</span>(zoom),
 <a href=#117 id=117 data-nosnippet>117</a>            RotationProperty::AnimationKind(kind) =&gt; <span class="self">self</span>.animation_kind = <span class="prelude-val">Some</span>(kind),
 <a href=#118 id=118 data-nosnippet>118</a>            RotationProperty::InputRegion(input_region) =&gt; <span class="self">self</span>.input_region = <span class="prelude-val">Some</span>(input_region),
-<a href=#119 id=119 data-nosnippet>119</a>        }
-<a href=#120 id=120 data-nosnippet>120</a>    }
-<a href=#121 id=121 data-nosnippet>121</a>}
-<a href=#122 id=122 data-nosnippet>122</a>
-<a href=#123 id=123 data-nosnippet>123</a><span class="attr">#[cfg(test)]
-<a href=#124 id=124 data-nosnippet>124</a></span><span class="kw">mod </span>tests {
-<a href=#125 id=125 data-nosnippet>125</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#126 id=126 data-nosnippet>126</a>    <span class="kw">use </span>smearor_commons_contract::DBusProperty;
-<a href=#127 id=127 data-nosnippet>127</a>
-<a href=#128 id=128 data-nosnippet>128</a>    <span class="doccomment">/// An empty group emits no environment variables.
-<a href=#129 id=129 data-nosnippet>129</a>    </span><span class="attr">#[test]
-<a href=#130 id=130 data-nosnippet>130</a>    </span><span class="kw">fn </span>test_env_pairs_empty() {
-<a href=#131 id=131 data-nosnippet>131</a>        <span class="macro">assert!</span>(RotationConfig::default().env_pairs().is_empty());
-<a href=#132 id=132 data-nosnippet>132</a>    }
-<a href=#133 id=133 data-nosnippet>133</a>
-<a href=#134 id=134 data-nosnippet>134</a>    <span class="doccomment">/// Every field maps to its `IO_SMEAROR_ROTATION_*` name in contract
-<a href=#135 id=135 data-nosnippet>135</a>    /// order.
-<a href=#136 id=136 data-nosnippet>136</a>    </span><span class="attr">#[test]
-<a href=#137 id=137 data-nosnippet>137</a>    </span><span class="kw">fn </span>test_env_pairs_full() {
-<a href=#138 id=138 data-nosnippet>138</a>        <span class="kw">let </span>config = RotationConfig {
-<a href=#139 id=139 data-nosnippet>139</a>            rotation: <span class="prelude-val">Some</span>(Rotation::from_degrees(<span class="number">90.0</span>)),
-<a href=#140 id=140 data-nosnippet>140</a>            fill: <span class="prelude-val">Some</span>(<span class="bool-val">true</span>),
-<a href=#141 id=141 data-nosnippet>141</a>            fill_strategy: <span class="prelude-val">Some</span>(FillStrategy::Cover),
-<a href=#142 id=142 data-nosnippet>142</a>            natural_child_size: <span class="prelude-val">Some</span>(<span class="bool-val">true</span>),
-<a href=#143 id=143 data-nosnippet>143</a>            measure_rotated_bounds: <span class="prelude-val">Some</span>(<span class="bool-val">false</span>),
-<a href=#144 id=144 data-nosnippet>144</a>            gesture_rotation: <span class="prelude-val">Some</span>(<span class="bool-val">true</span>),
-<a href=#145 id=145 data-nosnippet>145</a>            animations: <span class="prelude-val">Some</span>(<span class="bool-val">true</span>),
-<a href=#146 id=146 data-nosnippet>146</a>            animation_speed_ms: <span class="prelude-val">Some</span>(Milliseconds::new(<span class="number">500</span>)),
-<a href=#147 id=147 data-nosnippet>147</a>            animation_overshoot: <span class="prelude-val">Some</span>(Factor::new(<span class="number">1.5</span>)),
-<a href=#148 id=148 data-nosnippet>148</a>            animation_zoom: <span class="prelude-val">Some</span>(ScaleFactor::new(<span class="number">0.8</span>)),
-<a href=#149 id=149 data-nosnippet>149</a>            animation_kind: <span class="prelude-val">Some</span>(AnimationKind::Rotation),
-<a href=#150 id=150 data-nosnippet>150</a>            input_region: <span class="prelude-val">Some</span>(<span class="bool-val">false</span>),
-<a href=#151 id=151 data-nosnippet>151</a>        };
-<a href=#152 id=152 data-nosnippet>152</a>        <span class="macro">assert_eq!</span>(
-<a href=#153 id=153 data-nosnippet>153</a>            config.env_pairs(),
-<a href=#154 id=154 data-nosnippet>154</a>            <span class="macro">vec!</span>[
-<a href=#155 id=155 data-nosnippet>155</a>                (<span class="string">"IO_SMEAROR_ROTATION_ROTATION"</span>, <span class="string">"90"</span>.to_string()),
-<a href=#156 id=156 data-nosnippet>156</a>                (<span class="string">"IO_SMEAROR_ROTATION_FILL"</span>, <span class="string">"true"</span>.to_string()),
-<a href=#157 id=157 data-nosnippet>157</a>                (<span class="string">"IO_SMEAROR_ROTATION_FILL_STRATEGY"</span>, <span class="string">"cover"</span>.to_string()),
-<a href=#158 id=158 data-nosnippet>158</a>                (<span class="string">"IO_SMEAROR_ROTATION_NATURAL_CHILD_SIZE"</span>, <span class="string">"true"</span>.to_string()),
-<a href=#159 id=159 data-nosnippet>159</a>                (<span class="string">"IO_SMEAROR_ROTATION_MEASURE_ROTATED_BOUNDS"</span>, <span class="string">"false"</span>.to_string()),
-<a href=#160 id=160 data-nosnippet>160</a>                (<span class="string">"IO_SMEAROR_ROTATION_GESTURE_ROTATION"</span>, <span class="string">"true"</span>.to_string()),
-<a href=#161 id=161 data-nosnippet>161</a>                (<span class="string">"IO_SMEAROR_ROTATION_ANIMATIONS"</span>, <span class="string">"true"</span>.to_string()),
-<a href=#162 id=162 data-nosnippet>162</a>                (<span class="string">"IO_SMEAROR_ROTATION_ANIMATION_SPEED_MS"</span>, <span class="string">"500"</span>.to_string()),
-<a href=#163 id=163 data-nosnippet>163</a>                (<span class="string">"IO_SMEAROR_ROTATION_ANIMATION_OVERSHOOT"</span>, <span class="string">"1.5"</span>.to_string()),
-<a href=#164 id=164 data-nosnippet>164</a>                (<span class="string">"IO_SMEAROR_ROTATION_ANIMATION_ZOOM"</span>, <span class="string">"0.8"</span>.to_string()),
-<a href=#165 id=165 data-nosnippet>165</a>                (<span class="string">"IO_SMEAROR_ROTATION_ANIMATION_KIND"</span>, <span class="string">"rotation"</span>.to_string()),
-<a href=#166 id=166 data-nosnippet>166</a>                (<span class="string">"IO_SMEAROR_ROTATION_INPUT_REGION"</span>, <span class="string">"false"</span>.to_string()),
-<a href=#167 id=167 data-nosnippet>167</a>            ]
-<a href=#168 id=168 data-nosnippet>168</a>        );
-<a href=#169 id=169 data-nosnippet>169</a>    }
-<a href=#170 id=170 data-nosnippet>170</a>
-<a href=#171 id=171 data-nosnippet>171</a>    <span class="doccomment">/// `apply` round-trips with the contract's wire codec: properties
-<a href=#172 id=172 data-nosnippet>172</a>    /// parsed via `RotationProperty::from_wire` land in the matching
-<a href=#173 id=173 data-nosnippet>173</a>    /// config fields.
-<a href=#174 id=174 data-nosnippet>174</a>    </span><span class="attr">#[test]
-<a href=#175 id=175 data-nosnippet>175</a>    </span><span class="kw">fn </span>test_apply() {
-<a href=#176 id=176 data-nosnippet>176</a>        <span class="kw">let </span><span class="kw-2">mut </span>config = RotationConfig::default();
-<a href=#177 id=177 data-nosnippet>177</a>        config.apply(RotationProperty::from_wire(<span class="kw-2">&amp;</span><span class="kw">crate</span>::property::ROTATION, <span class="string">"180"</span>).expect(<span class="string">"parses"</span>));
-<a href=#178 id=178 data-nosnippet>178</a>        <span class="macro">assert_eq!</span>(config.rotation, <span class="prelude-val">Some</span>(Rotation::from_degrees(<span class="number">180.0</span>)));
-<a href=#179 id=179 data-nosnippet>179</a>        config.apply(RotationProperty::FillStrategy(FillStrategy::Clamp));
-<a href=#180 id=180 data-nosnippet>180</a>        <span class="macro">assert_eq!</span>(config.fill_strategy, <span class="prelude-val">Some</span>(FillStrategy::Clamp));
-<a href=#181 id=181 data-nosnippet>181</a>        config.apply(RotationProperty::GestureRotation(<span class="bool-val">true</span>));
-<a href=#182 id=182 data-nosnippet>182</a>        <span class="macro">assert_eq!</span>(config.gesture_rotation, <span class="prelude-val">Some</span>(<span class="bool-val">true</span>));
-<a href=#183 id=183 data-nosnippet>183</a>    }
-<a href=#184 id=184 data-nosnippet>184</a>}
+<a href=#119 id=119 data-nosnippet>119</a>            RotationProperty::SupportedProperties(<span class="kw">_</span>) =&gt; {}
+<a href=#120 id=120 data-nosnippet>120</a>        }
+<a href=#121 id=121 data-nosnippet>121</a>    }
+<a href=#122 id=122 data-nosnippet>122</a>}
+<a href=#123 id=123 data-nosnippet>123</a>
+<a href=#124 id=124 data-nosnippet>124</a><span class="attr">#[cfg(test)]
+<a href=#125 id=125 data-nosnippet>125</a></span><span class="kw">mod </span>tests {
+<a href=#126 id=126 data-nosnippet>126</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#127 id=127 data-nosnippet>127</a>    <span class="kw">use </span>smearor_commons_contract::DBusProperty;
+<a href=#128 id=128 data-nosnippet>128</a>
+<a href=#129 id=129 data-nosnippet>129</a>    <span class="doccomment">/// An empty group emits no environment variables.
+<a href=#130 id=130 data-nosnippet>130</a>    </span><span class="attr">#[test]
+<a href=#131 id=131 data-nosnippet>131</a>    </span><span class="kw">fn </span>test_env_pairs_empty() {
+<a href=#132 id=132 data-nosnippet>132</a>        <span class="macro">assert!</span>(RotationConfig::default().env_pairs().is_empty());
+<a href=#133 id=133 data-nosnippet>133</a>    }
+<a href=#134 id=134 data-nosnippet>134</a>
+<a href=#135 id=135 data-nosnippet>135</a>    <span class="doccomment">/// Every field maps to its `IO_SMEAROR_ROTATION_*` name in contract
+<a href=#136 id=136 data-nosnippet>136</a>    /// order.
+<a href=#137 id=137 data-nosnippet>137</a>    </span><span class="attr">#[test]
+<a href=#138 id=138 data-nosnippet>138</a>    </span><span class="kw">fn </span>test_env_pairs_full() {
+<a href=#139 id=139 data-nosnippet>139</a>        <span class="kw">let </span>config = RotationConfig {
+<a href=#140 id=140 data-nosnippet>140</a>            rotation: <span class="prelude-val">Some</span>(Rotation::from_degrees(<span class="number">90.0</span>)),
+<a href=#141 id=141 data-nosnippet>141</a>            fill: <span class="prelude-val">Some</span>(<span class="bool-val">true</span>),
+<a href=#142 id=142 data-nosnippet>142</a>            fill_strategy: <span class="prelude-val">Some</span>(FillStrategy::Cover),
+<a href=#143 id=143 data-nosnippet>143</a>            natural_child_size: <span class="prelude-val">Some</span>(<span class="bool-val">true</span>),
+<a href=#144 id=144 data-nosnippet>144</a>            measure_rotated_bounds: <span class="prelude-val">Some</span>(<span class="bool-val">false</span>),
+<a href=#145 id=145 data-nosnippet>145</a>            gesture_rotation: <span class="prelude-val">Some</span>(<span class="bool-val">true</span>),
+<a href=#146 id=146 data-nosnippet>146</a>            animations: <span class="prelude-val">Some</span>(<span class="bool-val">true</span>),
+<a href=#147 id=147 data-nosnippet>147</a>            animation_speed_ms: <span class="prelude-val">Some</span>(Milliseconds::new(<span class="number">500</span>)),
+<a href=#148 id=148 data-nosnippet>148</a>            animation_overshoot: <span class="prelude-val">Some</span>(Factor::new(<span class="number">1.5</span>)),
+<a href=#149 id=149 data-nosnippet>149</a>            animation_zoom: <span class="prelude-val">Some</span>(ScaleFactor::new(<span class="number">0.8</span>)),
+<a href=#150 id=150 data-nosnippet>150</a>            animation_kind: <span class="prelude-val">Some</span>(AnimationKind::Rotation),
+<a href=#151 id=151 data-nosnippet>151</a>            input_region: <span class="prelude-val">Some</span>(<span class="bool-val">false</span>),
+<a href=#152 id=152 data-nosnippet>152</a>        };
+<a href=#153 id=153 data-nosnippet>153</a>        <span class="macro">assert_eq!</span>(
+<a href=#154 id=154 data-nosnippet>154</a>            config.env_pairs(),
+<a href=#155 id=155 data-nosnippet>155</a>            <span class="macro">vec!</span>[
+<a href=#156 id=156 data-nosnippet>156</a>                (<span class="string">"IO_SMEAROR_ROTATION_ROTATION"</span>, <span class="string">"90"</span>.to_string()),
+<a href=#157 id=157 data-nosnippet>157</a>                (<span class="string">"IO_SMEAROR_ROTATION_FILL"</span>, <span class="string">"true"</span>.to_string()),
+<a href=#158 id=158 data-nosnippet>158</a>                (<span class="string">"IO_SMEAROR_ROTATION_FILL_STRATEGY"</span>, <span class="string">"cover"</span>.to_string()),
+<a href=#159 id=159 data-nosnippet>159</a>                (<span class="string">"IO_SMEAROR_ROTATION_NATURAL_CHILD_SIZE"</span>, <span class="string">"true"</span>.to_string()),
+<a href=#160 id=160 data-nosnippet>160</a>                (<span class="string">"IO_SMEAROR_ROTATION_MEASURE_ROTATED_BOUNDS"</span>, <span class="string">"false"</span>.to_string()),
+<a href=#161 id=161 data-nosnippet>161</a>                (<span class="string">"IO_SMEAROR_ROTATION_GESTURE_ROTATION"</span>, <span class="string">"true"</span>.to_string()),
+<a href=#162 id=162 data-nosnippet>162</a>                (<span class="string">"IO_SMEAROR_ROTATION_ANIMATIONS"</span>, <span class="string">"true"</span>.to_string()),
+<a href=#163 id=163 data-nosnippet>163</a>                (<span class="string">"IO_SMEAROR_ROTATION_ANIMATION_SPEED_MS"</span>, <span class="string">"500"</span>.to_string()),
+<a href=#164 id=164 data-nosnippet>164</a>                (<span class="string">"IO_SMEAROR_ROTATION_ANIMATION_OVERSHOOT"</span>, <span class="string">"1.5"</span>.to_string()),
+<a href=#165 id=165 data-nosnippet>165</a>                (<span class="string">"IO_SMEAROR_ROTATION_ANIMATION_ZOOM"</span>, <span class="string">"0.8"</span>.to_string()),
+<a href=#166 id=166 data-nosnippet>166</a>                (<span class="string">"IO_SMEAROR_ROTATION_ANIMATION_KIND"</span>, <span class="string">"rotation"</span>.to_string()),
+<a href=#167 id=167 data-nosnippet>167</a>                (<span class="string">"IO_SMEAROR_ROTATION_INPUT_REGION"</span>, <span class="string">"false"</span>.to_string()),
+<a href=#168 id=168 data-nosnippet>168</a>            ]
+<a href=#169 id=169 data-nosnippet>169</a>        );
+<a href=#170 id=170 data-nosnippet>170</a>    }
+<a href=#171 id=171 data-nosnippet>171</a>
+<a href=#172 id=172 data-nosnippet>172</a>    <span class="doccomment">/// `apply` round-trips with the contract's wire codec: properties
+<a href=#173 id=173 data-nosnippet>173</a>    /// parsed via `RotationProperty::from_wire` land in the matching
+<a href=#174 id=174 data-nosnippet>174</a>    /// config fields.
+<a href=#175 id=175 data-nosnippet>175</a>    </span><span class="attr">#[test]
+<a href=#176 id=176 data-nosnippet>176</a>    </span><span class="kw">fn </span>test_apply() {
+<a href=#177 id=177 data-nosnippet>177</a>        <span class="kw">let </span><span class="kw-2">mut </span>config = RotationConfig::default();
+<a href=#178 id=178 data-nosnippet>178</a>        config.apply(RotationProperty::from_wire(<span class="kw-2">&amp;</span><span class="kw">crate</span>::property::ROTATION, <span class="string">"180"</span>).expect(<span class="string">"parses"</span>));
+<a href=#179 id=179 data-nosnippet>179</a>        <span class="macro">assert_eq!</span>(config.rotation, <span class="prelude-val">Some</span>(Rotation::from_degrees(<span class="number">180.0</span>)));
+<a href=#180 id=180 data-nosnippet>180</a>        config.apply(RotationProperty::FillStrategy(FillStrategy::Clamp));
+<a href=#181 id=181 data-nosnippet>181</a>        <span class="macro">assert_eq!</span>(config.fill_strategy, <span class="prelude-val">Some</span>(FillStrategy::Clamp));
+<a href=#182 id=182 data-nosnippet>182</a>        config.apply(RotationProperty::GestureRotation(<span class="bool-val">true</span>));
+<a href=#183 id=183 data-nosnippet>183</a>        <span class="macro">assert_eq!</span>(config.gesture_rotation, <span class="prelude-val">Some</span>(<span class="bool-val">true</span>));
+<a href=#184 id=184 data-nosnippet>184</a>    }
+<a href=#185 id=185 data-nosnippet>185</a>}
 </code></pre></div></section></main></body></html>

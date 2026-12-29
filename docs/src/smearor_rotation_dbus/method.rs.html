@@ -79,7 +79,7 @@
 <a href=#79 id=79 data-nosnippet>79</a>            <span class="string">"RotateBy" </span>=&gt; <span class="prelude-val">Ok</span>(<span class="self">Self</span>::RotateBy),
 <a href=#80 id=80 data-nosnippet>80</a>            <span class="kw">_ </span>=&gt; name
 <a href=#81 id=81 data-nosnippet>81</a>                .strip_prefix(<span class="string">"Set"</span>)
-<a href=#82 id=82 data-nosnippet>82</a>                .and_then(|property| RotationProperty::from_str(property).ok().map(<span class="self">Self</span>::Set))
+<a href=#82 id=82 data-nosnippet>82</a>                .and_then(|property| RotationProperty::from_str(property).ok().filter(RotationProperty::is_writable).map(<span class="self">Self</span>::Set))
 <a href=#83 id=83 data-nosnippet>83</a>                .or_else(|| {
 <a href=#84 id=84 data-nosnippet>84</a>                    name.strip_prefix(<span class="string">"Get"</span>)
 <a href=#85 id=85 data-nosnippet>85</a>                        .and_then(|property| RotationProperty::from_str(property).ok().map(<span class="self">Self</span>::Get))
