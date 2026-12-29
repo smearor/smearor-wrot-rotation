@@ -92,4 +92,18 @@ mod tests {
         assert_eq!(SupportedProperties::from_str("Fill;Rotation"), Ok(names));
         assert_eq!(SupportedProperties::from_str(""), Ok(SupportedProperties::default()));
     }
+
+    /// The `as` wire form decodes through `TryFrom` - sorted and
+    /// deduplicated like `from_names`.
+    #[cfg(feature = "zbus")]
+    #[test]
+    fn try_from_decodes_the_as_wire_form() {
+        let variant = zbus::Variant::from(vec!["Rotation", "Fill", "Rotation"]);
+        let owned = zbus::OwnedVariant::try_from(variant).expect("owned variant");
+        let names = SupportedProperties::try_from(&owned).expect("as decodes");
+        assert_eq!(names.as_slice(), &["Fill", "Rotation"]);
+        // A non-`as` variant reports `IncorrectType`, not a panic.
+        let scalar = zbus::OwnedVariant::try_from(zbus::Variant::from(42_u64)).expect("owned variant");
+        assert!(SupportedProperties::try_from(&scalar).is_err());
+    }
 }

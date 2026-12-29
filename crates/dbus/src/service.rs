@@ -283,6 +283,18 @@ mod tests {
         assert_eq!(RotationProperty::Rotation.variant(&backend).get::<f64>(), Some(Degrees::new(90.0).as_f64()));
     }
 
+    /// `GetAll`/`Get` on `SupportedProperties` answers exactly the
+    /// names the backend declares - the `as` consumers' property
+    /// gating reads.
+    #[test]
+    fn supported_properties_reports_the_declared_names() {
+        let backend = MockBackend::default();
+        let variant = RotationProperty::SupportedProperties.variant(&backend);
+        assert_eq!(variant.get::<Vec<String>>(), Some(vec!["Rotation".to_string(), "SupportedProperties".to_string()]));
+        // And stays read-only.
+        assert!(!RotationProperty::SupportedProperties.set(&backend, &variant));
+    }
+
     /// `watch_fn` arms the backend's `watch`; its `PspecName` callback
     /// maps through `from_pspec_name` into a debounced
     /// `PropertiesChanged` carrying the live backend value. Uses the
