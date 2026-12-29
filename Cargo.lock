@@ -132,7 +132,7 @@ checksum = "1e479a42d1e9018dfd6bc42c7c719078ec5a9f697a53520cbdf076569af6fcf9"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -485,7 +485,7 @@ checksum = "9fb9654ba8355388abeb8dcb4fc62f511300867002afc858860463bdd9fe0c44"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -665,7 +665,7 @@ dependencies = [
  "heck",
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -796,7 +796,7 @@ dependencies = [
  "proc-macro-crate",
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -1123,7 +1123,7 @@ dependencies = [
  "pest_meta",
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -1231,7 +1231,7 @@ checksum = "92ecd8964f8453721699a1ed72037b0db49ce2f5a5138486ee89bed6f67cdf3a"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -1310,7 +1310,7 @@ dependencies = [
  "proc-macro2",
  "quote",
  "serde_derive_internals",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -1346,7 +1346,7 @@ checksum = "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -1357,7 +1357,7 @@ checksum = "f852137cce035d6a4df67ccce505ff6b3e9fd3a10e3e52b24dc71e650bb1a9bd"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -1381,7 +1381,7 @@ checksum = "8d3b1629de253c70a0508c3899572da79ca359fdab27c7920ff00406df418906"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -1432,7 +1432,7 @@ checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
 [[package]]
 name = "smearor-commons-animation"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#b5ca52028ed8a5d0524bf1e14d291dfee0b89cf0"
+source = "git+https://github.com/smearor/smearor-commons.git#c6e9fd14d71469fd3025a630fce2e276064004d9"
 dependencies = [
  "gtk4",
  "serde",
@@ -1442,7 +1442,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-contract"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#b5ca52028ed8a5d0524bf1e14d291dfee0b89cf0"
+source = "git+https://github.com/smearor/smearor-commons.git#c6e9fd14d71469fd3025a630fce2e276064004d9"
 dependencies = [
  "glib",
  "thiserror",
@@ -1452,7 +1452,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-daemon"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#b5ca52028ed8a5d0524bf1e14d291dfee0b89cf0"
+source = "git+https://github.com/smearor/smearor-commons.git#c6e9fd14d71469fd3025a630fce2e276064004d9"
 dependencies = [
  "gio",
  "glib",
@@ -1466,7 +1466,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-dbus"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#b5ca52028ed8a5d0524bf1e14d291dfee0b89cf0"
+source = "git+https://github.com/smearor/smearor-commons.git#c6e9fd14d71469fd3025a630fce2e276064004d9"
 dependencies = [
  "serde",
  "serde_json",
@@ -1479,7 +1479,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-geometry"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#b5ca52028ed8a5d0524bf1e14d291dfee0b89cf0"
+source = "git+https://github.com/smearor/smearor-commons.git#c6e9fd14d71469fd3025a630fce2e276064004d9"
 dependencies = [
  "cairo-rs",
  "glib",
@@ -1492,7 +1492,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-layer"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#b5ca52028ed8a5d0524bf1e14d291dfee0b89cf0"
+source = "git+https://github.com/smearor/smearor-commons.git#c6e9fd14d71469fd3025a630fce2e276064004d9"
 dependencies = [
  "gtk4-layer-shell",
  "serde",
@@ -1503,7 +1503,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-timing"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#b5ca52028ed8a5d0524bf1e14d291dfee0b89cf0"
+source = "git+https://github.com/smearor/smearor-commons.git#c6e9fd14d71469fd3025a630fce2e276064004d9"
 dependencies = [
  "glib",
  "schemars",
@@ -1514,7 +1514,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-xdg"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#b5ca52028ed8a5d0524bf1e14d291dfee0b89cf0"
+source = "git+https://github.com/smearor/smearor-commons.git#c6e9fd14d71469fd3025a630fce2e276064004d9"
 dependencies = [
  "serde",
 ]
@@ -1648,9 +1648,9 @@ dependencies = [
 
 [[package]]
 name = "syn"
-version = "3.0.11"
+version = "3.0.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5a94fe7f87ab77057b1672484e386eb8645b0b9b59db4ee8caca9ee41997aef2"
+checksum = "b72eeaa69e2cd64084ba427a92c2838858189ee7942021345e2e5cedf20f3ae5"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1704,22 +1704,23 @@ dependencies = [
 
 [[package]]
 name = "thiserror"
-version = "2.0.24"
+version = "2.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c21300cb2a837045128c2d4c73955e9e85128ad08d789c1b41c24ee1b116d8d6"
+checksum = "ea02127266918ef4da7ab8c4599b7fbd21e7bc6627fc2454b9834b3a17cfb7c6"
 dependencies = [
  "thiserror-impl",
 ]
 
 [[package]]
 name = "thiserror-impl"
-version = "2.0.24"
+version = "2.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a34eeede7ab47a68da2c8682932c532f95f05d48040854615b1abea0beb3f2a1"
+checksum = "8affb847cf9e2042115052c2c7103652ebffd3a83225849e2434b0266e7a0e1f"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
+ "unicode-ident",
 ]
 
 [[package]]
@@ -1801,7 +1802,7 @@ checksum = "a1bf18edb3c3149ac77584ae2b04ad490ff938f9acf35a61296cf105509fef64"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -1887,7 +1888,7 @@ dependencies = [
  "bumpalo",
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
  "wasm-bindgen-shared",
 ]
 
@@ -1979,7 +1980,7 @@ checksum = "20a1d9475002d1c9c4384c132dc115c530a26780472885d271202e1c7366e375"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
  "zbus_utils",
 ]
 
@@ -1992,7 +1993,7 @@ dependencies = [
  "proc-macro2",
  "quote",
  "serde",
- "syn 3.0.11",
+ "syn 3.0.12",
  "winnow",
 ]
 
@@ -2013,12 +2014,12 @@ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 
 [[package]]
 name = "zocket"
-version = "0.2.2"
+version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "17f93525a9098423fbb5e6106aec63a65c00ef72ead7e25b8c494b68ba6ce66c"
+checksum = "23027b21d353bf1a7f8cad440bd361e40c1c408d240053e94aafb6fc44a45102"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]
