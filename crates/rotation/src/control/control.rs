@@ -160,10 +160,6 @@ impl RotationBackend for RotationControl {
         self.set_animation_kind(kind);
     }
 
-    fn capabilities(&self) -> RotationCapabilities {
-        self.imp().backend.borrow().as_ref().map_or(Self::CORE, |backend| backend.capabilities())
-    }
-
     fn rotation_mode(&self) -> RotationMode {
         self.imp()
             .backend
@@ -186,6 +182,10 @@ impl RotationBackend for RotationControl {
             .borrow()
             .as_ref()
             .map_or_else(AllowedRotations::default, |backend| backend.preferred_rotations())
+    }
+
+    fn capabilities(&self) -> RotationCapabilities {
+        self.imp().backend.borrow().as_ref().map_or(Self::CORE, |backend| backend.capabilities())
     }
 
     fn watch(&self, callback: WatchCallback) -> Option<Box<dyn FnOnce()>> {
