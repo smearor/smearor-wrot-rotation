@@ -111,6 +111,14 @@ pub trait RotationBackend: Debug {
         let _ = callback;
         None
     }
+
+    /// Periodic-diff hook for signal-free sources: a host with a
+    /// frame/tick loop calls `poll` once per tick; the backend
+    /// re-reads its source, diffs against the last seen value and
+    /// fires the armed `watch` callback on a moved property. The
+    /// default does nothing - sources with a real change signal (and
+    /// control-path backends that fire directly) do not need it.
+    fn poll(&self) {}
 }
 
 /// The change-report callback [`RotationBackend::watch`] receives:
