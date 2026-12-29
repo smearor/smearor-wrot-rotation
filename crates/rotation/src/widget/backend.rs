@@ -1,6 +1,7 @@
 use crate::RotationBackend;
 use crate::RotationControlHandler;
 use crate::RotationWidget;
+use crate::SmearorRotation;
 use crate::WatchCallback;
 use glib::prelude::*;
 use smearor_commons_contract::PspecName;
@@ -21,8 +22,13 @@ impl RotationBackend for RotationWidget {
         RotationControlHandler::rotation(self)
     }
 
+    /// Contract writes land instantly: `Rotation` is the logical
+    /// value, so a `Get`/`GetAll` right after `Set` must read back the
+    /// target - an animated write would report in-flight frames as
+    /// the property and flood peers with transient
+    /// `PropertiesChanged` values.
     fn set_rotation(&self, rotation: RotationRad) {
-        self.set_rotation_with_animation(rotation);
+        RotationControlHandler::set_rotation(self, SmearorRotation::from(rotation));
     }
 
     fn gesture_rotation(&self) -> bool {
