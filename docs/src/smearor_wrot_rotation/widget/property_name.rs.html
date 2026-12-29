@@ -61,4 +61,16 @@
 <a href=#61 id=61 data-nosnippet>61</a>/// There is no real pspec (the declaration is static per backend), so
 <a href=#62 id=62 data-nosnippet>62</a>/// `watch` never sees it.
 <a href=#63 id=63 data-nosnippet>63</a></span><span class="kw">pub const </span>SUPPORTED_PROPERTIES: PspecName&lt;<span class="lifetime">'static</span>&gt; = PspecName::new(<span class="string">"supported-properties"</span>);
+<a href=#64 id=64 data-nosnippet>64</a>
+<a href=#65 id=65 data-nosnippet>65</a><span class="doccomment">/// `rotation-mode` - the canonical notify name the
+<a href=#66 id=66 data-nosnippet>66</a>/// `io.smearor.Rotation1` contract maps `RotationMode` onto. There is
+<a href=#67 id=67 data-nosnippet>67</a>/// no real pspec; a backend whose vocabulary changes fires this name
+<a href=#68 id=68 data-nosnippet>68</a>/// through `watch`.
+<a href=#69 id=69 data-nosnippet>69</a></span><span class="kw">pub const </span>ROTATION_MODE: PspecName&lt;<span class="lifetime">'static</span>&gt; = PspecName::new(<span class="string">"rotation-mode"</span>);
+<a href=#70 id=70 data-nosnippet>70</a>
+<a href=#71 id=71 data-nosnippet>71</a><span class="doccomment">/// `allowed-rotations` - the canonical notify name the
+<a href=#72 id=72 data-nosnippet>72</a>/// `io.smearor.Rotation1` contract maps `AllowedRotations` onto.
+<a href=#73 id=73 data-nosnippet>73</a>/// There is no real pspec; a backend whose position list changes fires
+<a href=#74 id=74 data-nosnippet>74</a>/// this name through `watch`.
+<a href=#75 id=75 data-nosnippet>75</a></span><span class="kw">pub const </span>ALLOWED_ROTATIONS: PspecName&lt;<span class="lifetime">'static</span>&gt; = PspecName::new(<span class="string">"allowed-rotations"</span>);
 </code></pre></div></section></main></body></html>

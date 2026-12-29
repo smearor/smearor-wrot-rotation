@@ -3,117 +3,144 @@
 <a href=#3 id=3 data-nosnippet>3</a><span class="kw">use </span>smearor_commons_geometry::RotationRad;
 <a href=#4 id=4 data-nosnippet>4</a><span class="kw">use </span>smearor_commons_geometry::ScaleFactor;
 <a href=#5 id=5 data-nosnippet>5</a><span class="kw">use </span>smearor_commons_timing::Milliseconds;
-<a href=#6 id=6 data-nosnippet>6</a><span class="kw">use </span>smearor_rotation_model::AnimationKind;
-<a href=#7 id=7 data-nosnippet>7</a><span class="kw">use </span>smearor_rotation_model::FillStrategy;
-<a href=#8 id=8 data-nosnippet>8</a><span class="kw">use </span>smearor_rotation_model::RotationCapabilities;
-<a href=#9 id=9 data-nosnippet>9</a><span class="kw">use </span>std::fmt::Debug;
-<a href=#10 id=10 data-nosnippet>10</a>
-<a href=#11 id=11 data-nosnippet>11</a><span class="doccomment">/// Semantics behind `io.smearor.Rotation1` - which object turns and
-<a href=#12 id=12 data-nosnippet>12</a>/// which of the twelve contract properties are honored.
-<a href=#13 id=13 data-nosnippet>13</a>///
-<a href=#14 id=14 data-nosnippet>14</a>/// [`Self::capabilities`] gates the D-Bus surface; [`Self::watch`] is
-<a href=#15 id=15 data-nosnippet>15</a>/// the change source the service needs instead of GObject `notify`, so
-<a href=#16 id=16 data-nosnippet>16</a>/// GObject-free backends (engines) can serve the contract directly.
-<a href=#17 id=17 data-nosnippet>17</a>///
-<a href=#18 id=18 data-nosnippet>18</a>/// Getters and setters come in symmetric pairs per contract property.
-<a href=#19 id=19 data-nosnippet>19</a>/// A default setter is a no-op and a default getter answers the
-<a href=#20 id=20 data-nosnippet>20</a>/// property's default value - together they mark the property
-<a href=#21 id=21 data-nosnippet>21</a>/// unsupported. `rotation`/`set_rotation` have no default: a backend
-<a href=#22 id=22 data-nosnippet>22</a>/// that cannot report an angle is no `io.smearor.Rotation1`.
-<a href=#23 id=23 data-nosnippet>23</a></span><span class="kw">pub trait </span>RotationBackend: Debug {
-<a href=#24 id=24 data-nosnippet>24</a>    <span class="doccomment">/// `Rotation` - the current view orientation.
-<a href=#25 id=25 data-nosnippet>25</a>    </span><span class="kw">fn </span>rotation(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; RotationRad;
-<a href=#26 id=26 data-nosnippet>26</a>    <span class="doccomment">/// Writes `Rotation` - animating when the backend supports it.
-<a href=#27 id=27 data-nosnippet>27</a>    </span><span class="kw">fn </span>set_rotation(<span class="kw-2">&amp;</span><span class="self">self</span>, rotation: RotationRad);
-<a href=#28 id=28 data-nosnippet>28</a>    <span class="doccomment">/// `GestureRotation` - touch rotation gestures enabled.
-<a href=#29 id=29 data-nosnippet>29</a>    </span><span class="kw">fn </span>gesture_rotation(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
-<a href=#30 id=30 data-nosnippet>30</a>        <span class="bool-val">false
-<a href=#31 id=31 data-nosnippet>31</a>    </span>}
-<a href=#32 id=32 data-nosnippet>32</a>    <span class="doccomment">/// Writes `GestureRotation` - no-op when unsupported.
-<a href=#33 id=33 data-nosnippet>33</a>    </span><span class="kw">fn </span>set_gesture_rotation(<span class="kw-2">&amp;</span><span class="self">self</span>, _enabled: bool) {}
-<a href=#34 id=34 data-nosnippet>34</a>    <span class="doccomment">/// `Animations` - rotation transitions animated.
-<a href=#35 id=35 data-nosnippet>35</a>    </span><span class="kw">fn </span>animations(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
-<a href=#36 id=36 data-nosnippet>36</a>        <span class="bool-val">false
-<a href=#37 id=37 data-nosnippet>37</a>    </span>}
-<a href=#38 id=38 data-nosnippet>38</a>    <span class="doccomment">/// Writes `Animations` - no-op when unsupported.
-<a href=#39 id=39 data-nosnippet>39</a>    </span><span class="kw">fn </span>set_animations(<span class="kw-2">&amp;</span><span class="self">self</span>, _enabled: bool) {}
-<a href=#40 id=40 data-nosnippet>40</a>    <span class="doccomment">/// `AnimationSpeedMs` - transition duration.
-<a href=#41 id=41 data-nosnippet>41</a>    </span><span class="kw">fn </span>animation_speed_ms(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Milliseconds {
-<a href=#42 id=42 data-nosnippet>42</a>        Milliseconds::new(<span class="number">0</span>)
-<a href=#43 id=43 data-nosnippet>43</a>    }
-<a href=#44 id=44 data-nosnippet>44</a>    <span class="doccomment">/// Writes `AnimationSpeedMs` - no-op when unsupported.
-<a href=#45 id=45 data-nosnippet>45</a>    </span><span class="kw">fn </span>set_animation_speed_ms(<span class="kw-2">&amp;</span><span class="self">self</span>, _ms: Milliseconds) {}
-<a href=#46 id=46 data-nosnippet>46</a>    <span class="doccomment">/// `AnimationOvershoot` - the rotation spring's overshoot.
-<a href=#47 id=47 data-nosnippet>47</a>    </span><span class="kw">fn </span>animation_overshoot(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Factor {
-<a href=#48 id=48 data-nosnippet>48</a>        Factor::default()
-<a href=#49 id=49 data-nosnippet>49</a>    }
-<a href=#50 id=50 data-nosnippet>50</a>    <span class="doccomment">/// Writes `AnimationOvershoot` - no-op when unsupported.
-<a href=#51 id=51 data-nosnippet>51</a>    </span><span class="kw">fn </span>set_animation_overshoot(<span class="kw-2">&amp;</span><span class="self">self</span>, _value: Factor) {}
-<a href=#52 id=52 data-nosnippet>52</a>    <span class="doccomment">/// `AnimationZoom` - zoom-out scale during animated rotations.
-<a href=#53 id=53 data-nosnippet>53</a>    </span><span class="kw">fn </span>animation_zoom(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; ScaleFactor {
-<a href=#54 id=54 data-nosnippet>54</a>        ScaleFactor::ONE
-<a href=#55 id=55 data-nosnippet>55</a>    }
-<a href=#56 id=56 data-nosnippet>56</a>    <span class="doccomment">/// Writes `AnimationZoom` - no-op when unsupported.
-<a href=#57 id=57 data-nosnippet>57</a>    </span><span class="kw">fn </span>set_animation_zoom(<span class="kw-2">&amp;</span><span class="self">self</span>, _value: ScaleFactor) {}
-<a href=#58 id=58 data-nosnippet>58</a>    <span class="doccomment">/// `AnimationKind` - which transition animation runs.
-<a href=#59 id=59 data-nosnippet>59</a>    </span><span class="kw">fn </span>animation_kind(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; AnimationKind {
-<a href=#60 id=60 data-nosnippet>60</a>        AnimationKind::default()
-<a href=#61 id=61 data-nosnippet>61</a>    }
-<a href=#62 id=62 data-nosnippet>62</a>    <span class="doccomment">/// Writes `AnimationKind` - no-op when unsupported.
-<a href=#63 id=63 data-nosnippet>63</a>    </span><span class="kw">fn </span>set_animation_kind(<span class="kw-2">&amp;</span><span class="self">self</span>, _kind: AnimationKind) {}
-<a href=#64 id=64 data-nosnippet>64</a>    <span class="doccomment">/// `Fill` - grow the child to fill the rotated allocation.
-<a href=#65 id=65 data-nosnippet>65</a>    </span><span class="kw">fn </span>fill(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
-<a href=#66 id=66 data-nosnippet>66</a>        <span class="bool-val">false
-<a href=#67 id=67 data-nosnippet>67</a>    </span>}
-<a href=#68 id=68 data-nosnippet>68</a>    <span class="doccomment">/// Writes `Fill` - no-op when unsupported.
-<a href=#69 id=69 data-nosnippet>69</a>    </span><span class="kw">fn </span>set_fill(<span class="kw-2">&amp;</span><span class="self">self</span>, _enabled: bool) {}
-<a href=#70 id=70 data-nosnippet>70</a>    <span class="doccomment">/// `FillStrategy` - how the child scales into the allocation.
-<a href=#71 id=71 data-nosnippet>71</a>    </span><span class="kw">fn </span>fill_strategy(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; FillStrategy {
-<a href=#72 id=72 data-nosnippet>72</a>        FillStrategy::default()
-<a href=#73 id=73 data-nosnippet>73</a>    }
-<a href=#74 id=74 data-nosnippet>74</a>    <span class="doccomment">/// Writes `FillStrategy` - no-op when unsupported.
-<a href=#75 id=75 data-nosnippet>75</a>    </span><span class="kw">fn </span>set_fill_strategy(<span class="kw-2">&amp;</span><span class="self">self</span>, _strategy: FillStrategy) {}
-<a href=#76 id=76 data-nosnippet>76</a>    <span class="doccomment">/// `NaturalChildSize` - measure the child at its natural size.
-<a href=#77 id=77 data-nosnippet>77</a>    </span><span class="kw">fn </span>natural_child_size(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
-<a href=#78 id=78 data-nosnippet>78</a>        <span class="bool-val">false
-<a href=#79 id=79 data-nosnippet>79</a>    </span>}
-<a href=#80 id=80 data-nosnippet>80</a>    <span class="doccomment">/// Writes `NaturalChildSize` - no-op when unsupported.
-<a href=#81 id=81 data-nosnippet>81</a>    </span><span class="kw">fn </span>set_natural_child_size(<span class="kw-2">&amp;</span><span class="self">self</span>, _enabled: bool) {}
-<a href=#82 id=82 data-nosnippet>82</a>    <span class="doccomment">/// `MeasureRotatedBounds` - report rotated bounds to the layout.
-<a href=#83 id=83 data-nosnippet>83</a>    </span><span class="kw">fn </span>measure_rotated_bounds(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
-<a href=#84 id=84 data-nosnippet>84</a>        <span class="bool-val">false
-<a href=#85 id=85 data-nosnippet>85</a>    </span>}
-<a href=#86 id=86 data-nosnippet>86</a>    <span class="doccomment">/// Writes `MeasureRotatedBounds` - no-op when unsupported.
-<a href=#87 id=87 data-nosnippet>87</a>    </span><span class="kw">fn </span>set_measure_rotated_bounds(<span class="kw-2">&amp;</span><span class="self">self</span>, _enabled: bool) {}
-<a href=#88 id=88 data-nosnippet>88</a>    <span class="doccomment">/// `InputRegion` - rotate the input region along with the view.
-<a href=#89 id=89 data-nosnippet>89</a>    </span><span class="kw">fn </span>input_region(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
-<a href=#90 id=90 data-nosnippet>90</a>        <span class="bool-val">false
-<a href=#91 id=91 data-nosnippet>91</a>    </span>}
-<a href=#92 id=92 data-nosnippet>92</a>    <span class="doccomment">/// Writes `InputRegion` - no-op when unsupported.
-<a href=#93 id=93 data-nosnippet>93</a>    </span><span class="kw">fn </span>set_input_region(<span class="kw-2">&amp;</span><span class="self">self</span>, _enabled: bool) {}
-<a href=#94 id=94 data-nosnippet>94</a>
-<a href=#95 id=95 data-nosnippet>95</a>    <span class="doccomment">/// The contract properties this backend honors; gates the D-Bus
-<a href=#96 id=96 data-nosnippet>96</a>    /// surface (filtered `interface_xml`, `SupportedProperties`,
-<a href=#97 id=97 data-nosnippet>97</a>    /// caps-checked `Set`).
-<a href=#98 id=98 data-nosnippet>98</a>    </span><span class="kw">fn </span>capabilities(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; RotationCapabilities {
-<a href=#99 id=99 data-nosnippet>99</a>        RotationCapabilities::ROTATION
-<a href=#100 id=100 data-nosnippet>100</a>    }
-<a href=#101 id=101 data-nosnippet>101</a>
-<a href=#102 id=102 data-nosnippet>102</a>    <span class="doccomment">/// Change source replacing GObject `notify`: `cb` fires with the
-<a href=#103 id=103 data-nosnippet>103</a>    /// typed `PspecName` of every changed property. The return value is
-<a href=#104 id=104 data-nosnippet>104</a>    /// a drop-guard disconnecting the watch; `None` means the backend
-<a href=#105 id=105 data-nosnippet>105</a>    /// never reports spontaneous changes.
-<a href=#106 id=106 data-nosnippet>106</a>    ///
-<a href=#107 id=107 data-nosnippet>107</a>    /// Notify rule: a backend whose *capabilities* change fires
-<a href=#108 id=108 data-nosnippet>108</a>    /// `supported-properties` (the meta-property's canonical pspec
-<a href=#109 id=109 data-nosnippet>109</a>    /// name); ordinary state changes fire the property's own name.
-<a href=#110 id=110 data-nosnippet>110</a>    </span><span class="kw">fn </span>watch(<span class="kw-2">&amp;</span><span class="self">self</span>, callback: WatchCallback) -&gt; <span class="prelude-ty">Option</span>&lt;Box&lt;<span class="kw">dyn </span>FnOnce()&gt;&gt; {
-<a href=#111 id=111 data-nosnippet>111</a>        <span class="kw">let _ </span>= callback;
-<a href=#112 id=112 data-nosnippet>112</a>        <span class="prelude-val">None
-<a href=#113 id=113 data-nosnippet>113</a>    </span>}
-<a href=#114 id=114 data-nosnippet>114</a>}
-<a href=#115 id=115 data-nosnippet>115</a>
-<a href=#116 id=116 data-nosnippet>116</a><span class="doccomment">/// The change-report callback [`RotationBackend::watch`] receives:
-<a href=#117 id=117 data-nosnippet>117</a>/// fired with the `PspecName` of every property the backend changed.
-<a href=#118 id=118 data-nosnippet>118</a></span><span class="kw">pub type </span>WatchCallback = Box&lt;<span class="kw">dyn </span>Fn(PspecName&lt;<span class="lifetime">'static</span>&gt;)&gt;;
+<a href=#6 id=6 data-nosnippet>6</a><span class="kw">use </span>smearor_rotation_model::AllowedRotations;
+<a href=#7 id=7 data-nosnippet>7</a><span class="kw">use </span>smearor_rotation_model::AnimationKind;
+<a href=#8 id=8 data-nosnippet>8</a><span class="kw">use </span>smearor_rotation_model::FillStrategy;
+<a href=#9 id=9 data-nosnippet>9</a><span class="kw">use </span>smearor_rotation_model::RotationCapabilities;
+<a href=#10 id=10 data-nosnippet>10</a><span class="kw">use </span>smearor_rotation_model::RotationMode;
+<a href=#11 id=11 data-nosnippet>11</a><span class="kw">use </span>std::fmt::Debug;
+<a href=#12 id=12 data-nosnippet>12</a>
+<a href=#13 id=13 data-nosnippet>13</a><span class="doccomment">/// Semantics behind `io.smearor.Rotation1` - which object turns and
+<a href=#14 id=14 data-nosnippet>14</a>/// which of the twelve writable contract properties are honored.
+<a href=#15 id=15 data-nosnippet>15</a>///
+<a href=#16 id=16 data-nosnippet>16</a>/// [`Self::capabilities`] gates the D-Bus surface; [`Self::watch`] is
+<a href=#17 id=17 data-nosnippet>17</a>/// the change source the service needs instead of GObject `notify`, so
+<a href=#18 id=18 data-nosnippet>18</a>/// GObject-free backends (engines) can serve the contract directly.
+<a href=#19 id=19 data-nosnippet>19</a>///
+<a href=#20 id=20 data-nosnippet>20</a>/// Getters and setters come in symmetric pairs per contract property.
+<a href=#21 id=21 data-nosnippet>21</a>/// A default setter is a no-op and a default getter answers the
+<a href=#22 id=22 data-nosnippet>22</a>/// property's default value - together they mark the property
+<a href=#23 id=23 data-nosnippet>23</a>/// unsupported. `rotation`/`set_rotation` have no default: a backend
+<a href=#24 id=24 data-nosnippet>24</a>/// that cannot report an angle is no `io.smearor.Rotation1`.
+<a href=#25 id=25 data-nosnippet>25</a></span><span class="kw">pub trait </span>RotationBackend: Debug {
+<a href=#26 id=26 data-nosnippet>26</a>    <span class="doccomment">/// `Rotation` - the current view orientation.
+<a href=#27 id=27 data-nosnippet>27</a>    </span><span class="kw">fn </span>rotation(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; RotationRad;
+<a href=#28 id=28 data-nosnippet>28</a>    <span class="doccomment">/// Writes `Rotation` - animating when the backend supports it.
+<a href=#29 id=29 data-nosnippet>29</a>    </span><span class="kw">fn </span>set_rotation(<span class="kw-2">&amp;</span><span class="self">self</span>, rotation: RotationRad);
+<a href=#30 id=30 data-nosnippet>30</a>    <span class="doccomment">/// `GestureRotation` - touch rotation gestures enabled.
+<a href=#31 id=31 data-nosnippet>31</a>    </span><span class="kw">fn </span>gesture_rotation(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
+<a href=#32 id=32 data-nosnippet>32</a>        <span class="bool-val">false
+<a href=#33 id=33 data-nosnippet>33</a>    </span>}
+<a href=#34 id=34 data-nosnippet>34</a>    <span class="doccomment">/// Writes `GestureRotation` - no-op when unsupported.
+<a href=#35 id=35 data-nosnippet>35</a>    </span><span class="kw">fn </span>set_gesture_rotation(<span class="kw-2">&amp;</span><span class="self">self</span>, _enabled: bool) {}
+<a href=#36 id=36 data-nosnippet>36</a>    <span class="doccomment">/// `Animations` - rotation transitions animated.
+<a href=#37 id=37 data-nosnippet>37</a>    </span><span class="kw">fn </span>animations(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
+<a href=#38 id=38 data-nosnippet>38</a>        <span class="bool-val">false
+<a href=#39 id=39 data-nosnippet>39</a>    </span>}
+<a href=#40 id=40 data-nosnippet>40</a>    <span class="doccomment">/// Writes `Animations` - no-op when unsupported.
+<a href=#41 id=41 data-nosnippet>41</a>    </span><span class="kw">fn </span>set_animations(<span class="kw-2">&amp;</span><span class="self">self</span>, _enabled: bool) {}
+<a href=#42 id=42 data-nosnippet>42</a>    <span class="doccomment">/// `AnimationSpeedMs` - transition duration.
+<a href=#43 id=43 data-nosnippet>43</a>    </span><span class="kw">fn </span>animation_speed_ms(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Milliseconds {
+<a href=#44 id=44 data-nosnippet>44</a>        Milliseconds::new(<span class="number">0</span>)
+<a href=#45 id=45 data-nosnippet>45</a>    }
+<a href=#46 id=46 data-nosnippet>46</a>    <span class="doccomment">/// Writes `AnimationSpeedMs` - no-op when unsupported.
+<a href=#47 id=47 data-nosnippet>47</a>    </span><span class="kw">fn </span>set_animation_speed_ms(<span class="kw-2">&amp;</span><span class="self">self</span>, _ms: Milliseconds) {}
+<a href=#48 id=48 data-nosnippet>48</a>    <span class="doccomment">/// `AnimationOvershoot` - the rotation spring's overshoot.
+<a href=#49 id=49 data-nosnippet>49</a>    </span><span class="kw">fn </span>animation_overshoot(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Factor {
+<a href=#50 id=50 data-nosnippet>50</a>        Factor::default()
+<a href=#51 id=51 data-nosnippet>51</a>    }
+<a href=#52 id=52 data-nosnippet>52</a>    <span class="doccomment">/// Writes `AnimationOvershoot` - no-op when unsupported.
+<a href=#53 id=53 data-nosnippet>53</a>    </span><span class="kw">fn </span>set_animation_overshoot(<span class="kw-2">&amp;</span><span class="self">self</span>, _value: Factor) {}
+<a href=#54 id=54 data-nosnippet>54</a>    <span class="doccomment">/// `AnimationZoom` - zoom-out scale during animated rotations.
+<a href=#55 id=55 data-nosnippet>55</a>    </span><span class="kw">fn </span>animation_zoom(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; ScaleFactor {
+<a href=#56 id=56 data-nosnippet>56</a>        ScaleFactor::ONE
+<a href=#57 id=57 data-nosnippet>57</a>    }
+<a href=#58 id=58 data-nosnippet>58</a>    <span class="doccomment">/// Writes `AnimationZoom` - no-op when unsupported.
+<a href=#59 id=59 data-nosnippet>59</a>    </span><span class="kw">fn </span>set_animation_zoom(<span class="kw-2">&amp;</span><span class="self">self</span>, _value: ScaleFactor) {}
+<a href=#60 id=60 data-nosnippet>60</a>    <span class="doccomment">/// `AnimationKind` - which transition animation runs.
+<a href=#61 id=61 data-nosnippet>61</a>    </span><span class="kw">fn </span>animation_kind(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; AnimationKind {
+<a href=#62 id=62 data-nosnippet>62</a>        AnimationKind::default()
+<a href=#63 id=63 data-nosnippet>63</a>    }
+<a href=#64 id=64 data-nosnippet>64</a>    <span class="doccomment">/// Writes `AnimationKind` - no-op when unsupported.
+<a href=#65 id=65 data-nosnippet>65</a>    </span><span class="kw">fn </span>set_animation_kind(<span class="kw-2">&amp;</span><span class="self">self</span>, _kind: AnimationKind) {}
+<a href=#66 id=66 data-nosnippet>66</a>    <span class="doccomment">/// `Fill` - grow the child to fill the rotated allocation.
+<a href=#67 id=67 data-nosnippet>67</a>    </span><span class="kw">fn </span>fill(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
+<a href=#68 id=68 data-nosnippet>68</a>        <span class="bool-val">false
+<a href=#69 id=69 data-nosnippet>69</a>    </span>}
+<a href=#70 id=70 data-nosnippet>70</a>    <span class="doccomment">/// Writes `Fill` - no-op when unsupported.
+<a href=#71 id=71 data-nosnippet>71</a>    </span><span class="kw">fn </span>set_fill(<span class="kw-2">&amp;</span><span class="self">self</span>, _enabled: bool) {}
+<a href=#72 id=72 data-nosnippet>72</a>    <span class="doccomment">/// `FillStrategy` - how the child scales into the allocation.
+<a href=#73 id=73 data-nosnippet>73</a>    </span><span class="kw">fn </span>fill_strategy(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; FillStrategy {
+<a href=#74 id=74 data-nosnippet>74</a>        FillStrategy::default()
+<a href=#75 id=75 data-nosnippet>75</a>    }
+<a href=#76 id=76 data-nosnippet>76</a>    <span class="doccomment">/// Writes `FillStrategy` - no-op when unsupported.
+<a href=#77 id=77 data-nosnippet>77</a>    </span><span class="kw">fn </span>set_fill_strategy(<span class="kw-2">&amp;</span><span class="self">self</span>, _strategy: FillStrategy) {}
+<a href=#78 id=78 data-nosnippet>78</a>    <span class="doccomment">/// `NaturalChildSize` - measure the child at its natural size.
+<a href=#79 id=79 data-nosnippet>79</a>    </span><span class="kw">fn </span>natural_child_size(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
+<a href=#80 id=80 data-nosnippet>80</a>        <span class="bool-val">false
+<a href=#81 id=81 data-nosnippet>81</a>    </span>}
+<a href=#82 id=82 data-nosnippet>82</a>    <span class="doccomment">/// Writes `NaturalChildSize` - no-op when unsupported.
+<a href=#83 id=83 data-nosnippet>83</a>    </span><span class="kw">fn </span>set_natural_child_size(<span class="kw-2">&amp;</span><span class="self">self</span>, _enabled: bool) {}
+<a href=#84 id=84 data-nosnippet>84</a>    <span class="doccomment">/// `MeasureRotatedBounds` - report rotated bounds to the layout.
+<a href=#85 id=85 data-nosnippet>85</a>    </span><span class="kw">fn </span>measure_rotated_bounds(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
+<a href=#86 id=86 data-nosnippet>86</a>        <span class="bool-val">false
+<a href=#87 id=87 data-nosnippet>87</a>    </span>}
+<a href=#88 id=88 data-nosnippet>88</a>    <span class="doccomment">/// Writes `MeasureRotatedBounds` - no-op when unsupported.
+<a href=#89 id=89 data-nosnippet>89</a>    </span><span class="kw">fn </span>set_measure_rotated_bounds(<span class="kw-2">&amp;</span><span class="self">self</span>, _enabled: bool) {}
+<a href=#90 id=90 data-nosnippet>90</a>    <span class="doccomment">/// `InputRegion` - rotate the input region along with the view.
+<a href=#91 id=91 data-nosnippet>91</a>    </span><span class="kw">fn </span>input_region(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
+<a href=#92 id=92 data-nosnippet>92</a>        <span class="bool-val">false
+<a href=#93 id=93 data-nosnippet>93</a>    </span>}
+<a href=#94 id=94 data-nosnippet>94</a>    <span class="doccomment">/// Writes `InputRegion` - no-op when unsupported.
+<a href=#95 id=95 data-nosnippet>95</a>    </span><span class="kw">fn </span>set_input_region(<span class="kw-2">&amp;</span><span class="self">self</span>, _enabled: bool) {}
+<a href=#96 id=96 data-nosnippet>96</a>
+<a href=#97 id=97 data-nosnippet>97</a>    <span class="doccomment">/// `RotationMode` (read-only) - the rotation vocabulary
+<a href=#98 id=98 data-nosnippet>98</a>    /// `set_rotation` honors: `none`, `steps` (positions listed by
+<a href=#99 id=99 data-nosnippet>99</a>    /// [`Self::allowed_rotations`]) or `free`. The default reports
+<a href=#100 id=100 data-nosnippet>100</a>    /// `free` - the de-facto behavior of every backend written before
+<a href=#101 id=101 data-nosnippet>101</a>    /// the vocabulary existed.
+<a href=#102 id=102 data-nosnippet>102</a>    </span><span class="kw">fn </span>rotation_mode(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; RotationMode {
+<a href=#103 id=103 data-nosnippet>103</a>        RotationMode::Free
+<a href=#104 id=104 data-nosnippet>104</a>    }
+<a href=#105 id=105 data-nosnippet>105</a>
+<a href=#106 id=106 data-nosnippet>106</a>    <span class="doccomment">/// `AllowedRotations` (read-only) - the positions `set_rotation`
+<a href=#107 id=107 data-nosnippet>107</a>    /// snaps to under [`RotationMode::Steps`]; empty under `free`/`none`
+<a href=#108 id=108 data-nosnippet>108</a>    /// (where the list carries no information) and under a fixed
+<a href=#109 id=109 data-nosnippet>109</a>    /// `steps` vocabulary.
+<a href=#110 id=110 data-nosnippet>110</a>    </span><span class="kw">fn </span>allowed_rotations(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; AllowedRotations {
+<a href=#111 id=111 data-nosnippet>111</a>        AllowedRotations::default()
+<a href=#112 id=112 data-nosnippet>112</a>    }
+<a href=#113 id=113 data-nosnippet>113</a>
+<a href=#114 id=114 data-nosnippet>114</a>    <span class="doccomment">/// The contract properties this backend honors; gates the D-Bus
+<a href=#115 id=115 data-nosnippet>115</a>    /// surface (filtered `interface_xml`, `SupportedProperties`,
+<a href=#116 id=116 data-nosnippet>116</a>    /// caps-checked `Set`).
+<a href=#117 id=117 data-nosnippet>117</a>    </span><span class="kw">fn </span>capabilities(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; RotationCapabilities {
+<a href=#118 id=118 data-nosnippet>118</a>        RotationCapabilities::ROTATION
+<a href=#119 id=119 data-nosnippet>119</a>    }
+<a href=#120 id=120 data-nosnippet>120</a>
+<a href=#121 id=121 data-nosnippet>121</a>    <span class="doccomment">/// Change source replacing GObject `notify`: `cb` fires with the
+<a href=#122 id=122 data-nosnippet>122</a>    /// typed `PspecName` of every changed property. The return value is
+<a href=#123 id=123 data-nosnippet>123</a>    /// a drop-guard disconnecting the watch; `None` means the backend
+<a href=#124 id=124 data-nosnippet>124</a>    /// never reports spontaneous changes.
+<a href=#125 id=125 data-nosnippet>125</a>    ///
+<a href=#126 id=126 data-nosnippet>126</a>    /// Notify rule: a backend whose *capabilities* change fires
+<a href=#127 id=127 data-nosnippet>127</a>    /// `supported-properties` (the meta-property's canonical pspec
+<a href=#128 id=128 data-nosnippet>128</a>    /// name); ordinary state changes fire the property's own name.
+<a href=#129 id=129 data-nosnippet>129</a>    </span><span class="kw">fn </span>watch(<span class="kw-2">&amp;</span><span class="self">self</span>, callback: WatchCallback) -&gt; <span class="prelude-ty">Option</span>&lt;Box&lt;<span class="kw">dyn </span>FnOnce()&gt;&gt; {
+<a href=#130 id=130 data-nosnippet>130</a>        <span class="kw">let _ </span>= callback;
+<a href=#131 id=131 data-nosnippet>131</a>        <span class="prelude-val">None
+<a href=#132 id=132 data-nosnippet>132</a>    </span>}
+<a href=#133 id=133 data-nosnippet>133</a>
+<a href=#134 id=134 data-nosnippet>134</a>    <span class="doccomment">/// Periodic-diff hook for signal-free sources: a host with a
+<a href=#135 id=135 data-nosnippet>135</a>    /// frame/tick loop calls `poll` once per tick; the backend
+<a href=#136 id=136 data-nosnippet>136</a>    /// re-reads its source, diffs against the last seen value and
+<a href=#137 id=137 data-nosnippet>137</a>    /// fires the armed `watch` callback on a moved property. The
+<a href=#138 id=138 data-nosnippet>138</a>    /// default does nothing - sources with a real change signal (and
+<a href=#139 id=139 data-nosnippet>139</a>    /// control-path backends that fire directly) do not need it.
+<a href=#140 id=140 data-nosnippet>140</a>    </span><span class="kw">fn </span>poll(<span class="kw-2">&amp;</span><span class="self">self</span>) {}
+<a href=#141 id=141 data-nosnippet>141</a>}
+<a href=#142 id=142 data-nosnippet>142</a>
+<a href=#143 id=143 data-nosnippet>143</a><span class="doccomment">/// The change-report callback [`RotationBackend::watch`] receives:
+<a href=#144 id=144 data-nosnippet>144</a>/// fired with the `PspecName` of every property the backend changed.
+<a href=#145 id=145 data-nosnippet>145</a></span><span class="kw">pub type </span>WatchCallback = Box&lt;<span class="kw">dyn </span>Fn(PspecName&lt;<span class="lifetime">'static</span>&gt;)&gt;;
 </code></pre></div></section></main></body></html>

@@ -14,7 +14,7 @@ method pair - <code>SetRotation</code>/<code>GetRotation</code> are simply the
 <code>GetRotation</code>, <code>GetFill</code>, <code>GetFillStrategy</code>.</p>
 </div></div><h2 id="implementations" class="section-header">Implementations<a href="#implementations" class="anchor">§</a></h2><div id="implementations-list"><details class="toggle implementors-toggle" open><summary><section id="impl-RotationMethod" class="impl"><a class="src rightside" href="../../src/smearor_rotation_dbus/method.rs.html#30-72">Source</a><a href="#impl-RotationMethod" class="anchor">§</a><h3 class="code-header">impl <a class="enum" href="enum.RotationMethod.html" title="enum smearor_rotation_dbus::method::RotationMethod">RotationMethod</a></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.dispatch" class="method"><a class="src rightside" href="../../src/smearor_rotation_dbus/method.rs.html#35-58">Source</a><h4 class="code-header">pub(crate) fn <a href="#method.dispatch" class="fn">dispatch</a>(
     &amp;self,
-    backend: &amp;dyn RotationBackend,
+    backend: &amp;dyn <a class="trait" href="../../smearor_wrot_rotation/backend/trait.RotationBackend.html" title="trait smearor_wrot_rotation::backend::RotationBackend">RotationBackend</a>,
     parameters: &amp;Variant,
     invocation: DBusMethodInvocation,
 )</h4></section></summary><div class="docblock"><p>Dispatches the call against <code>backend</code> and replies on
