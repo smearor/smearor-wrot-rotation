@@ -19,17 +19,20 @@ use std::str::FromStr;
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 #[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
-#[cfg_attr(feature = "async-graphql", derive(async_graphql::Enum))]
+#[cfg_attr(feature = "async-graphql", derive(async_graphql::Enum), graphql(rename_items = "lowercase"))]
 #[cfg_attr(feature = "glib", derive(glib::Enum), enum_type(name = "SmearorWrotRotationMode"))]
 pub enum RotationMode {
     /// No rotation - the backend reports its (fixed) orientation
     /// read-only.
+    #[serde(alias = "None", alias = "NONE")]
     None,
     /// `set_rotation` snaps to the positions `AllowedRotations` lists;
     /// an empty list means fixed.
+    #[serde(alias = "Steps", alias = "STEPS")]
     Steps,
     /// Any angle is writable - the de-facto behavior of every backend
     /// before the vocabulary existed.
+    #[serde(alias = "Free", alias = "FREE")]
     #[default]
     Free,
 }
