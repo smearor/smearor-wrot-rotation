@@ -101,6 +101,18 @@ impl From<Vec<RotationRad>> for AllowedRotations {
     }
 }
 
+impl From<&[RotationRad]> for AllowedRotations {
+    fn from(angles: &[RotationRad]) -> Self {
+        Self(angles.to_vec())
+    }
+}
+
+impl<const N: usize> From<&[RotationRad; N]> for AllowedRotations {
+    fn from(angles: &[RotationRad; N]) -> Self {
+        Self(angles.to_vec())
+    }
+}
+
 impl FromIterator<RotationRad> for AllowedRotations {
     fn from_iter<T: IntoIterator<Item = RotationRad>>(angles: T) -> Self {
         Self(angles.into_iter().collect())
