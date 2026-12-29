@@ -255,7 +255,10 @@ mod tests {
         assert!(interface.lookup_method("RotateBy").is_some());
         assert!(interface.lookup_signal("RotationChanged").is_some());
         for property in RotationProperty::ALL {
-            if matches!(property, RotationProperty::Rotation | RotationProperty::SupportedProperties) {
+            if matches!(
+                property,
+                RotationProperty::Rotation | RotationProperty::SupportedProperties | RotationProperty::RotationMode | RotationProperty::AllowedRotations
+            ) {
                 continue;
             }
             let name = property.dbus_name();
@@ -263,10 +266,13 @@ mod tests {
             assert!(interface.lookup_method(&format!("Set{name}")).is_none());
             assert!(interface.lookup_method(&format!("Get{name}")).is_none());
         }
-        // `SupportedProperties` is always declared - read-only meta-info.
-        assert!(interface.lookup_property("SupportedProperties").is_some());
-        assert!(interface.lookup_method("GetSupportedProperties").is_some());
-        assert!(interface.lookup_method("SetSupportedProperties").is_none());
+        // The read-only report properties are always declared -
+        // meta-information, not capability-gated surface.
+        for name in ["SupportedProperties", "RotationMode", "AllowedRotations"] {
+            assert!(interface.lookup_property(name).is_some(), "{name} is always declared");
+            assert!(interface.lookup_method(&format!("Get{name}")).is_some());
+            assert!(interface.lookup_method(&format!("Set{name}")).is_none());
+        }
     }
 
     /// `set` rejects writes the backend's capabilities do not declare -
@@ -290,9 +296,30 @@ mod tests {
     fn supported_properties_reports_the_declared_names() {
         let backend = MockBackend::default();
         let variant = RotationProperty::SupportedProperties.variant(&backend);
-        assert_eq!(variant.get::<Vec<String>>(), Some(vec!["Rotation".to_string(), "SupportedProperties".to_string()]));
+        assert_eq!(
+            variant.get::<Vec<String>>(),
+            Some(vec![
+                "Rotation".to_string(),
+                "SupportedProperties".to_string(),
+                "RotationMode".to_string(),
+                "AllowedRotations".to_string()
+            ])
+        );
         // And stays read-only.
         assert!(!RotationProperty::SupportedProperties.set(&backend, &variant));
+    }
+
+    /// The vocabulary properties report the trait defaults on a
+    /// backend that does not override them - `free`, an empty `ad` -
+    /// and reject writes like `SupportedProperties`.
+    #[test]
+    fn vocabulary_properties_report_the_free_defaults() {
+        let backend = MockBackend::default();
+        assert_eq!(RotationProperty::RotationMode.variant(&backend).get::<String>().as_deref(), Some("free"));
+        assert_eq!(RotationProperty::AllowedRotations.variant(&backend).get::<Vec<f64>>(), Some(vec![]));
+        // Read-only like `SupportedProperties`.
+        assert!(!RotationProperty::RotationMode.set(&backend, &"steps".to_variant()));
+        assert!(!RotationProperty::AllowedRotations.set(&backend, &vec![0.0_f64].to_variant()));
     }
 
     /// `watch_fn` arms the backend's `watch`; its `PspecName` callback

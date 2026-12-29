@@ -1,3 +1,5 @@
+use crate::AllowedRotations;
+use crate::RotationMode;
 use crate::RotationProperty;
 use serde::Deserialize;
 use serde::Serialize;
@@ -18,6 +20,12 @@ pub struct RotationReport {
     /// `SupportedProperties` - the `io.smearor.Rotation1` properties
     /// the backend declares; empty until reported.
     pub supported_properties: Vec<String>,
+    /// `RotationMode` - the rotation vocabulary the backend honors;
+    /// `None` until reported.
+    pub rotation_mode: Option<RotationMode>,
+    /// `AllowedRotations` - the positions a `steps`-mode backend
+    /// honors; empty until reported.
+    pub allowed_rotations: AllowedRotations,
 }
 
 impl RotationReport {
@@ -25,8 +33,11 @@ impl RotationReport {
     /// variants are desired state and ignored here; they belong to
     /// [`RotationConfig::apply`](crate::RotationConfig::apply).
     pub fn apply(&mut self, property: RotationProperty) {
-        if let RotationProperty::SupportedProperties(names) = property {
-            self.supported_properties = names.into_vec();
+        match property {
+            RotationProperty::SupportedProperties(names) => self.supported_properties = names.into_vec(),
+            RotationProperty::RotationMode(mode) => self.rotation_mode = Some(mode),
+            RotationProperty::AllowedRotations(angles) => self.allowed_rotations = angles,
+            _ => {}
         }
     }
 }

@@ -1,6 +1,8 @@
+use crate::AllowedRotations;
 use crate::AnimationKind;
 use crate::FillStrategy;
 use crate::InvalidRotationProperty;
+use crate::RotationMode;
 use crate::SupportedProperties;
 use crate::property;
 use serde::Deserialize;
@@ -57,6 +59,13 @@ pub enum RotationProperty {
     /// `SupportedProperties` (as) - the property names the backend
     /// declares. Read-only meta-information.
     SupportedProperties(SupportedProperties),
+    /// `RotationMode` (s) - the rotation vocabulary the backend
+    /// honors. Read-only meta-information.
+    RotationMode(RotationMode),
+    /// `AllowedRotations` (ad) - the rotation positions a `steps`-mode
+    /// backend honors, in degrees like `Rotation`. Read-only
+    /// meta-information.
+    AllowedRotations(AllowedRotations),
 }
 
 impl RotationProperty {
@@ -65,7 +74,7 @@ impl RotationProperty {
     /// writers (process manager forwarding) rather than rejected by
     /// each consumer.
     pub fn is_writable(&self) -> bool {
-        !matches!(self, Self::SupportedProperties(_))
+        !matches!(self, Self::SupportedProperties(_) | Self::RotationMode(_) | Self::AllowedRotations(_))
     }
 }
 
@@ -88,6 +97,8 @@ impl DBusProperty for RotationProperty {
             Self::AnimationKind(_) => property::ANIMATION_KIND,
             Self::InputRegion(_) => property::INPUT_REGION,
             Self::SupportedProperties(_) => property::SUPPORTED_PROPERTIES,
+            Self::RotationMode(_) => property::ROTATION_MODE,
+            Self::AllowedRotations(_) => property::ALLOWED_ROTATIONS,
         }
     }
 
@@ -131,6 +142,10 @@ impl DBusProperty for RotationProperty {
                 .map_err(|_| invalid(property::ANIMATION_KIND)),
             property::INPUT_REGION => parse_flag(value).map(Self::InputRegion).ok_or_else(|| invalid(property::INPUT_REGION)),
             property::SUPPORTED_PROPERTIES => Ok(Self::SupportedProperties(value.parse().unwrap_or_default())),
+            property::ROTATION_MODE => RotationMode::from_str(value)
+                .map(Self::RotationMode)
+                .map_err(|_| invalid(property::ROTATION_MODE)),
+            property::ALLOWED_ROTATIONS => Ok(Self::AllowedRotations(value.parse().unwrap_or_default())),
             _ => Err(InvalidRotationProperty::UnknownName(property_name.as_str().to_string())),
         }
     }
@@ -154,6 +169,8 @@ impl Display for RotationProperty {
             Self::AnimationZoom(factor) => factor.fmt(f),
             Self::AnimationKind(kind) => kind.fmt(f),
             Self::SupportedProperties(names) => names.fmt(f),
+            Self::RotationMode(mode) => mode.fmt(f),
+            Self::AllowedRotations(angles) => angles.fmt(f),
         }
     }
 }
@@ -181,6 +198,8 @@ impl DBusVariantProperty for RotationProperty {
             property::ANIMATION_KIND => Self::AnimationKind(value.parsed()?),
             property::INPUT_REGION => Self::InputRegion(value.flag()?),
             property::SUPPORTED_PROPERTIES => Self::SupportedProperties(SupportedProperties::try_from(value).ok()?),
+            property::ROTATION_MODE => Self::RotationMode(value.parsed()?),
+            property::ALLOWED_ROTATIONS => Self::AllowedRotations(AllowedRotations::try_from(value).ok()?),
             _ => return None,
         })
     }

@@ -47,3 +47,13 @@ pub const INPUT_REGION: DBusPropertyName<'static> = DBusPropertyName::new("Input
 /// declares. Read-only meta-information: no `IO_SMEAROR_ROTATION_*`
 /// variable exists.
 pub const SUPPORTED_PROPERTIES: DBusPropertyName<'static> = DBusPropertyName::new("SupportedProperties");
+
+/// `RotationMode` (s, read) - [`crate::RotationMode`]'s `Display` form:
+/// `none`, `steps` or `free`. Read-only meta-information: no
+/// `IO_SMEAROR_ROTATION_*` variable exists.
+pub const ROTATION_MODE: DBusPropertyName<'static> = DBusPropertyName::new("RotationMode");
+
+/// `AllowedRotations` (ad, read) - the rotation positions (degrees)
+/// a `steps`-mode backend honors. Read-only meta-information: no
+/// `IO_SMEAROR_ROTATION_*` variable exists.
+pub const ALLOWED_ROTATIONS: DBusPropertyName<'static> = DBusPropertyName::new("AllowedRotations");

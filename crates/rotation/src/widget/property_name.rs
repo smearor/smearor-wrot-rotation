@@ -61,3 +61,15 @@ pub const INPUT_REGION_ENABLED: PspecName<'static> = PspecName::new("input-regio
 /// There is no real pspec (the declaration is static per backend), so
 /// `watch` never sees it.
 pub const SUPPORTED_PROPERTIES: PspecName<'static> = PspecName::new("supported-properties");
+
+/// `rotation-mode` - the canonical notify name the
+/// `io.smearor.Rotation1` contract maps `RotationMode` onto. There is
+/// no real pspec; a backend whose vocabulary changes fires this name
+/// through `watch`.
+pub const ROTATION_MODE: PspecName<'static> = PspecName::new("rotation-mode");
+
+/// `allowed-rotations` - the canonical notify name the
+/// `io.smearor.Rotation1` contract maps `AllowedRotations` onto.
+/// There is no real pspec; a backend whose position list changes fires
+/// this name through `watch`.
+pub const ALLOWED_ROTATIONS: PspecName<'static> = PspecName::new("allowed-rotations");

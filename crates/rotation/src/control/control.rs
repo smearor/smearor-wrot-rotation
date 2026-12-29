@@ -9,8 +9,10 @@ use smearor_commons_geometry::Factor;
 use smearor_commons_geometry::RotationRad;
 use smearor_commons_geometry::ScaleFactor;
 use smearor_commons_timing::Milliseconds;
+use smearor_rotation_model::AllowedRotations;
 use smearor_rotation_model::AnimationKind;
 use smearor_rotation_model::RotationCapabilities;
+use smearor_rotation_model::RotationMode;
 use std::rc::Rc;
 
 glib::wrapper! {
@@ -160,6 +162,22 @@ impl RotationBackend for RotationControl {
 
     fn capabilities(&self) -> RotationCapabilities {
         self.imp().backend.borrow().as_ref().map_or(Self::CORE, |backend| backend.capabilities())
+    }
+
+    fn rotation_mode(&self) -> RotationMode {
+        self.imp()
+            .backend
+            .borrow()
+            .as_ref()
+            .map_or(RotationMode::Free, |backend| backend.rotation_mode())
+    }
+
+    fn allowed_rotations(&self) -> AllowedRotations {
+        self.imp()
+            .backend
+            .borrow()
+            .as_ref()
+            .map_or_else(AllowedRotations::default, |backend| backend.allowed_rotations())
     }
 
     fn watch(&self, callback: WatchCallback) -> Option<Box<dyn FnOnce()>> {

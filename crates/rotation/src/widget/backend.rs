@@ -12,6 +12,7 @@ use smearor_commons_timing::Milliseconds;
 use smearor_rotation_model::AnimationKind;
 use smearor_rotation_model::FillStrategy;
 use smearor_rotation_model::RotationCapabilities;
+use smearor_rotation_model::RotationMode;
 use std::rc::Rc;
 
 /// The widget is the full contract surface: every property maps to an
@@ -121,6 +122,11 @@ impl RotationBackend for RotationWidget {
 
     fn capabilities(&self) -> RotationCapabilities {
         RotationCapabilities::ALL
+    }
+
+    /// `RotationMode` - the widget accepts any angle.
+    fn rotation_mode(&self) -> RotationMode {
+        RotationMode::Free
     }
 
     fn watch(&self, callback: WatchCallback) -> Option<Box<dyn FnOnce()>> {

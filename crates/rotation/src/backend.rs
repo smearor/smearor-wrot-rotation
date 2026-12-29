@@ -3,13 +3,15 @@ use smearor_commons_geometry::Factor;
 use smearor_commons_geometry::RotationRad;
 use smearor_commons_geometry::ScaleFactor;
 use smearor_commons_timing::Milliseconds;
+use smearor_rotation_model::AllowedRotations;
 use smearor_rotation_model::AnimationKind;
 use smearor_rotation_model::FillStrategy;
 use smearor_rotation_model::RotationCapabilities;
+use smearor_rotation_model::RotationMode;
 use std::fmt::Debug;
 
 /// Semantics behind `io.smearor.Rotation1` - which object turns and
-/// which of the twelve contract properties are honored.
+/// which of the twelve writable contract properties are honored.
 ///
 /// [`Self::capabilities`] gates the D-Bus surface; [`Self::watch`] is
 /// the change source the service needs instead of GObject `notify`, so
@@ -91,6 +93,23 @@ pub trait RotationBackend: Debug {
     }
     /// Writes `InputRegion` - no-op when unsupported.
     fn set_input_region(&self, _enabled: bool) {}
+
+    /// `RotationMode` (read-only) - the rotation vocabulary
+    /// `set_rotation` honors: `none`, `steps` (positions listed by
+    /// [`Self::allowed_rotations`]) or `free`. The default reports
+    /// `free` - the de-facto behavior of every backend written before
+    /// the vocabulary existed.
+    fn rotation_mode(&self) -> RotationMode {
+        RotationMode::Free
+    }
+
+    /// `AllowedRotations` (read-only) - the positions `set_rotation`
+    /// snaps to under [`RotationMode::Steps`]; empty under `free`/`none`
+    /// (where the list carries no information) and under a fixed
+    /// `steps` vocabulary.
+    fn allowed_rotations(&self) -> AllowedRotations {
+        AllowedRotations::default()
+    }
 
     /// The contract properties this backend honors; gates the D-Bus
     /// surface (filtered `interface_xml`, `SupportedProperties`,

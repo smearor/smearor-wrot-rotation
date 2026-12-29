@@ -4,8 +4,10 @@ use serde::Serialize;
 use smearor_commons_contract::ContractCapabilities;
 use smearor_commons_contract::DBusPropertyName;
 
-/// Bitflags over the twelve `io.smearor.Rotation1` properties - which
-/// of them a `RotationBackend` honors.
+/// Bitflags over the twelve writable `io.smearor.Rotation1`
+/// properties - which of them a `RotationBackend` honors. The three
+/// read-only report properties (`SupportedProperties`, `RotationMode`,
+/// `AllowedRotations`) need no flag: every backend serves them.
 ///
 /// `RotationCapabilities::ROTATION` is the minimal surface every
 /// backend answers (a bare rotatable object); `RotationCapabilities::ALL`
@@ -77,7 +79,7 @@ impl RotationCapabilities {
 impl ContractCapabilities for RotationCapabilities {
     const ALL: Self = RotationCapabilities::ALL;
     const PROPERTY_FLAGS: &'static [(Self, DBusPropertyName<'static>)] = &RotationCapabilities::PROPERTY_FLAGS;
-    const ALWAYS_DECLARED: &'static [DBusPropertyName<'static>] = &[property::SUPPORTED_PROPERTIES];
+    const ALWAYS_DECLARED: &'static [DBusPropertyName<'static>] = &[property::SUPPORTED_PROPERTIES, property::ROTATION_MODE, property::ALLOWED_ROTATIONS];
     const METHOD_FLAGS: &'static [(Self, &'static str)] = &RotationCapabilities::METHOD_FLAGS;
 
     fn from_bits(bits: u64) -> Self {
@@ -114,6 +116,8 @@ mod tests {
                 property::ANIMATION_KIND,
                 property::INPUT_REGION,
                 property::SUPPORTED_PROPERTIES,
+                property::ROTATION_MODE,
+                property::ALLOWED_ROTATIONS,
             ]
         );
     }
@@ -121,14 +125,31 @@ mod tests {
     #[test]
     fn minimal_backend_reports_rotation_only() {
         let names: Vec<_> = RotationCapabilities::ROTATION.supported_properties().collect();
-        assert_eq!(names, vec![property::ROTATION, property::SUPPORTED_PROPERTIES]);
+        assert_eq!(
+            names,
+            vec![
+                property::ROTATION,
+                property::SUPPORTED_PROPERTIES,
+                property::ROTATION_MODE,
+                property::ALLOWED_ROTATIONS
+            ]
+        );
     }
 
     #[test]
     fn union_selects_exactly_the_flagged_names() {
         let caps = RotationCapabilities::ROTATION | RotationCapabilities::GESTURE_ROTATION;
         let names: Vec<_> = caps.supported_properties().collect();
-        assert_eq!(names, vec![property::ROTATION, property::GESTURE_ROTATION, property::SUPPORTED_PROPERTIES]);
+        assert_eq!(
+            names,
+            vec![
+                property::ROTATION,
+                property::GESTURE_ROTATION,
+                property::SUPPORTED_PROPERTIES,
+                property::ROTATION_MODE,
+                property::ALLOWED_ROTATIONS
+            ]
+        );
     }
 
     #[test]

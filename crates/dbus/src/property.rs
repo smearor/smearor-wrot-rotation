@@ -61,6 +61,11 @@ pub(crate) enum RotationProperty {
     /// `SupportedProperties` (as, read) - the property names the backend
     /// declares.
     SupportedProperties,
+    /// `RotationMode` (s, read) - `"none"`, `"steps"` or `"free"`.
+    RotationMode,
+    /// `AllowedRotations` (ad, read) - the positions a `steps`-mode
+    /// backend honors, in degrees like `Rotation`.
+    AllowedRotations,
 }
 
 impl RotationProperty {
@@ -80,13 +85,16 @@ impl RotationProperty {
         Self::AnimationKind,
         Self::InputRegion,
         Self::SupportedProperties,
+        Self::RotationMode,
+        Self::AllowedRotations,
     ];
 
     /// Whether `Properties.Set`/`SetX`/`IO_SMEAROR_ROTATION_*`
-    /// injection applies to this property - `SupportedProperties` is
-    /// read-only meta-information.
+    /// injection applies to this property - `SupportedProperties`,
+    /// `RotationMode` and `AllowedRotations` are read-only
+    /// meta-information.
     pub(crate) fn is_writable(&self) -> bool {
-        !matches!(self, Self::SupportedProperties)
+        !matches!(self, Self::SupportedProperties | Self::RotationMode | Self::AllowedRotations)
     }
 
     /// The D-Bus property name declared in the interface XML.
@@ -105,6 +113,8 @@ impl RotationProperty {
             Self::AnimationKind => property::ANIMATION_KIND,
             Self::InputRegion => property::INPUT_REGION,
             Self::SupportedProperties => property::SUPPORTED_PROPERTIES,
+            Self::RotationMode => property::ROTATION_MODE,
+            Self::AllowedRotations => property::ALLOWED_ROTATIONS,
         }
     }
 
@@ -126,7 +136,7 @@ impl RotationProperty {
             Self::AnimationZoom => env::IO_SMEAROR_ROTATION_ANIMATION_ZOOM,
             Self::AnimationKind => env::IO_SMEAROR_ROTATION_ANIMATION_KIND,
             Self::InputRegion => env::IO_SMEAROR_ROTATION_INPUT_REGION,
-            Self::SupportedProperties => "",
+            Self::SupportedProperties | Self::RotationMode | Self::AllowedRotations => "",
         }
     }
 
@@ -143,7 +153,7 @@ impl RotationProperty {
             Self::Fill | Self::NaturalChildSize | Self::MeasureRotatedBounds | Self::GestureRotation | Self::Animations | Self::InputRegion => {
                 parse_env_bool(raw)?.to_variant()
             }
-            Self::SupportedProperties => return None,
+            Self::SupportedProperties | Self::RotationMode | Self::AllowedRotations => return None,
         })
     }
 
@@ -171,6 +181,8 @@ impl RotationProperty {
                 .map(|name| name.as_str().to_string())
                 .collect::<Vec<_>>()
                 .to_variant(),
+            Self::RotationMode => backend.rotation_mode().to_string().to_variant(),
+            Self::AllowedRotations => backend.allowed_rotations().to_degrees_vec().to_variant(),
         }
     }
 
@@ -237,7 +249,7 @@ impl RotationProperty {
                 backend.set_input_region(v);
                 true
             }),
-            Self::SupportedProperties => false,
+            Self::SupportedProperties | Self::RotationMode | Self::AllowedRotations => false,
         }
     }
 }
@@ -275,6 +287,8 @@ impl Contract for RotationProperty {
             Self::AnimationKind => property_name::ANIMATION_KIND,
             Self::InputRegion => property_name::INPUT_REGION_ENABLED,
             Self::SupportedProperties => property_name::SUPPORTED_PROPERTIES,
+            Self::RotationMode => property_name::ROTATION_MODE,
+            Self::AllowedRotations => property_name::ALLOWED_ROTATIONS,
         }
     }
 
