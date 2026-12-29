@@ -111,6 +111,14 @@ pub trait RotationBackend: Debug {
         AllowedRotations::default()
     }
 
+    /// `PreferredRotations` (read-only) - the positions a `free`-mode
+    /// backend suggests as soft snap targets; controls may magnetize
+    /// toward them, `set_rotation` never enforces them. Empty when the
+    /// backend has no preference.
+    fn preferred_rotations(&self) -> AllowedRotations {
+        AllowedRotations::default()
+    }
+
     /// The contract properties this backend honors; gates the D-Bus
     /// surface (filtered `interface_xml`, `SupportedProperties`,
     /// caps-checked `Set`).

@@ -73,3 +73,9 @@ pub const ROTATION_MODE: PspecName<'static> = PspecName::new("rotation-mode");
 /// There is no real pspec; a backend whose position list changes fires
 /// this name through `watch`.
 pub const ALLOWED_ROTATIONS: PspecName<'static> = PspecName::new("allowed-rotations");
+
+/// `preferred-rotations` - the canonical notify name the
+/// `io.smearor.Rotation1` contract maps `PreferredRotations` onto.
+/// There is no real pspec; a backend whose soft snap targets change
+/// fires this name through `watch`.
+pub const PREFERRED_ROTATIONS: PspecName<'static> = PspecName::new("preferred-rotations");

@@ -180,6 +180,14 @@ impl RotationBackend for RotationControl {
             .map_or_else(AllowedRotations::default, |backend| backend.allowed_rotations())
     }
 
+    fn preferred_rotations(&self) -> AllowedRotations {
+        self.imp()
+            .backend
+            .borrow()
+            .as_ref()
+            .map_or_else(AllowedRotations::default, |backend| backend.preferred_rotations())
+    }
+
     fn watch(&self, callback: WatchCallback) -> Option<Box<dyn FnOnce()>> {
         let callback = Rc::new(callback);
         let handler = self.connect_notify_local(None, move |_, pspec| {
