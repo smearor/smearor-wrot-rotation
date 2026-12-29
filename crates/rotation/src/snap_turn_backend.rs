@@ -45,6 +45,10 @@ pub struct SnapTurnBackend<T: SnapTurn> {
     /// The positions `set_rotation` snaps to - also the
     /// `AllowedRotations` contract vocabulary.
     allowed: Rc<[T]>,
+    /// `allowed` as contract vocabulary - built once; the snap's
+    /// nearest-position lookup and `allowed_rotations` both delegate
+    /// to it, so snap and report share one distance definition.
+    vocabulary: AllowedRotations,
     /// Reflects a contract pick in the app's own UI/state hooks.
     on_write: Rc<dyn Fn(T)>,
     /// Persists the whole setting set - the pick is a settings member.
@@ -75,6 +79,7 @@ impl<T: SnapTurn> SnapTurnBackend<T> {
         let last = Cell::new(orientation.get());
         Self {
             orientation,
+            vocabulary: allowed.iter().map(|turn| turn.to_rotation_rad()).collect(),
             allowed: Rc::from(allowed),
             on_write,
             persist,
@@ -86,13 +91,7 @@ impl<T: SnapTurn> SnapTurnBackend<T> {
     /// The `allowed` position `rotation` is circularly closest to;
     /// `None` for an empty vocabulary.
     fn nearest_allowed(&self, rotation: RotationRad) -> Option<T> {
-        self.allowed.iter().copied().min_by(|a, b| {
-            rotation
-                .signed_delta_to(a.to_rotation_rad())
-                .abs()
-                .as_f64()
-                .total_cmp(&rotation.signed_delta_to(b.to_rotation_rad()).abs().as_f64())
-        })
+        self.vocabulary.nearest_index(rotation).map(|index| self.allowed[index])
     }
 
     /// Fires `name` at the armed callback when `changed`.
@@ -131,7 +130,7 @@ impl<T: SnapTurn> RotationBackend for SnapTurnBackend<T> {
 
     /// `AllowedRotations` - the same `allowed` list the snap uses.
     fn allowed_rotations(&self) -> AllowedRotations {
-        self.allowed.iter().map(|turn| turn.to_rotation_rad()).collect()
+        self.vocabulary.clone()
     }
 
     fn capabilities(&self) -> RotationCapabilities {
