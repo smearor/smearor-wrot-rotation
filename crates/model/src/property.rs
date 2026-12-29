@@ -57,3 +57,9 @@ pub const ROTATION_MODE: DBusPropertyName<'static> = DBusPropertyName::new("Rota
 /// a `steps`-mode backend honors. Read-only meta-information: no
 /// `IO_SMEAROR_ROTATION_*` variable exists.
 pub const ALLOWED_ROTATIONS: DBusPropertyName<'static> = DBusPropertyName::new("AllowedRotations");
+
+/// `PreferredRotations` (ad, read) - the rotation positions (degrees)
+/// a `free`-mode backend suggests as soft snap targets - hints for
+/// controls, never enforced by `set_rotation`. Read-only
+/// meta-information: no `IO_SMEAROR_ROTATION_*` variable exists.
+pub const PREFERRED_ROTATIONS: DBusPropertyName<'static> = DBusPropertyName::new("PreferredRotations");

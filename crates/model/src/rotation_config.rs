@@ -116,7 +116,10 @@ impl RotationConfig {
             RotationProperty::AnimationZoom(zoom) => self.animation_zoom = Some(zoom),
             RotationProperty::AnimationKind(kind) => self.animation_kind = Some(kind),
             RotationProperty::InputRegion(input_region) => self.input_region = Some(input_region),
-            RotationProperty::SupportedProperties(_) | RotationProperty::RotationMode(_) | RotationProperty::AllowedRotations(_) => {}
+            RotationProperty::SupportedProperties(_)
+            | RotationProperty::RotationMode(_)
+            | RotationProperty::AllowedRotations(_)
+            | RotationProperty::PreferredRotations(_) => {}
         }
     }
 }

@@ -26,6 +26,9 @@ pub struct RotationReport {
     /// `AllowedRotations` - the positions a `steps`-mode backend
     /// honors; empty until reported.
     pub allowed_rotations: AllowedRotations,
+    /// `PreferredRotations` - the soft snap targets a `free`-mode
+    /// backend suggests; empty until reported.
+    pub preferred_rotations: AllowedRotations,
 }
 
 impl RotationReport {
@@ -37,6 +40,7 @@ impl RotationReport {
             RotationProperty::SupportedProperties(names) => self.supported_properties = names.into_vec(),
             RotationProperty::RotationMode(mode) => self.rotation_mode = Some(mode),
             RotationProperty::AllowedRotations(angles) => self.allowed_rotations = angles,
+            RotationProperty::PreferredRotations(angles) => self.preferred_rotations = angles,
             _ => {}
         }
     }

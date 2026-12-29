@@ -66,6 +66,11 @@ pub enum RotationProperty {
     /// backend honors, in degrees like `Rotation`. Read-only
     /// meta-information.
     AllowedRotations(AllowedRotations),
+    /// `PreferredRotations` (ad) - the positions a `free`-mode backend
+    /// suggests as soft snap targets - hints controls may magnetize
+    /// toward, never enforced by `set_rotation`. Read-only
+    /// meta-information.
+    PreferredRotations(AllowedRotations),
 }
 
 impl RotationProperty {
@@ -74,7 +79,10 @@ impl RotationProperty {
     /// writers (process manager forwarding) rather than rejected by
     /// each consumer.
     pub fn is_writable(&self) -> bool {
-        !matches!(self, Self::SupportedProperties(_) | Self::RotationMode(_) | Self::AllowedRotations(_))
+        !matches!(
+            self,
+            Self::SupportedProperties(_) | Self::RotationMode(_) | Self::AllowedRotations(_) | Self::PreferredRotations(_)
+        )
     }
 }
 
@@ -99,6 +107,7 @@ impl DBusProperty for RotationProperty {
             Self::SupportedProperties(_) => property::SUPPORTED_PROPERTIES,
             Self::RotationMode(_) => property::ROTATION_MODE,
             Self::AllowedRotations(_) => property::ALLOWED_ROTATIONS,
+            Self::PreferredRotations(_) => property::PREFERRED_ROTATIONS,
         }
     }
 
@@ -146,6 +155,7 @@ impl DBusProperty for RotationProperty {
                 .map(Self::RotationMode)
                 .map_err(|_| invalid(property::ROTATION_MODE)),
             property::ALLOWED_ROTATIONS => Ok(Self::AllowedRotations(value.parse().unwrap_or_default())),
+            property::PREFERRED_ROTATIONS => Ok(Self::PreferredRotations(value.parse().unwrap_or_default())),
             _ => Err(InvalidRotationProperty::UnknownName(property_name.as_str().to_string())),
         }
     }
@@ -171,6 +181,7 @@ impl Display for RotationProperty {
             Self::SupportedProperties(names) => names.fmt(f),
             Self::RotationMode(mode) => mode.fmt(f),
             Self::AllowedRotations(angles) => angles.fmt(f),
+            Self::PreferredRotations(angles) => angles.fmt(f),
         }
     }
 }
@@ -200,6 +211,7 @@ impl DBusVariantProperty for RotationProperty {
             property::SUPPORTED_PROPERTIES => Self::SupportedProperties(SupportedProperties::try_from(value).ok()?),
             property::ROTATION_MODE => Self::RotationMode(value.parsed()?),
             property::ALLOWED_ROTATIONS => Self::AllowedRotations(AllowedRotations::try_from(value).ok()?),
+            property::PREFERRED_ROTATIONS => Self::PreferredRotations(AllowedRotations::try_from(value).ok()?),
             _ => return None,
         })
     }

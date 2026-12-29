@@ -5,9 +5,10 @@ use smearor_commons_contract::ContractCapabilities;
 use smearor_commons_contract::DBusPropertyName;
 
 /// Bitflags over the twelve writable `io.smearor.Rotation1`
-/// properties - which of them a `RotationBackend` honors. The three
+/// properties - which of them a `RotationBackend` honors. The four
 /// read-only report properties (`SupportedProperties`, `RotationMode`,
-/// `AllowedRotations`) need no flag: every backend serves them.
+/// `AllowedRotations`, `PreferredRotations`) need no flag: every
+/// backend serves them.
 ///
 /// `RotationCapabilities::ROTATION` is the minimal surface every
 /// backend answers (a bare rotatable object); `RotationCapabilities::ALL`
@@ -79,7 +80,12 @@ impl RotationCapabilities {
 impl ContractCapabilities for RotationCapabilities {
     const ALL: Self = RotationCapabilities::ALL;
     const PROPERTY_FLAGS: &'static [(Self, DBusPropertyName<'static>)] = &RotationCapabilities::PROPERTY_FLAGS;
-    const ALWAYS_DECLARED: &'static [DBusPropertyName<'static>] = &[property::SUPPORTED_PROPERTIES, property::ROTATION_MODE, property::ALLOWED_ROTATIONS];
+    const ALWAYS_DECLARED: &'static [DBusPropertyName<'static>] = &[
+        property::SUPPORTED_PROPERTIES,
+        property::ROTATION_MODE,
+        property::ALLOWED_ROTATIONS,
+        property::PREFERRED_ROTATIONS,
+    ];
     const METHOD_FLAGS: &'static [(Self, &'static str)] = &RotationCapabilities::METHOD_FLAGS;
 
     fn from_bits(bits: u64) -> Self {
@@ -118,6 +124,7 @@ mod tests {
                 property::SUPPORTED_PROPERTIES,
                 property::ROTATION_MODE,
                 property::ALLOWED_ROTATIONS,
+                property::PREFERRED_ROTATIONS,
             ]
         );
     }
@@ -131,7 +138,8 @@ mod tests {
                 property::ROTATION,
                 property::SUPPORTED_PROPERTIES,
                 property::ROTATION_MODE,
-                property::ALLOWED_ROTATIONS
+                property::ALLOWED_ROTATIONS,
+                property::PREFERRED_ROTATIONS
             ]
         );
     }
@@ -147,7 +155,8 @@ mod tests {
                 property::GESTURE_ROTATION,
                 property::SUPPORTED_PROPERTIES,
                 property::ROTATION_MODE,
-                property::ALLOWED_ROTATIONS
+                property::ALLOWED_ROTATIONS,
+                property::PREFERRED_ROTATIONS
             ]
         );
     }
