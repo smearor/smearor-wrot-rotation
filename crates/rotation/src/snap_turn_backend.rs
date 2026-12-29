@@ -1,14 +1,15 @@
-//! `QuarterTurnBackend` - a ready-made [`RotationBackend`] over a
-//! shared `Rc<Cell<QuarterTurn>>` for apps whose orientation state
-//! lives outside the [`RotationWidget`](crate::RotationWidget)
-//! (engine-driven apps with their own orientation cell, e.g. a table
-//! turn the layout toggles also write).
+//! `SnapTurnBackend<T>` - a ready-made [`RotationBackend`] over a
+//! shared `Rc<Cell<T>>` for apps whose orientation state lives outside
+//! the [`RotationWidget`](crate::RotationWidget) (engine-driven apps
+//! with their own orientation cell, e.g. a table turn the layout
+//! toggles also write). [`OrientationTurnBackend`](crate::OrientationTurnBackend)
+//! wraps it for the fixed landscape/portrait vocabulary.
 
 use crate::backend::RotationBackend;
 use crate::backend::WatchCallback;
+use crate::snap_turn::SnapTurn;
 use crate::widget::property_name;
 use smearor_commons_contract::PspecName;
-use smearor_commons_geometry::QuarterTurn;
 use smearor_commons_geometry::RotationRad;
 use smearor_rotation_model::AllowedRotations;
 use smearor_rotation_model::RotationCapabilities;
@@ -19,12 +20,12 @@ use std::fmt::Debug;
 use std::fmt::Formatter;
 use std::rc::Rc;
 
-/// `io.smearor.Rotation1` on a shared `Rc<Cell<QuarterTurn>>` with a
-/// snap vocabulary: `Rotation` maps onto the cell, `set_rotation`
-/// snaps to the nearest turn `allowed` lists (circular angular
-/// distance; ties go to the earlier entry). A contract write IS the
-/// pick - it runs `on_write` (sync UI state, disarm auto picks) and
-/// `persist` like an in-app toggle, so a peer write and a click are
+/// `io.smearor.Rotation1` on a shared `Rc<Cell<T>>` with a snap
+/// vocabulary: `Rotation` maps onto the cell, `set_rotation` snaps to
+/// the nearest position `allowed` lists (circular angular distance;
+/// ties go to the earlier entry). A contract write IS the pick - it
+/// runs `on_write` (sync UI state, disarm auto picks) and `persist`
+/// like an in-app toggle, so a peer write and a click are
 /// indistinguishable. `caps = ROTATION` alone; `rotation_mode` reports
 /// `steps` and `allowed_rotations` the same `allowed` list - one
 /// source for both the snap and the contract vocabulary.
@@ -37,37 +38,38 @@ use std::rc::Rc;
 ///
 /// An empty `allowed` reports `steps` with no positions - a fixed
 /// orientation; `set_rotation` is then a no-op.
-pub struct QuarterTurnBackend {
+pub struct SnapTurnBackend<T: SnapTurn> {
     /// The app's shared orientation pick - toggles write it, tick and
     /// input handlers read it.
-    orientation: Rc<Cell<QuarterTurn>>,
+    orientation: Rc<Cell<T>>,
     /// The positions `set_rotation` snaps to - also the
     /// `AllowedRotations` contract vocabulary.
-    allowed: Rc<[QuarterTurn]>,
+    allowed: Rc<[T]>,
     /// Reflects a contract pick in the app's own UI/state hooks.
-    on_write: Rc<dyn Fn(QuarterTurn)>,
+    on_write: Rc<dyn Fn(T)>,
     /// Persists the whole setting set - the pick is a settings member.
     persist: Rc<dyn Fn()>,
     /// The armed `watch` callback - `None` until the service arms it.
     watch: Rc<RefCell<Option<WatchCallback>>>,
-    /// The turn the last `poll` saw.
-    last: Cell<QuarterTurn>,
+    /// The position the last `poll` saw.
+    last: Cell<T>,
 }
 
-impl Debug for QuarterTurnBackend {
+impl<T: SnapTurn> Debug for SnapTurnBackend<T> {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("QuarterTurnBackend").finish()
+        f.debug_struct("SnapTurnBackend").finish()
     }
 }
 
-impl QuarterTurnBackend {
+impl<T: SnapTurn> SnapTurnBackend<T> {
     /// A backend bound to `orientation`; `allowed` is the snap
-    /// vocabulary (`QuarterTurn::ALL` for all four sides, a subset
-    /// like `[Deg0, Deg90]` for the real layouts only). Contract
+    /// vocabulary (`T::ALL`-derived for the whole turn family, a
+    /// subset like `[Deg0, Deg90]` for the real layouts only, an
+    /// arbitrary `RotationRad` list for custom rasters). Contract
     /// writes reflect through `on_write` and pin through `persist`;
     /// pass no-op closures (`Rc::new(|_| {})`, `Rc::new(|| {})`) where
     /// a hook is not needed.
-    pub fn new(orientation: Rc<Cell<QuarterTurn>>, allowed: &[QuarterTurn], on_write: Rc<dyn Fn(QuarterTurn)>, persist: Rc<dyn Fn()>) -> Self {
+    pub fn new(orientation: Rc<Cell<T>>, allowed: &[T], on_write: Rc<dyn Fn(T)>, persist: Rc<dyn Fn()>) -> Self {
         // The diff seeds from the live cell - an unusual launch value
         // is not a change worth a `PropertiesChanged`.
         let last = Cell::new(orientation.get());
@@ -81,9 +83,9 @@ impl QuarterTurnBackend {
         }
     }
 
-    /// The `allowed` turn `rotation` is circularly closest to; `None`
-    /// for an empty vocabulary.
-    fn nearest_allowed(&self, rotation: RotationRad) -> Option<QuarterTurn> {
+    /// The `allowed` position `rotation` is circularly closest to;
+    /// `None` for an empty vocabulary.
+    fn nearest_allowed(&self, rotation: RotationRad) -> Option<T> {
         self.allowed.iter().copied().min_by(|a, b| {
             rotation
                 .signed_delta_to(a.to_rotation_rad())
@@ -101,14 +103,14 @@ impl QuarterTurnBackend {
     }
 }
 
-impl RotationBackend for QuarterTurnBackend {
+impl<T: SnapTurn> RotationBackend for SnapTurnBackend<T> {
     fn rotation(&self) -> RotationRad {
         self.orientation.get().to_rotation_rad()
     }
 
-    /// Snapped absolute write: the nearest `allowed` turn wins. An
-    /// unchanged snap returns early, so `poll` diffs nothing and the
-    /// report/forward echo stays silent.
+    /// Snapped absolute write: the nearest `allowed` position wins.
+    /// An unchanged snap returns early, so `poll` diffs nothing and
+    /// the report/forward echo stays silent.
     fn set_rotation(&self, rotation: RotationRad) {
         let Some(turn) = self.nearest_allowed(rotation) else {
             return;
@@ -145,7 +147,7 @@ impl RotationBackend for QuarterTurnBackend {
     }
 
     /// Diffs the cell once per scene tick and fires the armed
-    /// callback when the turn moved.
+    /// callback when the position moved.
     fn poll(&self) {
         let turn = self.orientation.get();
         self.fire_if(turn != self.last.replace(turn), property_name::ROTATION);
@@ -154,7 +156,7 @@ impl RotationBackend for QuarterTurnBackend {
 
 #[cfg(test)]
 mod tests {
-    use super::QuarterTurnBackend;
+    use super::SnapTurnBackend;
     use crate::backend::RotationBackend;
     use smearor_commons_geometry::QuarterTurn;
     use smearor_commons_geometry::RotationRad;
@@ -163,12 +165,12 @@ mod tests {
     use std::cell::RefCell;
     use std::rc::Rc;
 
-    fn fixture(allowed: &[QuarterTurn]) -> (Rc<Cell<QuarterTurn>>, Rc<Cell<u32>>, QuarterTurnBackend) {
+    fn fixture(allowed: &[QuarterTurn]) -> (Rc<Cell<QuarterTurn>>, Rc<Cell<u32>>, SnapTurnBackend<QuarterTurn>) {
         let orientation = Rc::new(Cell::new(QuarterTurn::Deg0));
         let writes = Rc::new(Cell::new(0_u32));
         let callback_writes = Rc::clone(&writes);
         let persist_writes = Rc::clone(&writes);
-        let backend = QuarterTurnBackend::new(
+        let backend = SnapTurnBackend::new(
             Rc::clone(&orientation),
             allowed,
             Rc::new(move |_| callback_writes.set(callback_writes.get() + 1)),
@@ -177,8 +179,8 @@ mod tests {
         (orientation, writes, backend)
     }
 
-    /// `set_rotation` snaps to the nearest allowed turn and reports
-    /// `steps` + the same list.
+    /// `set_rotation` snaps to the nearest allowed position and
+    /// reports `steps` + the same list.
     #[test]
     fn set_rotation_snaps_to_the_nearest_allowed_turn() {
         let (orientation, writes, backend) = fixture(&[QuarterTurn::Deg0, QuarterTurn::Deg90]);
@@ -231,5 +233,17 @@ mod tests {
         backend.set_rotation(RotationRad::from_degrees(90.0));
         assert_eq!(orientation.get(), QuarterTurn::Deg0);
         assert_eq!(writes.get(), 0);
+    }
+
+    /// `SnapTurnBackend<RotationRad>` serves arbitrary position sets -
+    /// a 30-degree clock raster snaps like a turn family.
+    #[test]
+    fn rotation_rad_cells_serve_arbitrary_rasters() {
+        let orientation = Rc::new(Cell::new(RotationRad::ZERO));
+        let raster: Vec<RotationRad> = (0..12).map(|hour| RotationRad::from_degrees(hour * 30)).collect();
+        let backend = SnapTurnBackend::new(Rc::clone(&orientation), &raster, Rc::new(|_| {}), Rc::new(|| {}));
+        backend.set_rotation(RotationRad::from_degrees(250.0));
+        assert_eq!(orientation.get(), RotationRad::from_degrees(240.0));
+        assert_eq!(backend.allowed_rotations().to_degrees_vec(), raster.iter().map(|a| a.to_degrees()).collect::<Vec<_>>());
     }
 }
