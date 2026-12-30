@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-3f6b1224.js";
+            window.path_to_searchindex_js = "searchindex-1b082795.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-e03a276b.js"></script>
+        <script src="toc-0df919c0.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -235,6 +235,20 @@ gdbus call --session --dest io.smearor.wrot.rotation.dbus_demo \
     --object-path /io/smearor/Rotation \
     --method io.smearor.Rotation1.RotateBy -15
 </code></pre>
+<h2 id="rotation-controls"><a class="header" href="#rotation-controls">Rotation Controls</a></h2>
+<p>The <code>smearor-rotation-controls</code> crate ships three interactive demos
+for its widgets (see <a href="controls.html">Rotation Controls</a>):</p>
+<pre><code class="language-sh">cargo run -p smearor-rotation-controls --example orientation_pick
+cargo run -p smearor-rotation-controls --example quarter_turn_pick
+cargo run -p smearor-rotation-controls --example rotation_dial
+</code></pre>
+<p>The dial example stages the <code>RotationDial</code> inside a <code>RotationWidget</code>
+parent with live panels for the whole contract surface
+(<code>RotationMode</code>, <code>AllowedRotations</code>, <code>PreferredRotations</code>) and the
+dial knobs (<code>CounterRotation</code>, magnet radius, parent rotation). A
+second dial drives the parent’s own rotation, frame arcs and frame
+markers visualize the world/view/widget frames, and an angle-maths
+section shows the intermediate values.</p>
 
                     </main>
 

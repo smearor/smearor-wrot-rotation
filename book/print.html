@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-3f6b1224.js";
+            window.path_to_searchindex_js = "searchindex-1b082795.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-e03a276b.js"></script>
+        <script src="toc-0df919c0.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -240,7 +240,7 @@ fn main() -&gt; glib::ExitCode {
 </code></pre>
 <h2 id="next-steps"><a class="header" href="#next-steps">Next Steps</a></h2>
 <ul>
-<li>See the <a href="#examples-1">Examples</a> page for interactive demos with live controls.</li>
+<li>See the <a href="#examples-2">Examples</a> page for interactive demos with live controls.</li>
 <li>Read about the full <a href="#api-reference">API Reference</a> for all available methods.</li>
 <li>Learn about <a href="#animations-and-snapping">Animations and Snapping</a> for smooth transitions.</li>
 </ul>
@@ -791,6 +791,108 @@ the window.</li>
 button’s <code>clicked</code>/<code>toggled</code> handler instead.</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
+<h1 id="rotation-controls"><a class="header" href="#rotation-controls">Rotation Controls</a></h1>
+<p>The <code>smearor-rotation-controls</code> crate ships ready-made widgets for
+<em>setting</em> rotations — where <code>RotationWidget</code> is the container that
+<em>applies</em> a rotation to its child, these are the interactive controls
+a user turns.</p>
+<p>All controls bind to a <a href="#api-reference"><code>RotationBackend</code></a>: they read its
+<code>rotation</code>, <code>rotation_mode</code>, <code>allowed_rotations</code> and
+<code>preferred_rotations</code>, write through <code>set_rotation</code>, and follow live
+changes through <code>watch</code>. The same control therefore works against
+local backends (<code>SnapTurnBackend</code>, <code>OrientationTurnBackend</code>, a
+<code>RotationWidget</code> itself) and against a remote <code>io.smearor.Rotation1</code>
+service.</p>
+<h2 id="turnpick--a-fixed-vocabulary-picker"><a class="header" href="#turnpick--a-fixed-vocabulary-picker">TurnPick — a fixed vocabulary picker</a></h2>
+<p><code>TurnPick</code> renders one toggle button per variant of a turn enum
+(<code>QuarterTurn</code>, <code>SixthTurn</code>, …) with a glyph chosen by a closure:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use smearor_rotation_controls::TableSideGlyph;
+use smearor_rotation_controls::TurnPick;
+
+let pick = TurnPick::new(backend, |turn| TableSideGlyph::for_turn(turn).icon(40));
+<span class="boring">}</span></code></pre>
+<p>Buttons outside the backend’s <code>allowed_rotations</code> are insensitive —
+the user sees what exists vs. what is currently allowed. The active
+button follows the backend’s snap zone, so contract writes from
+anywhere resync the pick.</p>
+<p>Two glyph families ship with the crate: <code>TableSideGlyph</code> (the band
+along the occupied edge) and <code>OrientationGlyph</code> (a
+landscape/portrait outline).</p>
+<h2 id="rotationdial--a-freestepped-rotary-control"><a class="header" href="#rotationdial--a-freestepped-rotary-control">RotationDial — a free/stepped rotary control</a></h2>
+<p><code>RotationDial</code> paints a compass face (rim, tick bars at allowed
+positions, hollow dots at preferred positions, a needle) and turns
+pointer input into rotation writes:</p>
+<ul>
+<li><strong>Single pointer</strong> (mouse or touch): tap points the needle at the
+touched direction; dragging tracks the finger’s angle.</li>
+<li><strong>Two fingers</strong>: a rotate gesture turns the needle relative to the
+gesture start — the same write a drag produces, in the same frame.</li>
+<li><strong><code>steps</code> mode</strong>: values snap to the nearest <code>AllowedRotations</code>
+tick. <strong><code>free</code> mode</strong>: the needle moves freely but <em>magnetizes</em> to
+<code>PreferredRotations</code> within <code>magnet</code> (default <code>7.5°</code>), releasing
+past <code>magnet × 1.5</code> (hysteresis).</li>
+<li><strong><code>none</code> mode</strong> or an empty <code>steps</code> vocabulary renders the dial
+insensitive.</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use smearor_rotation_controls::CounterRotation;
+use smearor_rotation_controls::RotationDial;
+
+let dial = RotationDial::new(backend).with_counter_rotation(CounterRotation::View);
+<span class="boring">}</span></code></pre>
+<h3 id="counterrotation--keeping-the-dial-upright-in-a-rotated-view"><a class="header" href="#counterrotation--keeping-the-dial-upright-in-a-rotated-view">CounterRotation — keeping the dial upright in a rotated view</a></h3>
+<p>A dial sitting inside a rotated <code>RotationWidget</code> (or any rotated
+view) would spin with its surface. <code>CounterRotation</code> compensates:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Mode</th><th>Chrome (rim, ticks, dots)</th><th>Needle</th><th>Pointer write</th></tr>
+</thead>
+<tbody>
+<tr><td><code>None</code></td><td>rotates with the surface (<code>+P</code>)</td><td>rotates with the surface</td><td><code>r = θ</code></td></tr>
+<tr><td><code>World</code></td><td>stays viewer-upright (<code>−P</code>)</td><td>stays anchored to the surface (<code>r</code> + <code>P</code> on screen)</td><td><code>r = θ</code></td></tr>
+<tr><td><code>View</code></td><td>stays viewer-upright (<code>−P</code>)</td><td>viewer-relative (<code>r</code> on screen)</td><td><code>r = θ + P</code></td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><code>None</code> is the pass-through default — right for controls living at
+screen level.</li>
+<li><code>World</code> keeps the scale readable while the value stays glued to
+the rotating world — the painted-arrow look.</li>
+<li><code>View</code> is the outside-viewer read: the needle’s screen direction is
+the rotation value a person looking at the surface perceives.</li>
+</ul>
+<p>The compensated rotation <code>P</code> defaults to the bound backend’s own
+<code>rotation()</code> — a dial controlling the view it sits in needs nothing
+more. <code>with_counter_source</code> redirects <code>P</code> to any other source (e.g. a
+view cell) when dial and view live in different backends.</p>
+<p>A head’s-up: a <code>RotationWidget</code> ships its own two-finger rotate
+gesture. A dial <em>inside</em> a gesture-rotating parent competes for the
+same finger pair — disable the parent’s gesture
+(<code>with_gesture_rotation_enabled(false)</code>) where a dial takes over.</p>
+<h3 id="frame-arcs"><a class="header" href="#frame-arcs">Frame arcs</a></h3>
+<p><code>set_frame_arcs(true)</code> draws two arcs around the rim as a teaching
+overlay: an amber arc from screen-up to the parent’s up (<code>P</code>), and a
+blue arc from screen-up to the needle’s screen position. The three
+frames — world, view, widget — become directly comparable.</p>
+<h2 id="preferredrotations"><a class="header" href="#preferredrotations">PreferredRotations</a></h2>
+<p><code>preferred_rotations</code> is a soft, non-binding vocabulary: targets draw
+as hollow dots and act as magnets in <code>free</code> mode. They never force a
+value — direct <code>set_rotation</code> writes pass through unsnapped.</p>
+<h2 id="examples"><a class="header" href="#examples">Examples</a></h2>
+<pre><code class="language-sh">cargo run -p smearor-rotation-controls --example orientation_pick
+cargo run -p smearor-rotation-controls --example quarter_turn_pick
+cargo run -p smearor-rotation-controls --example rotation_dial
+</code></pre>
+<p>The dial example puts the control inside a <code>RotationWidget</code> parent
+with live panels for every contract knob (mode, allowed, preferred)
+and dial knob (counter mode, magnet, parent rotation) — the full
+feature surface in one window.</p>
+<div style="break-before: page; page-break-before: always;"></div>
 <h1 id="d-bus-control"><a class="header" href="#d-bus-control">D-Bus Control</a></h1>
 <p>The <code>smearor-rotation-dbus</code> crate serves the <code>io.smearor.Rotation1</code>
 interface for a <code>RotationWidget</code>, so external tools — the smearor process
@@ -973,7 +1075,7 @@ quarter-turn variants.</p>
 time and emits a single <code>PropertiesChanged</code> (plus <code>RotationChanged</code>
 when the rotation itself moved), so subscribers see final values
 instead of every intermediate frame.</p>
-<h2 id="examples"><a class="header" href="#examples">Examples</a></h2>
+<h2 id="examples-1"><a class="header" href="#examples-1">Examples</a></h2>
 <pre><code class="language-bash">DEST=io.gitlab.news_flash.NewsFlash
 OBJ=/io/smearor/Rotation
 IF=io.smearor.Rotation1
@@ -1158,7 +1260,7 @@ rotation_widget.set_animation_overshoot(1.7);
 </pre>
 
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="examples-1"><a class="header" href="#examples-1">Examples</a></h1>
+<h1 id="examples-2"><a class="header" href="#examples-2">Examples</a></h1>
 <p>The library ships with example applications demonstrating the <code>RotationWidget</code> in action. All of them serve the <a href="#d-bus-control"><code>io.smearor.Rotation1</code></a> interface on their D-Bus connection, so they can be remote-controlled like smearor-managed applications.</p>
 <h2 id="interactive-demo"><a class="header" href="#interactive-demo">Interactive Demo</a></h2>
 <p>A single <code>RotationWidget</code> with live controls for all configurable properties.</p>
@@ -1215,6 +1317,20 @@ gdbus call --session --dest io.smearor.wrot.rotation.dbus_demo \
     --object-path /io/smearor/Rotation \
     --method io.smearor.Rotation1.RotateBy -15
 </code></pre>
+<h2 id="rotation-controls-1"><a class="header" href="#rotation-controls-1">Rotation Controls</a></h2>
+<p>The <code>smearor-rotation-controls</code> crate ships three interactive demos
+for its widgets (see <a href="#rotation-controls">Rotation Controls</a>):</p>
+<pre><code class="language-sh">cargo run -p smearor-rotation-controls --example orientation_pick
+cargo run -p smearor-rotation-controls --example quarter_turn_pick
+cargo run -p smearor-rotation-controls --example rotation_dial
+</code></pre>
+<p>The dial example stages the <code>RotationDial</code> inside a <code>RotationWidget</code>
+parent with live panels for the whole contract surface
+(<code>RotationMode</code>, <code>AllowedRotations</code>, <code>PreferredRotations</code>) and the
+dial knobs (<code>CounterRotation</code>, magnet radius, parent rotation). A
+second dial drives the parent’s own rotation, frame arcs and frame
+markers visualize the world/view/widget frames, and an angle-maths
+section shows the intermediate values.</p>
 
                     </main>
 
