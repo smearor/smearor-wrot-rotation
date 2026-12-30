@@ -23,6 +23,14 @@ use smearor_wrot_rotation::SmearorRotation;
 use std::rc::Rc;
 use std::time::Duration;
 
+/// Marker styling for the frame badges (`W`/`V`) used by
+/// `rotation_dial` to visualize the coordinate frames.
+pub fn frame_markers_css() -> &'static str {
+    ".world-marker, .view-marker { font-weight: bold; font-size: 20px; padding: 4px 10px; border-radius: 9999px; }
+.world-marker { background: #b07219; color: #1a1d21; }\n.mono { font-family: monospace; }\n.parent-frame { border: 3px dashed #b07219; border-radius: 8px; }
+.view-marker { background: #4a6fb5; color: #ffffff; border: 2px dashed #ffffff; }"
+}
+
 /// Runs a libadwaita application; `build` returns `(stage, panel)` -
 /// the rotated stage and the parameter sidebar.
 pub fn run(app_id: &'static str, title: &'static str, build: impl Fn() -> (Widget, Widget) + 'static) -> glib::ExitCode {

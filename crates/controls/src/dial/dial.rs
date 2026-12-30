@@ -5,8 +5,9 @@ use super::state::DEFAULT_MAGNET;
 use super::state::DialState;
 use crate::counter_rotation::CounterRotation;
 use gtk4::DrawingArea;
-use gtk4::GestureDrag;
+use gtk4::EventControllerLegacy;
 use gtk4::GestureRotate;
+use gtk4::gdk::EventType;
 use gtk4::prelude::*;
 use smearor_commons_drawing::gtk::drawing_target;
 use smearor_commons_geometry::Pixels;
@@ -54,6 +55,7 @@ impl RotationDial {
             counter_source: RefCell::new(None),
             magnet: Cell::new(DEFAULT_MAGNET),
             snapped: Cell::new(None),
+            frame_arcs: Cell::new(false),
             watch: RefCell::new(None),
         });
         let widget = drawing_target(Some(MIN_SIZE), {
@@ -94,6 +96,25 @@ impl RotationDial {
         self.widget.queue_draw();
     }
 
+    /// The active [`CounterRotation`] mode.
+    pub fn counter_rotation(&self) -> CounterRotation {
+        self.state.counter.get()
+    }
+
+    /// Draws world- and view-coloured arcs outside the rim showing
+    /// `P` (screen-up to the parent's up) and the needle's screen
+    /// position - a teaching overlay for the counter frames.
+    pub fn with_frame_arcs(self, enabled: bool) -> Self {
+        self.set_frame_arcs(enabled);
+        self
+    }
+
+    /// Runtime variant of [`with_frame_arcs`](Self::with_frame_arcs).
+    pub fn set_frame_arcs(&self, enabled: bool) {
+        self.state.frame_arcs.set(enabled);
+        self.widget.queue_draw();
+    }
+
     /// Redirects the compensated rotation source - for dials sitting
     /// inside a rotated parent but controlling a different object's
     /// rotation.
@@ -122,50 +143,113 @@ impl RotationDial {
         self.widget.queue_draw();
     }
 
-    /// One finger points the needle at the pointer, a two-finger
-    /// twist turns it relative - both grouped so the pair-claim wins
-    /// over the single-finger drag.
+    /// One pointer points the needle at the pointer, a two-finger
+    /// twist turns it relative. The single-pointer path tracks raw
+    /// `EventControllerLegacy` events rather than `GestureDrag` - a
+    /// `Gesture` claims its sequence, and a claimed first finger would
+    /// starve `GestureRotate` of its pair whenever the two fingers
+    /// land one after the other.
     fn setup_gestures(&self) {
-        let drag = GestureDrag::new();
-        drag.connect_drag_update({
-            let widget = self.widget.clone();
-            let state = self.state.clone();
-            move |gesture, offset_x, offset_y| {
-                if !state.dial_sensitive() {
-                    return;
-                }
-                let Some((start_x, start_y)) = gesture.start_point() else {
-                    return;
-                };
-                let center = Vec2::<Pixels>::new(widget.width() as f64 / 2.0, widget.height() as f64 / 2.0);
-                let pointer = RotationRad::new((start_x + offset_x - center.x).atan2(-(start_y + offset_y - center.y)));
-                if let Some(value) = state.value_for_pointer(pointer) {
-                    state.backend.set_rotation(value);
-                }
-            }
-        });
         let rotate = GestureRotate::new();
         // `(rotation, parent)` captured at gesture begin - the twist
         // applies deltas against those anchors.
         let anchors = Rc::new(Cell::new(None));
+        // The pair angle at this gesture's first event - the twist
+        // delta is measured against it ourselves. GTK's cumulative
+        // `angle_delta` silently resets its reference mid-gesture
+        // when the sequence pair changes, which would snap the needle
+        // back to the begin anchor.
+        let angle_ref = Rc::new(Cell::new(None));
         rotate.connect_begin({
             let anchors = anchors.clone();
+            let angle_ref = angle_ref.clone();
             let state = self.state.clone();
-            move |_, _| anchors.set(Some((state.backend.rotation(), state.parent_rotation())))
+            move |_, _| {
+                anchors.set(Some((state.backend.rotation(), state.parent_rotation())));
+                angle_ref.set(None);
+            }
         });
         rotate.connect_angle_changed({
             let state = self.state.clone();
-            move |_, _angle, delta| {
+            move |_, angle, _delta| {
                 if !state.dial_sensitive() {
                     return;
                 }
-                if let Some(value) = anchors.get().and_then(|begin| state.value_for_twist(RotationRad::new(delta), begin)) {
+                let angle = RotationRad::new(angle);
+                let reference = angle_ref.get().unwrap_or_else(|| {
+                    angle_ref.set(Some(angle));
+                    angle
+                });
+                let delta = reference.signed_delta_to(angle);
+                if let Some(value) = anchors.get().and_then(|begin| state.value_for_twist(delta, begin)) {
                     state.backend.set_rotation(value);
                 }
             }
         });
-        rotate.group_with(&drag);
-        self.widget.add_controller(drag);
         self.widget.add_controller(rotate);
+
+        // Single-pointer pointing: tracks exactly one press sequence;
+        // a second sequence's TouchBegin aborts tracking so the rotate
+        // owns the pair unambiguously.
+        let pointers = Cell::new(0u8);
+        let tracking = Cell::new(false);
+        let legacy = EventControllerLegacy::new();
+        legacy.connect_event({
+            let widget = self.widget.clone();
+            let state = self.state.clone();
+            move |_, event| {
+                // The pointer's dial-space angle at `event` - taps and
+                // drags share the same write. `event.position()` is in
+                // surface coordinates, so it rides `compute_point`
+                // through the full widget transform - rotation-aware,
+                // not just offset.
+                let point = |event: &gtk4::gdk::Event| {
+                    let Some((x, y)) = event.position() else {
+                        return;
+                    };
+                    let (x, y) = widget
+                        .native()
+                        .and_then(|native| native.compute_point(&widget, &gtk4::graphene::Point::new(x as f32, y as f32)))
+                        .map(|point| (point.x() as f64, point.y() as f64))
+                        .unwrap_or((x, y));
+                    let center = Vec2::<Pixels>::new(widget.width() as f64 / 2.0, widget.height() as f64 / 2.0);
+                    let pointer = RotationRad::new((x - center.x).atan2(-(y - center.y)));
+                    if let Some(value) = state.value_for_pointer(pointer) {
+                        state.backend.set_rotation(value);
+                    }
+                };
+                match event.event_type() {
+                    // Touch presses never write - the first finger of a
+                    // two-finger twist must not jump the needle. A tap
+                    // writes on release, a drag on TouchUpdate.
+                    EventType::TouchBegin => {
+                        pointers.set(pointers.get() + 1);
+                        tracking.set(pointers.get() == 1 && state.dial_sensitive());
+                    }
+                    // The pointer has no pair to compete with - a tap
+                    // points the needle straight away.
+                    EventType::ButtonPress => {
+                        pointers.set(pointers.get() + 1);
+                        tracking.set(pointers.get() == 1 && state.dial_sensitive());
+                        if tracking.get() {
+                            point(event);
+                        }
+                    }
+                    EventType::TouchUpdate | EventType::MotionNotify if tracking.get() => point(event),
+                    EventType::TouchEnd if tracking.get() => {
+                        point(event);
+                        pointers.set(pointers.get().saturating_sub(1));
+                        tracking.set(false);
+                    }
+                    EventType::TouchEnd | EventType::TouchCancel | EventType::ButtonRelease => {
+                        pointers.set(pointers.get().saturating_sub(1));
+                        tracking.set(false);
+                    }
+                    _ => {}
+                }
+                glib::Propagation::Proceed
+            }
+        });
+        self.widget.add_controller(legacy);
     }
 }

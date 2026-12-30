@@ -16,7 +16,11 @@ palette_definition! {
         Ink => "ink",
         /// The paper tone of the caption strips and mini cards the
         /// glyphs draw.
-        Paper => "paper"
+        Paper => "paper",
+        /// The world frame's amber - the parent surface's marker.
+        World => "world",
+        /// The view frame's blue - the screen-pinned marker.
+        View => "view"
     }
 }
 
@@ -24,6 +28,8 @@ palette_definition! {
 static ICON_PALETTE: StaticPalette<IconColor, f64> = static_palette! {
     IconColor::Ink => Color::<f64>::new(0.1, 0.1, 0.1),
     IconColor::Paper => Color::<f64>::new(0.93, 0.94, 0.9),
+    IconColor::World => Color::<f64>::new(0.69, 0.45, 0.1),
+    IconColor::View => Color::<f64>::new(0.29, 0.44, 0.71),
 };
 
 /// The color registered under `slot` in the icon palette - black on

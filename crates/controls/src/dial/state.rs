@@ -5,12 +5,19 @@
 use crate::counter_rotation::CounterRotation;
 use crate::icon_color::IconColor;
 use crate::icon_color::icon_color;
+use smearor_commons_color::Alpha;
+use smearor_commons_color::Color;
+use smearor_commons_drawing::Cap;
 use smearor_commons_drawing::Compass;
 use smearor_commons_drawing::ControlState;
 use smearor_commons_drawing::DrawControlOps;
 use smearor_commons_drawing::DrawPrimitiveOps;
+use smearor_commons_drawing::FillPolygon;
+use smearor_commons_drawing::StrokeArc;
+use smearor_commons_geometry::Arc;
 use smearor_commons_geometry::Circle;
 use smearor_commons_geometry::Pixels;
+use smearor_commons_geometry::Polygon;
 use smearor_commons_geometry::RotationRad;
 use smearor_commons_geometry::Vec2;
 use smearor_rotation_model::RotationMode;
@@ -47,6 +54,9 @@ pub(super) struct DialState {
     /// The magnetized target while a drag holds it - the hysteresis
     /// memory.
     pub(super) snapped: Cell<Option<RotationRad>>,
+    /// Draws world/view frame arcs outside the rim - a debugging and
+    /// teaching overlay showing how the counter frames relate.
+    pub(super) frame_arcs: Cell<bool>,
     /// Keeps the backend watch alive; dropping disconnects it.
     pub(super) watch: RefCell<Option<Box<dyn FnOnce()>>>,
 }
@@ -110,6 +120,48 @@ impl DialState {
         }
     }
 
+    /// Screen-frame arcs pinned outside the rim: amber sweeps from
+    /// screen-up to the parent's up (`P`), blue from screen-up to the
+    /// needle's screen position. Screen direction `x` sits at widget
+    /// angle `x - P`, so both arcs start at `-P` in widget space.
+    fn draw_frame_arcs<T: DrawPrimitiveOps + ?Sized>(&self, target: &mut T, face: Circle<Pixels>) -> Result<(), T::Error> {
+        let parent = self.parent_rotation();
+        let up = UP_TO_RIGHT - parent;
+        let world_band = Circle::new(face.center, face.radius + 5.0);
+        let view_band = Circle::new(face.center, face.radius + 11.0);
+        self.draw_arc_arrow(target, world_band, up, UP_TO_RIGHT, icon_color(IconColor::World))?;
+        self.draw_arc_arrow(target, view_band, up, UP_TO_RIGHT + self.needle_angle(), icon_color(IconColor::View))?;
+        Ok(())
+    }
+
+    /// One frame arc and its arrowhead. `Arc` only sweeps the
+    /// positive way around, so a negative span is drawn as the same
+    /// rim section traversed the other way - the head still marks
+    /// `to` and points along the sweep.
+    fn draw_arc_arrow<T: DrawPrimitiveOps + ?Sized>(
+        &self,
+        target: &mut T,
+        circle: Circle<Pixels>,
+        from: RotationRad,
+        to: RotationRad,
+        color: Color<f64>,
+    ) -> Result<(), T::Error> {
+        let sweep = from.signed_delta_to(to);
+        if sweep.abs() < RotationRad::from_degrees(1.0) {
+            return Ok(());
+        }
+        let forward = sweep >= RotationRad::new(0.0);
+        let arc = if forward { Arc::new(from, sweep) } else { Arc::new(to, -sweep) };
+        target.stroke_arc(StrokeArc::new(circle, arc, color, Pixels::new(4.0f32), Alpha::OPAQUE).with_cap(Cap::Round))?;
+        let end = circle.center + Vec2::<Pixels>::from_polar(circle.radius, to);
+        let tangent = to + RotationRad::new(if forward { FRAC_PI_2 } else { -FRAC_PI_2 });
+        let tip = end + Vec2::<Pixels>::from_polar(13.0, tangent);
+        let wing_a = end + Vec2::<Pixels>::from_polar(6.4, to);
+        let wing_b = end - Vec2::<Pixels>::from_polar(6.4, to);
+        target.fill_polygon(FillPolygon::new(Polygon::new(vec![tip, wing_a, wing_b]), color, Alpha::OPAQUE))?;
+        Ok(())
+    }
+
     /// Whether the backend accepts rotation writes right now - `none`
     /// and fixed `steps` vocabularies take no input.
     pub(super) fn dial_sensitive(&self) -> bool {
@@ -126,7 +178,7 @@ impl DialState {
     /// map into the spec's convention (`0` = right, clockwise) by
     /// [`UP_TO_RIGHT`].
     pub(super) fn draw<T: DrawControlOps + DrawPrimitiveOps + ?Sized>(&self, target: &mut T, size: Vec2<Pixels>) -> Result<(), T::Error> {
-        let face = Circle::new(Vec2::<Pixels>::new(size.x / 2.0, size.y / 2.0), (size.x.min(size.y) / 2.0) - 6.0);
+        let face = Circle::new(Vec2::<Pixels>::new(size.x / 2.0, size.y / 2.0), (size.x.min(size.y) / 2.0) - 20.0);
         let chrome = match self.counter.get() {
             CounterRotation::None => RotationRad::new(0.0),
             CounterRotation::View | CounterRotation::World => -self.parent_rotation(),
@@ -139,7 +191,19 @@ impl DialState {
         } else {
             ControlState::Disabled
         };
-        target.draw_compass(Compass::new(face, &ticks, &targets, self.needle_angle() + UP_TO_RIGHT, control, icon_color(IconColor::Ink)))
+        target.draw_compass(Compass::new(
+            face,
+            &ticks,
+            &targets,
+            self.needle_angle() + UP_TO_RIGHT,
+            control,
+            icon_color(IconColor::Ink),
+            icon_color(IconColor::Paper),
+        ))?;
+        if self.frame_arcs.get() {
+            self.draw_frame_arcs(target, face)?;
+        }
+        Ok(())
     }
 
     /// Pulls `pointer` onto the nearest `PreferredRotations` target
@@ -183,6 +247,7 @@ mod tests {
             counter_source: RefCell::new(None),
             magnet: Cell::new(DEFAULT_MAGNET),
             snapped: Cell::new(None),
+            frame_arcs: Cell::new(false),
             watch: RefCell::new(None),
         })
     }
@@ -216,6 +281,7 @@ mod tests {
             counter_source: RefCell::new(None),
             magnet: Cell::new(DEFAULT_MAGNET),
             snapped: Cell::new(None),
+            frame_arcs: Cell::new(false),
             watch: RefCell::new(None),
         })
     }
