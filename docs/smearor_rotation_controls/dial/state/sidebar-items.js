@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_MAGNET","RELEASE_FACTOR","UP_TO_RIGHT"],"struct":["DialState"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["IconColor"],"fn":["icon_color"],"static":["ICON_PALETTE"]};

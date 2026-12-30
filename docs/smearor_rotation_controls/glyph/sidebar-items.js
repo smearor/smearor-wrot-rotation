@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["orientation","table_side"]};

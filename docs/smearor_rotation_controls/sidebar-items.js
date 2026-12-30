@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["counter_rotation","dial","glyph","icon_color","pick"]};

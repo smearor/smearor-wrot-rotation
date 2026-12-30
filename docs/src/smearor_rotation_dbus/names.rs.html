@@ -99,15 +99,15 @@
 <a href=#99 id=99 data-nosnippet>99</a>        }
 <a href=#100 id=100 data-nosnippet>100</a>        <span class="comment">// The read-only report properties are always declared -
 <a href=#101 id=101 data-nosnippet>101</a>        // meta-information, not capability-gated surface.
-<a href=#102 id=102 data-nosnippet>102</a>        </span><span class="kw">for </span>name <span class="kw">in </span>[<span class="string">"SupportedProperties"</span>, <span class="string">"RotationMode"</span>, <span class="string">"AllowedRotations"</span>] {
+<a href=#102 id=102 data-nosnippet>102</a>        </span><span class="kw">for </span>name <span class="kw">in </span>[<span class="string">"SupportedProperties"</span>, <span class="string">"RotationMode"</span>, <span class="string">"AllowedRotations"</span>, <span class="string">"PreferredRotations"</span>] {
 <a href=#103 id=103 data-nosnippet>103</a>            <span class="macro">assert!</span>(interface.lookup_property(name).is_some(), <span class="string">"{name} is always declared"</span>);
 <a href=#104 id=104 data-nosnippet>104</a>            <span class="macro">assert!</span>(interface.lookup_method(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"Get{name}"</span>)).is_some());
 <a href=#105 id=105 data-nosnippet>105</a>            <span class="macro">assert!</span>(interface.lookup_method(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"Set{name}"</span>)).is_none());
 <a href=#106 id=106 data-nosnippet>106</a>        }
 <a href=#107 id=107 data-nosnippet>107</a>        <span class="comment">// Dropped members must not leave orphaned annotations behind:
-<a href=#108 id=108 data-nosnippet>108</a>        // `Rotation`, `GestureRotation` and the three always-declared
+<a href=#108 id=108 data-nosnippet>108</a>        // `Rotation`, `GestureRotation` and the four always-declared
 <a href=#109 id=109 data-nosnippet>109</a>        // report properties keep theirs.
-<a href=#110 id=110 data-nosnippet>110</a>        </span><span class="macro">assert_eq!</span>(xml.matches(<span class="string">"EmitsChangedSignal"</span>).count(), <span class="number">5</span>);
+<a href=#110 id=110 data-nosnippet>110</a>        </span><span class="macro">assert_eq!</span>(xml.matches(<span class="string">"EmitsChangedSignal"</span>).count(), <span class="number">6</span>);
 <a href=#111 id=111 data-nosnippet>111</a>    }
 <a href=#112 id=112 data-nosnippet>112</a>}
 </code></pre></div></section></main></body></html>

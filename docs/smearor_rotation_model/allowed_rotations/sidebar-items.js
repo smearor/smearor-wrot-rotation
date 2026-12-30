@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"struct":["AllowedRotations"]};
+window.SIDEBAR_ITEMS = {"constant":["MEMBERSHIP_EPSILON"],"struct":["AllowedRotations"]};
