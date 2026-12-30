@@ -1,0 +1,28 @@
+[package]
+name = "smearor-rotation-controls"
+description = "GTK4 pick controls for io.smearor.Rotation1 backends: turn-family toggle groups and a rotation dial with snap and soft-target markers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+glib.workspace = true
+gtk4.workspace = true
+serde.workspace = true
+tracing.workspace = true
+smearor-commons-color.workspace = true
+smearor-commons-drawing.workspace = true
+smearor-commons-geometry.workspace = true
+smearor-commons-layout.workspace = true
+smearor-rotation-model.workspace = true
+smearor-wrot-rotation.workspace = true
+[dev-dependencies]
+libadwaita.workspace = true
+smearor-commons-contract.workspace = true

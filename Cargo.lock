@@ -1473,7 +1473,7 @@ checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
 [[package]]
 name = "smearor-commons-animation"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
+source = "git+https://github.com/smearor/smearor-commons.git#bbff06b01c3e84931766366e94d5c548f44f9014"
 dependencies = [
  "gtk4",
  "serde",
@@ -1483,7 +1483,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-buffer"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
+source = "git+https://github.com/smearor/smearor-commons.git#bbff06b01c3e84931766366e94d5c548f44f9014"
 dependencies = [
  "gtk4",
  "serde",
@@ -1495,7 +1495,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-color"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
+source = "git+https://github.com/smearor/smearor-commons.git#bbff06b01c3e84931766366e94d5c548f44f9014"
 dependencies = [
  "cairo-rs",
  "glib",
@@ -1507,7 +1507,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-contract"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
+source = "git+https://github.com/smearor/smearor-commons.git#bbff06b01c3e84931766366e94d5c548f44f9014"
 dependencies = [
  "glib",
  "thiserror",
@@ -1517,7 +1517,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-daemon"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
+source = "git+https://github.com/smearor/smearor-commons.git#bbff06b01c3e84931766366e94d5c548f44f9014"
 dependencies = [
  "gio",
  "glib",
@@ -1531,7 +1531,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-dbus"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
+source = "git+https://github.com/smearor/smearor-commons.git#bbff06b01c3e84931766366e94d5c548f44f9014"
 dependencies = [
  "serde",
  "serde_json",
@@ -1544,7 +1544,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-drawing"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
+source = "git+https://github.com/smearor/smearor-commons.git#bbff06b01c3e84931766366e94d5c548f44f9014"
 dependencies = [
  "ab_glyph",
  "ahash",
@@ -1562,7 +1562,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-font"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
+source = "git+https://github.com/smearor/smearor-commons.git#bbff06b01c3e84931766366e94d5c548f44f9014"
 dependencies = [
  "ab_glyph",
  "serde",
@@ -1572,7 +1572,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-geometry"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
+source = "git+https://github.com/smearor/smearor-commons.git#bbff06b01c3e84931766366e94d5c548f44f9014"
 dependencies = [
  "ab_glyph",
  "cairo-rs",
@@ -1586,7 +1586,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-layer"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
+source = "git+https://github.com/smearor/smearor-commons.git#bbff06b01c3e84931766366e94d5c548f44f9014"
 dependencies = [
  "gtk4-layer-shell",
  "serde",
@@ -1597,7 +1597,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-layout"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
+source = "git+https://github.com/smearor/smearor-commons.git#bbff06b01c3e84931766366e94d5c548f44f9014"
 dependencies = [
  "serde",
  "smearor-commons-animation",
@@ -1608,7 +1608,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-timing"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
+source = "git+https://github.com/smearor/smearor-commons.git#bbff06b01c3e84931766366e94d5c548f44f9014"
 dependencies = [
  "glib",
  "schemars",
@@ -1619,7 +1619,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-xdg"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#ef6de21b16fca5df9cc73ccfb980100c9b4d616d"
+source = "git+https://github.com/smearor/smearor-commons.git#bbff06b01c3e84931766366e94d5c548f44f9014"
 dependencies = [
  "serde",
 ]
@@ -1630,8 +1630,10 @@ version = "0.3.0"
 dependencies = [
  "glib",
  "gtk4",
+ "libadwaita",
  "serde",
  "smearor-commons-color",
+ "smearor-commons-contract",
  "smearor-commons-drawing",
  "smearor-commons-geometry",
  "smearor-commons-layout",
@@ -2075,9 +2077,9 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "zbus"
-version = "6.10.0"
+version = "6.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "864b30029321e952c93213b115aa6d5f66380f0ae60d2b754acabcf5917cec74"
+checksum = "8be2b504253f0d71dd7b6ac3c8e192b8074715b8a1ab368be6701223a8f35788"
 dependencies = [
  "async-trait",
  "bitflags",
@@ -2095,15 +2097,15 @@ dependencies = [
  "zbus_macros",
  "zbus_utils",
  "zcheapstr",
- "zocket 0.2.3",
+ "zocket",
  "zruntime",
 ]
 
 [[package]]
 name = "zbus_macros"
-version = "6.10.0"
+version = "6.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f55c0c0c70a7ac72d0d9ce68feec806e52223157877989ec2ad2367500962b99"
+checksum = "18e51f77d7cf7051b9b5857d3e9b96f441b6465aa7b32c50010ee87b67b9b404"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2161,16 +2163,6 @@ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 
 [[package]]
 name = "zocket"
-version = "0.2.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "23027b21d353bf1a7f8cad440bd361e40c1c408d240053e94aafb6fc44a45102"
-dependencies = [
- "libc",
- "windows-sys 0.101.0",
-]
-
-[[package]]
-name = "zocket"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "be8eafa6d56f6eb4297814ce6df32f8a08a4f48a045e6afcc64704ef7c5cb291"
@@ -2189,5 +2181,5 @@ dependencies = [
  "futures-io",
  "libc",
  "windows-sys 0.101.0",
- "zocket 0.3.0",
+ "zocket",
 ]
