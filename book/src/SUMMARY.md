@@ -7,6 +7,7 @@
     - [SmearorLayer](layer.md)
     - [API Reference](api.md)
 - [Popovers in Rotated Windows](popover.md)
+- [Rotation Controls](controls.md)
 - [D-Bus Control](dbus.md)
 - [Layout and Input Transformation](input_handling.md)
 - [Animations and Snapping](animations.md)

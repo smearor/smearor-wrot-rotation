@@ -80,3 +80,22 @@ gdbus call --session --dest io.smearor.wrot.rotation.dbus_demo \
     --object-path /io/smearor/Rotation \
     --method io.smearor.Rotation1.RotateBy -15
 ```
+
+## Rotation Controls
+
+The `smearor-rotation-controls` crate ships three interactive demos
+for its widgets (see [Rotation Controls](controls.md)):
+
+```sh
+cargo run -p smearor-rotation-controls --example orientation_pick
+cargo run -p smearor-rotation-controls --example quarter_turn_pick
+cargo run -p smearor-rotation-controls --example rotation_dial
+```
+
+The dial example stages the `RotationDial` inside a `RotationWidget`
+parent with live panels for the whole contract surface
+(`RotationMode`, `AllowedRotations`, `PreferredRotations`) and the
+dial knobs (`CounterRotation`, magnet radius, parent rotation). A
+second dial drives the parent's own rotation, frame arcs and frame
+markers visualize the world/view/widget frames, and an angle-maths
+section shows the intermediate values.
