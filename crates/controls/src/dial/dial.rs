@@ -4,10 +4,13 @@
 use super::state::DEFAULT_MAGNET;
 use super::state::DialState;
 use crate::counter_rotation::CounterRotation;
+use glib::Propagation;
 use gtk4::DrawingArea;
 use gtk4::EventControllerLegacy;
 use gtk4::GestureRotate;
+use gtk4::gdk::Event;
 use gtk4::gdk::EventType;
+use gtk4::graphene::Point;
 use gtk4::prelude::*;
 use smearor_commons_drawing::gtk::drawing_target;
 use smearor_commons_geometry::Pixels;
@@ -56,6 +59,7 @@ impl RotationDial {
             magnet: Cell::new(DEFAULT_MAGNET),
             snapped: Cell::new(None),
             frame_arcs: Cell::new(false),
+            pointer_anchor: Cell::new(None),
             watch: RefCell::new(None),
         });
         let widget = drawing_target(Some(MIN_SIZE), {
@@ -151,8 +155,8 @@ impl RotationDial {
     /// land one after the other.
     fn setup_gestures(&self) {
         let rotate = GestureRotate::new();
-        // `(rotation, parent)` captured at gesture begin - the twist
-        // applies deltas against those anchors.
+        // The backend rotation at gesture begin - the twist applies
+        // the pair's surface-space delta against that anchor.
         let anchors = Rc::new(Cell::new(None));
         // The pair angle at this gesture's first event - the twist
         // delta is measured against it ourselves. GTK's cumulative
@@ -165,7 +169,7 @@ impl RotationDial {
             let angle_ref = angle_ref.clone();
             let state = self.state.clone();
             move |_, _| {
-                anchors.set(Some((state.backend.rotation(), state.parent_rotation())));
+                anchors.set(Some(state.backend.rotation()));
                 angle_ref.set(None);
             }
         });
@@ -198,23 +202,34 @@ impl RotationDial {
             let widget = self.widget.clone();
             let state = self.state.clone();
             move |_, event| {
-                // The pointer's dial-space angle at `event` - taps and
-                // drags share the same write. `event.position()` is in
-                // surface coordinates, so it rides `compute_point`
-                // through the full widget transform - rotation-aware,
-                // not just offset.
-                let point = |event: &gtk4::gdk::Event| {
+                // The pointer's angle at `event`, measured twice: in
+                // dial space (the needle's own frame, for the absolute
+                // pointing write) and in surface space (the gesture
+                // anchor - a still pointer's surface angle stays put
+                // no matter how the widget transform moves under it).
+                // `event.position()` is in surface coordinates, so the
+                // dial angle rides `compute_point` through the full
+                // widget transform - rotation-aware, not just offset.
+                let point = |event: &Event| {
                     let Some((x, y)) = event.position() else {
                         return;
                     };
-                    let (x, y) = widget
-                        .native()
-                        .and_then(|native| native.compute_point(&widget, &gtk4::graphene::Point::new(x as f32, y as f32)))
+                    let Some(native) = widget.native() else {
+                        return;
+                    };
+                    let (widget_x, widget_y) = native
+                        .compute_point(&widget, &Point::new(x as f32, y as f32))
                         .map(|point| (point.x() as f64, point.y() as f64))
                         .unwrap_or((x, y));
                     let center = Vec2::<Pixels>::new(widget.width() as f64 / 2.0, widget.height() as f64 / 2.0);
-                    let pointer = RotationRad::new((x - center.x).atan2(-(y - center.y)));
-                    if let Some(value) = state.value_for_pointer(pointer) {
+                    let widget_angle = RotationRad::new((widget_x - center.x).atan2(-(widget_y - center.y)));
+                    let surface_angle = widget
+                        .compute_point(&native, &Point::new(center.x as f32, center.y as f32))
+                        .map(|center| RotationRad::new((x - center.x() as f64).atan2(-(y - center.y() as f64))));
+                    let Some(surface_angle) = surface_angle else {
+                        return;
+                    };
+                    if let Some(value) = state.value_for_pointer(widget_angle, surface_angle) {
                         state.backend.set_rotation(value);
                     }
                 };
@@ -225,6 +240,9 @@ impl RotationDial {
                     EventType::TouchBegin => {
                         pointers.set(pointers.get() + 1);
                         tracking.set(pointers.get() == 1 && state.dial_sensitive());
+                        if !tracking.get() {
+                            state.end_pointer();
+                        }
                     }
                     // The pointer has no pair to compete with - a tap
                     // points the needle straight away.
@@ -240,14 +258,16 @@ impl RotationDial {
                         point(event);
                         pointers.set(pointers.get().saturating_sub(1));
                         tracking.set(false);
+                        state.end_pointer();
                     }
                     EventType::TouchEnd | EventType::TouchCancel | EventType::ButtonRelease => {
                         pointers.set(pointers.get().saturating_sub(1));
                         tracking.set(false);
+                        state.end_pointer();
                     }
                     _ => {}
                 }
-                glib::Propagation::Proceed
+                Propagation::Proceed
             }
         });
         self.widget.add_controller(legacy);

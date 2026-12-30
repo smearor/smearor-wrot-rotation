@@ -57,6 +57,14 @@ pub(super) struct DialState {
     /// Draws world/view frame arcs outside the rim - a debugging and
     /// teaching overlay showing how the counter frames relate.
     pub(super) frame_arcs: Cell<bool>,
+    /// `(pointer_surface_angle, value)` captured at the first write of
+    /// a press; further writes of the same press are deltas against
+    /// it. A write that rotates the dial's own parent (the
+    /// dial-controls-its-own-view case) shifts the widget-space angle
+    /// of the held pointer with every write; the surface-space angle
+    /// stays put, so anchored deltas are measured there - idempotent
+    /// regardless of how far the render transform lags the backend.
+    pub(super) pointer_anchor: Cell<Option<(RotationRad, RotationRad)>>,
     /// Keeps the backend watch alive; dropping disconnects it.
     pub(super) watch: RefCell<Option<Box<dyn FnOnce()>>>,
 }
@@ -82,32 +90,49 @@ impl DialState {
         }
     }
 
-    /// The backend value the widget-space pointer angle `pointer`
-    /// addresses, snapped per rotation mode. The needle's widget-space
-    /// position is `value - parent` for `View` and `value` for
-    /// `World`/`None`, so the write inverts that frame offset - the
-    /// needle lands under the pointer in dial space either way.
-    pub(super) fn value_for_pointer(&self, pointer: RotationRad) -> Option<RotationRad> {
-        let pointer = match self.counter.get() {
-            CounterRotation::View => pointer + self.parent_rotation(),
-            CounterRotation::None | CounterRotation::World => pointer,
+    /// The backend value a pointer addresses, snapped per rotation
+    /// mode. `widget` is the pointer's angle in dial space (the
+    /// needle's own frame, for the absolute pointing write),
+    /// `surface` the same pointer measured in surface space around
+    /// the dial's surface-mapped center. The first call of a press
+    /// writes the pointer's frame-adjusted angle absolutely -
+    /// `widget + parent` for `View`, `widget` for `World`/`None`, so
+    /// the needle lands under the pointer - and anchors the gesture.
+    /// Later calls write `value_begin + surface delta`: algebraically
+    /// `pointer delta + parent drift`, but measured in a frame the
+    /// writes cannot feed back into - a dial whose write rotates its
+    /// own parent sees a still pointer's surface angle unchanged,
+    /// while its widget angle shifts under every write (and under a
+    /// render transform lagging the backend by an allocation pass,
+    /// widget-space deltas accumulate into a runaway).
+    pub(super) fn value_for_pointer(&self, widget: RotationRad, surface: RotationRad) -> Option<RotationRad> {
+        let Some((surface_begin, value_begin)) = self.pointer_anchor.get() else {
+            let parent = self.parent_rotation();
+            let value = match self.counter.get() {
+                CounterRotation::View => widget + parent,
+                CounterRotation::None | CounterRotation::World => widget,
+            };
+            let value = self.snap(value)?;
+            self.pointer_anchor.set(Some((surface, value)));
+            return Some(value);
         };
-        self.snap(pointer)
+        self.snap(value_begin + (surface - surface_begin))
+    }
+
+    /// Releases the press anchor - the next pointer write opens a new
+    /// absolute-pointing gesture.
+    pub(super) fn end_pointer(&self) {
+        self.pointer_anchor.set(None);
     }
 
     /// The backend value a two-finger twist by `delta` from a gesture
-    /// started at `begin` addresses. The pair's angle lives in widget
-    /// space like a pointer's - `View` adds the parent's drift since
-    /// the gesture began (its frame is the viewer's), `World`/`None`
-    /// apply the delta raw. `begin` = `(rotation, parent)` captured
-    /// at gesture start.
-    pub(super) fn value_for_twist(&self, delta: RotationRad, begin: (RotationRad, RotationRad)) -> Option<RotationRad> {
-        let (begin_value, begin_parent) = begin;
-        let delta = match self.counter.get() {
-            CounterRotation::View => delta + self.parent_rotation() - begin_parent,
-            CounterRotation::None | CounterRotation::World => delta,
-        };
-        self.snap(begin_value + delta)
+    /// started at `begin` addresses. The gesture reports the pair's
+    /// angle in surface space - the same lag-immune frame the pointer
+    /// anchor uses - so every mode applies the raw delta to the
+    /// anchor; a parent drift is already visible in the pair angle
+    /// and must not be added a second time.
+    pub(super) fn value_for_twist(&self, delta: RotationRad, begin: RotationRad) -> Option<RotationRad> {
+        self.snap(begin + delta)
     }
 
     /// `value` snapped per rotation mode: `steps` to the nearest
@@ -248,6 +273,7 @@ mod tests {
             magnet: Cell::new(DEFAULT_MAGNET),
             snapped: Cell::new(None),
             frame_arcs: Cell::new(false),
+            pointer_anchor: Cell::new(None),
             watch: RefCell::new(None),
         })
     }
@@ -282,6 +308,7 @@ mod tests {
             magnet: Cell::new(DEFAULT_MAGNET),
             snapped: Cell::new(None),
             frame_arcs: Cell::new(false),
+            pointer_anchor: Cell::new(None),
             watch: RefCell::new(None),
         })
     }
@@ -299,17 +326,19 @@ mod tests {
     #[test]
     fn steps_snaps_to_the_nearest_allowed() {
         let state = steps_state();
-        assert_eq!(state.value_for_pointer(deg(80.0)), Some(deg(90.0)));
-        assert_eq!(state.value_for_pointer(deg(10.0)), Some(deg(0.0)));
+        assert_eq!(state.value_for_pointer(deg(80.0), deg(80.0)), Some(deg(90.0)));
+        state.end_pointer();
+        assert_eq!(state.value_for_pointer(deg(10.0), deg(10.0)), Some(deg(0.0)));
+        state.end_pointer();
         // 200° is nearer to 90° than to 0°.
-        assert_eq!(state.value_for_pointer(deg(200.0)), Some(deg(90.0)));
+        assert_eq!(state.value_for_pointer(deg(200.0), deg(200.0)), Some(deg(90.0)));
     }
 
     /// `free` leaves the pointer alone outside the magnet radius.
     #[test]
     fn free_keeps_off_target_positions() {
         let state = free_state();
-        assert_eq!(state.value_for_pointer(deg(80.0)), Some(deg(80.0)));
+        assert_eq!(state.value_for_pointer(deg(80.0), deg(110.0)), Some(deg(80.0)));
     }
 
     /// Inside the magnet radius the pointer magnetizes to the
@@ -317,18 +346,20 @@ mod tests {
     #[test]
     fn free_magnetizes_inside_the_radius() {
         let state = free_state();
-        assert_eq!(state.value_for_pointer(deg(86.0)), Some(deg(90.0)));
+        assert_eq!(state.value_for_pointer(deg(86.0), deg(86.0)), Some(deg(90.0)));
     }
 
     /// A held target releases only past the hysteresis radius.
     #[test]
     fn held_magnet_releases_with_hysteresis() {
         let state = free_state();
-        assert_eq!(state.value_for_pointer(deg(86.0)), Some(deg(90.0)));
+        assert_eq!(state.value_for_pointer(deg(86.0), deg(86.0)), Some(deg(90.0)));
+        state.end_pointer();
         // 10° off - outside the 7.5° engage but inside the 11.25° release.
-        assert_eq!(state.value_for_pointer(deg(80.0)), Some(deg(90.0)));
+        assert_eq!(state.value_for_pointer(deg(80.0), deg(110.0)), Some(deg(90.0)));
+        state.end_pointer();
         // 12.5° off - released, free again.
-        assert_eq!(state.value_for_pointer(deg(77.5)), Some(deg(77.5)));
+        assert_eq!(state.value_for_pointer(deg(77.5), deg(77.5)), Some(deg(77.5)));
     }
 
     /// `View` shifts the needle by `-parent`; `World`/`None` leave it
@@ -357,34 +388,65 @@ mod tests {
         // Outside every magnet radius - raw write, the frame offset
         // is what differs.
         state.magnet.set(RotationRad::new(0.0));
-        assert_near(state.value_for_pointer(deg(80.0)).expect("free mode yields a value"), deg(110.0));
+        assert_near(state.value_for_pointer(deg(80.0), deg(110.0)).expect("free mode yields a value"), deg(110.0));
+        state.end_pointer();
         state.counter.set(CounterRotation::World);
-        assert_near(state.value_for_pointer(deg(80.0)).expect("free mode yields a value"), deg(80.0));
+        assert_near(state.value_for_pointer(deg(80.0), deg(110.0)).expect("free mode yields a value"), deg(80.0));
     }
 
-    /// A two-finger twist applies its delta to the begin anchor.
+    /// A two-finger twist applies its surface-space delta to the
+    /// begin anchor.
     #[test]
     fn twist_turns_from_the_gesture_begin() {
         let state = free_state();
         state.backend.set_rotation(deg(10.0));
         state.magnet.set(RotationRad::new(0.0));
-        let begin = (deg(10.0), deg(0.0));
-        assert_near(state.value_for_twist(deg(40.0), begin).expect("free mode yields a value"), deg(50.0));
+        assert_near(state.value_for_twist(deg(40.0), deg(10.0)).expect("free mode yields a value"), deg(50.0));
     }
 
-    /// `View` adds the parent's drift since the gesture began;
-    /// `World`/`None` take the widget-space delta raw.
+    /// The pair angle the gesture reports is already surface-space:
+    /// every mode applies the raw delta - a parent rotation between
+    /// begin and now shows up inside the delta itself, so no frame
+    /// mode adds a drift term.
     #[test]
     fn twist_frames_match_the_pointer_frames() {
         let state = free_state();
         state.backend.set_rotation(deg(10.0));
         state.magnet.set(RotationRad::new(0.0));
         state.counter_source.replace(Some(Rc::new(|| deg(35.0))));
-        let begin = (deg(10.0), deg(30.0));
-        state.counter.set(CounterRotation::View);
-        // Twist +40, parent drifted +5 since begin: +45 total.
-        assert_near(state.value_for_twist(deg(40.0), begin).expect("free mode yields a value"), deg(55.0));
+        for counter in [CounterRotation::View, CounterRotation::World, CounterRotation::None] {
+            state.counter.set(counter);
+            assert_near(state.value_for_twist(deg(40.0), deg(10.0)).expect("free mode yields a value"), deg(50.0));
+        }
+    }
+
+    /// The dial-controls-its-own-view case: the write rotates the
+    /// backend, the backend is the parent, so the held pointer's
+    /// widget angle shifts under it. The anchor delta is measured in
+    /// surface space, which a still pointer never changes - every
+    /// write is idempotent, no matter how the widget transform reads
+    /// in between.
+    #[test]
+    fn pointer_anchor_stabilizes_own_view_writes() {
+        let state = free_state();
+        state.magnet.set(RotationRad::new(0.0));
         state.counter.set(CounterRotation::World);
-        assert_near(state.value_for_twist(deg(40.0), begin).expect("free mode yields a value"), deg(50.0));
+        state.backend.set_rotation(deg(30.0));
+        // Press at surface angle 80: the widget-space angle reads 50
+        // through the parent - the absolute write is widget-space.
+        assert_near(state.value_for_pointer(deg(50.0), deg(80.0)).expect("free mode yields a value"), deg(50.0));
+        state.backend.set_rotation(deg(50.0));
+        // The same still-held pointer: the widget angle shifted to 30
+        // under the write, but the surface angle stayed 80 - the
+        // anchored write recomputes to the same value, not a chase.
+        assert_near(state.value_for_pointer(deg(30.0), deg(80.0)).expect("free mode yields a value"), deg(50.0));
+        // Even a wildly lagging transform read cannot enter: the
+        // widget angle is irrelevant for anchored writes.
+        assert_near(state.value_for_pointer(deg(-170.0), deg(80.0)).expect("free mode yields a value"), deg(50.0));
+        // Moving the pointer on screen moves the surface 1:1.
+        assert_near(state.value_for_pointer(deg(40.0), deg(90.0)).expect("free mode yields a value"), deg(60.0));
+        // A new press anchors fresh - absolute pointing again.
+        state.end_pointer();
+        assert_near(state.value_for_pointer(deg(10.0), deg(40.0)).expect("free mode yields a value"), deg(10.0));
     }
 }
