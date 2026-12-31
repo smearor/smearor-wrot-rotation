@@ -8,6 +8,7 @@ pub mod orientation_turn_backend;
 pub mod rotation;
 pub mod snap_turn;
 pub mod snap_turn_backend;
+pub mod spin_backend;
 pub mod widget;
 
 pub use backend::RotationBackend;
@@ -21,6 +22,7 @@ pub use smearor_rotation_popover::SmearorPopoverImpl;
 pub use smearor_rotation_popover::SmearorPopoverLayer;
 pub use snap_turn::SnapTurn;
 pub use snap_turn_backend::SnapTurnBackend;
+pub use spin_backend::SpinBackend;
 pub use widget::property_name;
 pub use widget::rotation::RotationControlHandler;
 pub use widget::widget::RotationWidget;

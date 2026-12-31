@@ -13,6 +13,7 @@
 
 mod allowed_rotations;
 mod animation_kind;
+mod board_spin_source;
 pub mod env;
 mod fill_strategy;
 mod invalid_rotation_property;
@@ -29,6 +30,7 @@ mod unknown_rotation_mode;
 
 pub use allowed_rotations::AllowedRotations;
 pub use animation_kind::AnimationKind;
+pub use board_spin_source::BoardSpinSource;
 pub use fill_strategy::FillStrategy;
 pub use invalid_rotation_property::InvalidRotationProperty;
 pub use rotation_capabilities::RotationCapabilities;
